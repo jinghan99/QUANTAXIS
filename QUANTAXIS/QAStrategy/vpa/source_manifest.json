@@ -1,0 +1,118 @@
+{
+  "strategy_id": "vpa",
+  "strategy_version": "vpa_v1",
+  "mode": "research",
+  "source": {
+    "title": "量价分析 量价分析创始人威科夫的盘口解读方法",
+    "author": "安娜·库林 (Anna Coulling)",
+    "format": "user_supplied_epub",
+    "identifier_in_epub": "9787515344379",
+    "sha256": "e9dbe5a8dc5b38ff757541c39c93fc64996069c1b351bb0dccb18b3d279a56d7",
+    "locator": "EPUB internal XHTML path; p is the 1-based nonempty p-element in document order",
+    "text_use": "paraphrased_rule_provenance_only_no_full_book_or_images_copied",
+    "review_scope": "contents_and_selected_relevant_text_not_exhaustive_image_review"
+  },
+  "numeric_thresholds": "engineering_hypotheses_not_book_formulas",
+  "rule_sources": {
+    "ch04.confirmation": {
+      "file": "OEBPS/text00012.html",
+      "paragraphs": "29-37,72-97",
+      "idea": "Price movement and relative volume may confirm one another; use more than one bar and the trend context."
+    },
+    "ch04.anomaly": {
+      "file": "OEBPS/text00012.html",
+      "paragraphs": "38-71,100-140",
+      "idea": "Low-volume expansion or high effort with little price progress is an anomaly, not an immediate reversal."
+    },
+    "ch05.test": {
+      "file": "OEBPS/text00014.html",
+      "paragraphs": "51-80",
+      "idea": "A low-volume test follows a previously established structural event; wait for subsequent confirmation."
+    },
+    "ch05_06.reversal": {
+      "files": [
+        "OEBPS/text00014.html",
+        "OEBPS/text00016.html"
+      ],
+      "idea": "Potential stopping/climactic activity requires prior trend, location, volume and later confirmation.",
+      "terminology": "Direction-based climax names avoid treating translated buying/selling labels as execution instructions."
+    },
+    "ch06.candles": {
+      "file": "OEBPS/text00016.html",
+      "paragraphs": "6-27,46-82",
+      "idea": "Wicks, body, close position and volume describe rejection or indecision; the candle alone does not establish a reversal."
+    },
+    "ch07.breakout": {
+      "file": "OEBPS/text00018.html",
+      "idea": "A completed break of previously known support/resistance needs volume support and can be retested."
+    }
+  },
+  "structural_sources": [
+    {
+      "file": "OEBPS/text00020.html",
+      "idea": "Use developing pivots and structural context; this implementation explicitly delays pivot availability."
+    },
+    {
+      "file": "OEBPS/text00026.html",
+      "idea": "Combine consolidation, volume, breakout and retest evidence rather than infer an immediate certain outcome."
+    }
+  ],
+  "deferred_or_unsupported": {
+    "volume_at_price": "Chapter 9 OEBPS/text00022.html needs actual volume at traded prices; daily OHLCV cannot reconstruct it.",
+    "delta_order_flow": "Chapter 12 OEBPS/text00028.html is not implemented from daily bars.",
+    "multi_timeframe": "Weekly/intraday confirmation deferred; only completed daily bars are accepted.",
+    "market_validation": "Two real stocks passed bounded read-only input/analysis checks; no calibrated probability, historical PIT admission or real fund-backtest acceptance.",
+    "execution": "Daily research execution/account implemented and constructed-contract tests passed; historical execution evidence missing, real fund backtest unavailable; corporate-action settlement unsupported; no gateway or real orders."
+  },
+  "components": {
+    "QAData/vpa": {
+      "responsibility": "市场数据契约、单位及RAW/QFQ校验",
+      "entry": "contracts.py / validation.py；prepare_bars",
+      "readme": "QUANTAXIS/QAData/vpa/README.md",
+      "tests": "tests.QAData.vpa.test_contract"
+    },
+    "QAFetch/vpa": {
+      "responsibility": "只读行情、快照、官方日历及执行证据就绪检查",
+      "entry": "inputs.py / calendar.py / resources/calendar_2026.json；MongoVPAInputs、calendar_window",
+      "readme": "QUANTAXIS/QAFetch/vpa/README.md",
+      "tests": "tests.QAFetch.vpa.test_inputs"
+    },
+    "QAIndicator/vpa": {
+      "responsibility": "纯数值相对量、振幅、影线和滞后ATR，不放策略权重门槛",
+      "entry": "features.py；calculate_features",
+      "readme": "QUANTAXIS/QAIndicator/vpa/README.md",
+      "tests": "tests.QAIndicator.vpa.test_features"
+    },
+    "QIFI/vpa": {
+      "responsibility": "单股研究账户、Decimal资金、带日期持仓及T+1可卖数量",
+      "entry": "account.py；ResearchAccount",
+      "readme": "QUANTAXIS/QIFI/vpa/README.md",
+      "tests": "tests.QIFI.vpa.test_account"
+    },
+    "QAMarket/vpa": {
+      "responsibility": "显式执行证据、日线开盘研究撮合、费用和交易单位",
+      "entry": "execution.py；Costs、validate_reference、opening_fill",
+      "readme": "QUANTAXIS/QAMarket/vpa/README.md",
+      "tests": "tests.QAMarket.vpa.test_execution"
+    },
+    "QASU/vpa": {
+      "responsibility": "显式研究集合/索引、准入、幂等、保存和读回",
+      "entry": "repository.py；ResearchRepository",
+      "readme": "QUANTAXIS/QASU/vpa/README.md",
+      "tests": "tests.QASU.vpa.test_repository"
+    },
+    "QAWebServer/vpa": {
+      "responsibility": "策略web子页面及HTTP适配，不在Handler中读写库或计算策略",
+      "entry": "handlers.py / web/index.html / web/app.js / web/styles.css；vpa_routes",
+      "readme": "QUANTAXIS/QAWebServer/vpa/README.md",
+      "tests": "tests.QAWebServer.vpa.test_api"
+    },
+    "QAStrategy/vpa": {
+      "entry": "VPAStrategy / ResearchService / run_backtest / frames",
+      "readme": "QUANTAXIS/QAStrategy/vpa/README.md",
+      "progress": "QUANTAXIS/QAStrategy/vpa/PROGRESS.md"
+    }
+  },
+  "implementation_status": "research_implementation_tests_and_real_analysis_readback_passed_full_goal_incomplete",
+  "evidence_date": "2026-11-02"
+}

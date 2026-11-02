@@ -1,0 +1,25 @@
+{
+  "version": "vpa_daily_long_v1",
+  "entry_events": ["upward_breakout", "supply_test"],
+  "entry_state": "confirmed",
+  "entry_execution": "next_session_open",
+  "exit_rules": ["originating_event_failed", "opposing_confirmed_event", "maximum_holding_sessions"],
+  "exit_execution": "next_session_open",
+  "shorting": false,
+  "pyramiding": false,
+  "maximum_holding_sessions": 20,
+  "default_maximum_position_fraction": "0.20",
+  "default_initial_cash": "100000.00",
+  "costs": {
+    "commission_rate": "0.0003",
+    "minimum_commission": "5.00",
+    "transfer_rate": "0.00001",
+    "sell_stamp_rate": "0.0005",
+    "slippage_bps": "5"
+  },
+  "cost_semantics": "explicit_research_assumptions_confirm_against_broker_and_date_not_actual_account_tariff",
+  "stamp_policy_window": ["2023-08-28", "2026-12-31"],
+  "stamp_source": "https://www.mof.gov.cn/jrttts/202308/t20230828_3904235.htm",
+  "execution_semantics": "research_approximation_daily_open_not_historical_queue_or_full_intraday_execution",
+  "required_execution_evidence": ["listed", "is_st", "suspended", "upper_limit", "lower_limit", "minimum_buy_lot", "buy_increment", "price_tick", "source", "available_at"]
+}
