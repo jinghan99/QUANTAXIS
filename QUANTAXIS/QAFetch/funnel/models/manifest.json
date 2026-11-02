@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "mode": "research",
+  "model_version": "xgb_20260901_2128_8c27a955",
+  "artifact_file": "xgb_20260901_2128_8c27a955.json",
+  "artifact_sha256": "77c67a7ac7d260e2731f2a0ec93c09b8cb1023851eea1a7d27a96ec158d60590",
+  "runtime_version": "3.2.0",
+  "feature_names": [
+    "ma5_ma20_diff",
+    "rsi",
+    "vol_short_term",
+    "volume_ratio",
+    "adx"
+  ],
+  "feature_schema_hash": "c7590c3190d17738784512171cdfb7a04dff06cd60ce204b5f9f0d571750da86",
+  "feature_hash_serialization": "UTF-8 JSON ensure_ascii=false, sort_keys=true, separators=(comma,colon)",
+  "feature_shift_bars": 1,
+  "training_end_date_upper_bound": "2026-09-01",
+  "availability_date": "2026-09-01",
+  "training_end_semantics": "Source CLI load_market_data(ts), trained_date and train_end_date=ts; upper bound only, exact split dates not persisted.",
+  "availability_semantics": "Registry has date only; end of that day is used as conservative availability bound.",
+  "training_parameter_version_id": "xgb_bootstrap_code_config_v1",
+  "training_parameter_config_hash": "8c27a95540b9c0d768fb90ea8d37fb8df1d91440ab85f0ce25143d2a790bcc09",
+  "training_data_window": {
+    "train_days": 180,
+    "valid_days": 30
+  },
+  "label_policy": {
+    "horizon": 10,
+    "threshold": 0.01,
+    "semantics": "ten-trading-bar forward return classification; not next-day return probability"
+  },
+  "calibration": {
+    "version": "source_default_platt_v1_unvalidated",
+    "method": "platt",
+    "platt_a": 1.25,
+    "platt_b": -0.1,
+    "strategy_bias": {},
+    "regime_bias": {},
+    "validation": "unverified",
+    "source_file": "backend/src/domain/signal/probability_calibration.py",
+    "source_config_file_present": false
+  },
+  "source_registry": {
+    "server": "192.168.1.35:15432",
+    "database": "stock",
+    "table": "strategy.xgb_model_artifacts",
+    "model_version": "xgb_20260901_2128_8c27a955",
+    "active_at_capture": true,
+    "latest_at_capture": true,
+    "status_at_capture": "ready",
+    "read_only_verified_on": "2026-11-01"
+  },
+  "source_commit": "a17904498738c8aa7d27d1ffed7a1f5ce432e642",
+  "source_files": [
+    {
+      "path": "backend/src/shared/xgboost/factor_pool.py",
+      "sha256": "fcf66fdb65566afe30e54297785bfb3bd1435b96daf8411b781f86735d8ef17d"
+    },
+    {
+      "path": "backend/src/shared/xgboost/rolling_trainer.py",
+      "sha256": "6c2f179b90e87adabec3b0aa432ff8d9556fd61a5138253ef5abf9a493c24ecf"
+    },
+    {
+      "path": "backend/src/domain/signal/probability_calibration.py",
+      "sha256": "dffdf1e04e523ca0cda79eff6c12471e8e2fc67599d090316cda9b4f67550324"
+    }
+  ],
+  "source_formula_ranges": {
+    "factor_pool": [
+      445,
+      468
+    ],
+    "trainer_shift": [
+      71,
+      83
+    ],
+    "trainer_fit": [
+      771,
+      805
+    ]
+  },
+  "production_eligible": false,
+  "admission": "research_only; source training-data quality and OOS admission not revalidated",
+  "notes": [
+    "No training performed during migration.",
+    "No old probability snapshot is used as new-date input.",
+    "Calibration uses explicit source-code policy; no new empirical calibration fitted.",
+    "This component does not verify exchange-calendar or other funnel-factor coverage."
+  ]
+}

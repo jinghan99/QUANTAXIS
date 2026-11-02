@@ -1,0 +1,504 @@
+{
+  "strategy_id": "funnel",
+  "migration_version": "qa_funnel_research_v1",
+  "status": "research_components_partial",
+  "source_commit": "a17904498738c8aa7d27d1ffed7a1f5ce432e642",
+  "source_files": [
+    {
+      "path": "backend/src/domain/selection/funnel.py",
+      "sha256": "41391eed49b52814275c4d427bc71812d9244454c5d4cd8b622a3c33e54fe1e5"
+    },
+    {
+      "path": "backend/src/shared/indicators/library.py",
+      "sha256": "d1c898bfd308e2d4e8f9e8ef597ece77674c81a4a2464aa0250ff994d3669063"
+    },
+    {
+      "path": "backend/src/domain/signal/future_up_score.py",
+      "sha256": "7faa14a7d6812ddb2589462d59117b4d55310a1f5cf91fa8d1332ef5653024b2"
+    },
+    {
+      "path": "backend/src/domain/selection/services/funnel_parameters.py",
+      "sha256": "d295b375243310ee6bacc0792b791a7230920ccff44130df188eac9942fccfb0"
+    },
+    {
+      "path": "backend/src/domain/selection/special_stock_strategy.py",
+      "sha256": "d13862a35f1b012458bd5f2d6855be8685d51597c61b6b557224a9b7ed6dfe36"
+    }
+  ],
+  "components": {
+    "indicators": [
+      {
+        "function": "calculate_macd",
+        "lines": [
+          36,
+          60
+        ]
+      },
+      {
+        "function": "calculate_kdj",
+        "lines": [
+          107,
+          139
+        ]
+      },
+      {
+        "function": "calculate_bollinger",
+        "lines": [
+          181,
+          205
+        ]
+      },
+      {
+        "function": "calculate_cci",
+        "lines": [
+          257,
+          276
+        ]
+      },
+      {
+        "function": "calculate_obv",
+        "lines": [
+          312,
+          332
+        ]
+      },
+      {
+        "function": "calculate_adx",
+        "lines": [
+          375,
+          405
+        ]
+      },
+      {
+        "function": "calculate_atr",
+        "lines": [
+          484,
+          500
+        ]
+      },
+      {
+        "function": "calculate_rsi",
+        "lines": [
+          528,
+          540
+        ]
+      },
+      {
+        "function": "calculate_ma",
+        "lines": [
+          547,
+          549
+        ]
+      },
+      {
+        "function": "calculate_ma_diff",
+        "lines": [
+          552,
+          559
+        ]
+      },
+      {
+        "function": "calculate_volume_ratio",
+        "lines": [
+          566,
+          571
+        ]
+      }
+    ],
+    "technical_score": {
+      "lines": [
+        2773,
+        3157
+      ],
+      "profile_formulas": [
+        3200,
+        3257
+      ]
+    },
+    "decision_formulas": [
+      {
+        "function": "_effective_weights",
+        "lines": [
+          4673,
+          4681
+        ]
+      },
+      {
+        "function": "_effective_layer_thresholds",
+        "lines": [
+          4683,
+          4699
+        ]
+      },
+      {
+        "function": "_normalize_layer_threshold_keys",
+        "lines": [
+          4702,
+          4713
+        ]
+      },
+      {
+        "function": "_derive_profile_bucket",
+        "lines": [
+          4715,
+          4728
+        ]
+      },
+      {
+        "function": "_profile_weight_overrides",
+        "lines": [
+          4730,
+          4738
+        ]
+      },
+      {
+        "function": "_profile_layer_thresholds",
+        "lines": [
+          4740,
+          4755
+        ]
+      },
+      {
+        "function": "_market_regime_for_routing",
+        "lines": [
+          4757,
+          4764
+        ]
+      },
+      {
+        "function": "_calc_liquidity_penalty",
+        "lines": [
+          4766,
+          4788
+        ]
+      },
+      {
+        "function": "_calc_liquidity_score",
+        "lines": [
+          4790,
+          4801
+        ]
+      },
+      {
+        "function": "_calc_potential_score",
+        "lines": [
+          4803,
+          4829
+        ]
+      },
+      {
+        "function": "_potential_watch_gate",
+        "lines": [
+          4831,
+          4856
+        ]
+      },
+      {
+        "function": "_calc_sector_gate_adjustment",
+        "lines": [
+          4858,
+          4872
+        ]
+      },
+      {
+        "function": "_clip_score",
+        "lines": [
+          4875,
+          4876
+        ]
+      },
+      {
+        "function": "_calc_execution_score",
+        "lines": [
+          4878,
+          4895
+        ]
+      },
+      {
+        "function": "_decide_signal",
+        "lines": [
+          4994,
+          5028
+        ]
+      }
+    ]
+  },
+  "differences": [
+    "Pure rule components have no network/DB/cache/account/scheduler operations; injected read/persistence components retain their declared boundaries.",
+    "All business inputs require explicit provenance and PIT timestamps.",
+    "MA200 requires 200 completed bars; undefined indicators are unavailable, never neutral defaults.",
+    "Profiles are computed as-of from supplied bars; cached/default profiles and unused source entry-signal code are excluded.",
+    "Model inference and calibration must be supplied as a version-bound PIT snapshot; no proxy probability.",
+    "Sector scoring requires explicit board and stock flow evidence; no member-proxy or default score.",
+    "Historical membership requires a current as-of snapshot; current membership is not reused for earlier dates.",
+    "All results are research only and production_eligible=false.",
+    "Source factor_graph is retained as metadata, not claimed as an executable graph.",
+    "Capacity sort ties use security_id for reproducibility."
+  ],
+  "pending": [
+    "Complete MongoDB four-layer input loading; load() is still unimplemented, not merely waiting for collection.",
+    "Obtain verified board/financial/calendar/status factors and integrate parameter-bound model/calibration inputs into full scanning.",
+    "Special-stock overlay factor generation.",
+    "Evidence-complete real-data scoring and full source runtime parity.",
+    "Backtest execution constraints, empirical calibration validation and production admission.",
+    "Full-market coverage remains unmeasured until complete input loading and bounded validation are implemented.",
+    "Existing QAUtil 2026 calendar includes three official holiday dates; no calendar correction was performed."
+  ],
+  "license_note": "Source repository has no standalone LICENSE found in this checkout. Preserve source attribution; no redistribution authorization is inferred.",
+  "package_usage": "Canonical application imports follow QUANTAXIS/<owner>/funnel. The isolated dev launcher uses run/_funnel_packages.py to load actual child packages under distinct names and inject dependencies, without bootstrapping or impersonating the parent application.",
+  "integration": {
+    "launcher": "run/start_funnel.py",
+    "local_url": "http://127.0.0.1:18091/strategies/funnel",
+    "api": "QUANTAXIS/QAWebServer/funnel/handlers.py",
+    "preflight": "QUANTAXIS/QAFetch/funnel/inputs.py",
+    "tasks": "QUANTAXIS/QAStrategy/funnel/tasks.py",
+    "page": "QUANTAXIS/QAWebServer/funnel/web/index.html",
+    "research_collections": [
+      "funnel_scan_runs",
+      "funnel_scan_candidates"
+    ],
+    "startup_side_effects": "explicit research-run index initialization only; no collector/scheduler/account bootstrap",
+    "storage": "QUANTAXIS/QASU/funnel/repository.py",
+    "normalization": "QUANTAXIS/QAData/funnel/normalize.py",
+    "indicators": "QUANTAXIS/QAIndicator/funnel/indicators.py",
+    "features": "QUANTAXIS/QAIndicator/funnel/features.py",
+    "model_source": "QUANTAXIS/QAFetch/funnel/model.py",
+    "model_manifest": "QUANTAXIS/QAFetch/funnel/models/manifest.json",
+    "model_inference": "QUANTAXIS/QAStrategy/funnel/model.py"
+  },
+  "last_verification": {
+    "date": "2026-11-02",
+    "checked_at": "2026-11-02T01:26:18.487284+00:00",
+    "module_owned_funnel_tests": 56,
+    "workspace_launcher_regression_tests": 16,
+    "test_result_verbatim": "Ran 72 tests in 2.380s\n\nOK",
+    "test_runtime": "C:/Users/jinghan/miniconda3/envs/quantaxis/python.exe -I -S -B; explicit site-packages/root; unittest.loadTestsFromNames",
+    "test_modules": [
+      "tests.QAStrategy.funnel.test_contract",
+      "tests.QAStrategy.funnel.test_parameters",
+      "tests.QAStrategy.funnel.test_scoring",
+      "tests.QAStrategy.funnel.test_model",
+      "tests.QAWebServer.funnel.test_api",
+      "tests.QAFetch.funnel.test_model_source",
+      "tests.QAFetch.funnel.test_inputs",
+      "tests.QAData.funnel.test_normalize",
+      "tests.QAIndicator.funnel.test_features",
+      "tests.QASU.funnel.test_repository"
+    ],
+    "external_workspace_regression_module": "tests.test_run_launchers (not included in the proposed funnel-only commit)",
+    "browser": "Chrome extension",
+    "run_id": "f2e3f3cd36bf4ee0aa11800900ee4ea5",
+    "as_of_date": "2026-10-30",
+    "target_date": "2026-11-02",
+    "business_status": "unavailable",
+    "phase": "blocked",
+    "candidate_documents": 0,
+    "active_key_present_on_readback": false,
+    "business_success": false,
+    "production_eligible": false,
+    "preflight_http_seconds": 0.0397,
+    "coverage_statistics": "not measured; all four counters are JSON null; no full-market aggregation",
+    "model_runtime_status": "available",
+    "historical_failed_run_display": "verified on 50b0845011d440359b43385cefb2e2c3: count is dash and no valid selection conclusion",
+    "cancelled_display": "covered by constructed UI contract test; no real cancelled run was created in this batch",
+    "unverified": "Complete four-layer live scoring; full upstream suite with application/index side effects; PyCharm; WSL; production.",
+    "market_write_scope": "none; only an authorized dev research run was persisted",
+    "isolated_commit_check": {
+      "candidate_files": 60,
+      "tests_run": 56,
+      "passed": 51,
+      "skipped": 5,
+      "skip_reason": "Adjacent original source checkout absent in the temporary directory; source parity separately passed in full working-tree check.",
+      "result_verbatim": "Ran 56 tests in 1.953s\n\nOK (skipped=5)",
+      "business_database_access": "none"
+    }
+  },
+  "verification_history": [
+    {
+      "date": "2026-11-01",
+      "core_http_tests": 32,
+      "launcher_regression_tests": 16,
+      "browser": "Chrome extension",
+      "run_id": "c05ec514f1d742149d38d511fbfcc9f0",
+      "as_of_date": "2026-10-30",
+      "target_date": "2026-11-02",
+      "business_status": "unavailable",
+      "phase": "blocked",
+      "candidate_documents": 0,
+      "production_eligible": false,
+      "source_audit": {
+        "xgb_probability_snapshot_latest_date": "2026-10-14",
+        "xgb_probability_snapshots_on_2026_10_30": "no rows observed",
+        "board_money_flow_snapshots": "empty",
+        "financial_metrics": "empty",
+        "board_membership_snapshot_on_2026_10_30": "rows observed; full coverage not verified",
+        "public_valuation_read": "15-second statement timeout; availability unverified"
+      }
+    },
+    {
+      "date": "2026-11-01",
+      "module_owned_funnel_tests": 48,
+      "launcher_regression_tests": 16,
+      "test_result_verbatim": "Ran 64 tests in 2.260s\n\nOK",
+      "test_runtime": "C:/Users/jinghan/miniconda3/envs/quantaxis/python.exe -I -S -B; explicit site-packages/root; unittest.loadTestsFromNames",
+      "test_modules": [
+        "tests.QAStrategy.funnel.test_contract",
+        "tests.QAStrategy.funnel.test_parameters",
+        "tests.QAStrategy.funnel.test_scoring",
+        "tests.QAStrategy.funnel.test_model",
+        "tests.QAWebServer.funnel.test_api",
+        "tests.QAFetch.funnel.test_model_source",
+        "tests.QAData.funnel.test_normalize",
+        "tests.QAIndicator.funnel.test_features",
+        "tests.QASU.funnel.test_repository",
+        "tests.test_run_launchers"
+      ],
+      "browser": "Chrome extension",
+      "run_id": "50b0845011d440359b43385cefb2e2c3",
+      "as_of_date": "2026-10-30",
+      "target_date": "2026-11-02",
+      "business_status": "failed",
+      "phase": "failed",
+      "candidate_documents": 0,
+      "production_eligible": false,
+      "active_key_present_on_readback": false,
+      "browser_error_verbatim": "PlanExecutor error during aggregation :: caused by :: operation exceeded time limit, full error: {'ok': 0.0, 'errmsg': 'PlanExecutor error during aggregation :: caused by :: operation exceeded time limit', 'code': 50, 'codeName': 'MaxTimeMSExpired'}",
+      "query_plan": "PROJECTION_SIMPLE -> COLLSCAN; existing market_1_code_1_date_1 index cannot cover the security_id grouping query",
+      "market_document_counts_at_readback": {
+        "stock_day": 2860087,
+        "stock_day_qfq": 2844922
+      },
+      "browser_semantic_defect": "failed run shows candidate count 0 and normal no-pass message; awaiting separately confirmed repair",
+      "market_collection_task_at_readback": {
+        "task_id": "823505d059f44296956e558e074ed1bf",
+        "status": "failed",
+        "processed": 1852,
+        "total": 5225,
+        "failed": 11,
+        "finished_at": "2026-11-01T14:44:18.273008+00:00"
+      },
+      "boundaries": "Only dedicated 18091 restarted. No 18089 restart, collection retry, market mutation, original-project mutation, commit, push or deployment.",
+      "unverified": "Full four-layer runtime, full applicable upstream suite requiring side-effectful application imports, PyCharm, WSL and production."
+    }
+  ],
+  "real_model_validation": {
+    "read_only": true,
+    "security_id": "SH:600000",
+    "source": "TDX",
+    "bars": 1653,
+    "first_date": "2020-01-02",
+    "last_date": "2026-10-30",
+    "snapshot_id": "823505d059f44296956e558e074ed1bf",
+    "receipt_status": "completed",
+    "receipt_phase": "readback",
+    "raw_version": "f35ad3a9d70f471cffef13ea070c77bbb88be924f202aedd9d685a2c1f313ec7",
+    "actions_version": "7f23809a664b9d7f017961f45ce9d1ad9c18109575c74af8a274559b2a75540f",
+    "qfq_content_version": "4c77e87d3c1775c217bd4afd2340b0658513cafe3c6ec0265f2f6e6f1219f923",
+    "source_available_at": "2026-11-01T13:36:24.041502+00:00",
+    "model_version": "xgb_20260901_2128_8c27a955",
+    "artifact_sha256": "77c67a7ac7d260e2731f2a0ec93c09b8cb1023851eea1a7d27a96ec158d60590",
+    "feature_date": "2026-10-29",
+    "row_date": "2026-10-30",
+    "feature_values": {
+      "ma5_ma20_diff": 1.7033911548679281,
+      "rsi": 69.9115044247788,
+      "vol_short_term": 0.9618027668161705,
+      "volume_ratio": 1.0030076300253217,
+      "adx": 55.3693485514985
+    },
+    "feature_hash": "c2c4074450e268c1519d77acc35c02c826f44e40606b19c3b52b79b0970824ab",
+    "raw_probability": 0.5034751296043396,
+    "calibrated_probability": 0.479356,
+    "generated_at": "2026-11-01T14:47:08.965662+00:00",
+    "label_horizon_trading_days": 10,
+    "calibration_validation": "unverified source-code transform",
+    "calendar_coverage": "not_verified",
+    "status": "research_component_only",
+    "production_eligible": false,
+    "not_proven": [
+      "full exchange-calendar coverage",
+      "full funnel signal",
+      "next-day return probability",
+      "production admission"
+    ]
+  },
+  "known_calendar_issue": {
+    "path": "QUANTAXIS/QAUtil/QADate_trade.py",
+    "line": 8135,
+    "wrongly_open_dates": [
+      "2026-02-23",
+      "2026-05-04",
+      "2026-05-05"
+    ],
+    "verification_scope": "Only 2026 compared against official SSE holiday ranges plus weekend closures; earlier years not certified.",
+    "source": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml",
+    "status": "registered_only; correction outside this batch"
+  },
+  "commit_scope": {
+    "branch": "dev",
+    "files": [
+      "AGENTS.md",
+      "QUANTAXIS/QAData/funnel/README.md",
+      "QUANTAXIS/QAData/funnel/__init__.py",
+      "QUANTAXIS/QAData/funnel/normalize.py",
+      "QUANTAXIS/QAFetch/funnel/README.md",
+      "QUANTAXIS/QAFetch/funnel/__init__.py",
+      "QUANTAXIS/QAFetch/funnel/inputs.py",
+      "QUANTAXIS/QAFetch/funnel/model.py",
+      "QUANTAXIS/QAFetch/funnel/models/manifest.json",
+      "QUANTAXIS/QAFetch/funnel/models/xgb_20260901_2128_8c27a955.json",
+      "QUANTAXIS/QAIndicator/funnel/README.md",
+      "QUANTAXIS/QAIndicator/funnel/__init__.py",
+      "QUANTAXIS/QAIndicator/funnel/features.py",
+      "QUANTAXIS/QAIndicator/funnel/indicators.py",
+      "QUANTAXIS/QASU/funnel/README.md",
+      "QUANTAXIS/QASU/funnel/__init__.py",
+      "QUANTAXIS/QASU/funnel/repository.py",
+      "QUANTAXIS/QAStrategy/funnel/README.md",
+      "QUANTAXIS/QAStrategy/funnel/__init__.py",
+      "QUANTAXIS/QAStrategy/funnel/contracts.py",
+      "QUANTAXIS/QAStrategy/funnel/funnel.py",
+      "QUANTAXIS/QAStrategy/funnel/model.py",
+      "QUANTAXIS/QAStrategy/funnel/parameters.py",
+      "QUANTAXIS/QAStrategy/funnel/parameters_v1.json",
+      "QUANTAXIS/QAStrategy/funnel/scoring.py",
+      "QUANTAXIS/QAStrategy/funnel/source_manifest.json",
+      "QUANTAXIS/QAStrategy/funnel/tasks.py",
+      "QUANTAXIS/QAWebServer/funnel/README.md",
+      "QUANTAXIS/QAWebServer/funnel/__init__.py",
+      "QUANTAXIS/QAWebServer/funnel/handlers.py",
+      "QUANTAXIS/QAWebServer/funnel/web/index.html",
+      "local-dev/requirements.lock",
+      "run/__init__.py",
+      "run/_bootstrap.py",
+      "run/_funnel_packages.py",
+      "run/start_funnel.py",
+      "tests/QAData/__init__.py",
+      "tests/QAData/funnel/__init__.py",
+      "tests/QAData/funnel/test_normalize.py",
+      "tests/QAFetch/__init__.py",
+      "tests/QAFetch/funnel/__init__.py",
+      "tests/QAFetch/funnel/test_inputs.py",
+      "tests/QAFetch/funnel/test_model_source.py",
+      "tests/QAIndicator/__init__.py",
+      "tests/QAIndicator/funnel/__init__.py",
+      "tests/QAIndicator/funnel/test_features.py",
+      "tests/QASU/__init__.py",
+      "tests/QASU/funnel/__init__.py",
+      "tests/QASU/funnel/test_repository.py",
+      "tests/QAStrategy/__init__.py",
+      "tests/QAStrategy/funnel/__init__.py",
+      "tests/QAStrategy/funnel/support.py",
+      "tests/QAStrategy/funnel/test_contract.py",
+      "tests/QAStrategy/funnel/test_model.py",
+      "tests/QAStrategy/funnel/test_parameters.py",
+      "tests/QAStrategy/funnel/test_scoring.py",
+      "tests/QAWebServer/__init__.py",
+      "tests/QAWebServer/funnel/__init__.py",
+      "tests/QAWebServer/funnel/test_api.py",
+      "tests/__init__.py"
+    ],
+    "excluded": "VPA, collection, deployment, community frontend, IDE config, other launchers, samples, .gitignore and machine database configuration",
+    "push_merge_deploy": "not included"
+  }
+}

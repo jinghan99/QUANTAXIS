@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>漏斗扫描 · QUANTAXIS</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;background:#0b111c;color:#e6edf7}*{box-sizing:border-box}body{margin:0}main{max-width:1320px;margin:auto;padding:36px 28px}header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}.eyebrow{color:#67cbb7;font-size:12px;letter-spacing:.16em}h1{font-size:30px;font-weight:650;margin:9px 0}p{color:#9aaac0;line-height:1.7;margin:8px 0}.pill{border:1px solid #284b46;background:#122c29;color:#80ddc7;border-radius:30px;padding:8px 14px;white-space:nowrap}.panel{background:#111c2c;border:1px solid #253249;border-radius:14px;padding:22px;margin-bottom:18px}h2{font-size:17px;margin:0 0 18px}form{display:flex;align-items:end;gap:16px;flex-wrap:wrap}label{display:grid;gap:8px;color:#9eacc0;font-size:13px}input{background:#0b1422;border:1px solid #35465e;border-radius:7px;color:#ecf2fa;padding:11px 12px;min-height:42px;font:inherit}button{border:1px solid #3a526c;border-radius:7px;padding:11px 18px;background:#1b2c42;color:#e3ecf8;cursor:pointer;font:inherit;font-size:14px;min-height:42px}button.primary{background:#52cfb1;color:#062a22;border-color:#52cfb1;font-weight:650}button:disabled{opacity:.45;cursor:wait}.buttons{display:flex;gap:10px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.metric{background:#101c2c;border:1px solid #253249;border-radius:10px;padding:18px}.metric span{font-size:12px;color:#9aaac0}.metric strong{display:block;margin-top:10px;font-size:24px;font-weight:550}.status{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #5c88cd;padding:12px 16px;background:#101f35;border-radius:5px;line-height:1.7}.status.blocked{border-color:#e5b86d;background:#2b2419;color:#f1d5a9}.status.error{border-color:#e18383;background:#2d1d23;color:#ffb6b6}.status.success{border-color:#52cfb1}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.list{list-style:none;padding:0;margin:0}.list li{border-top:1px solid #253249;padding:12px 0;line-height:1.6;overflow-wrap:anywhere}.list li:first-child{border-top:0}.list small{display:block;color:#93a5bc}.tag{color:#e6b66c;font-size:12px;margin-left:8px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:left;padding:13px 12px;border-bottom:1px solid #26354a}th{color:#95a8c1;font-weight:500}#empty{padding:30px 0;text-align:center;color:#a1b0c6}pre{font:12px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1421;padding:15px;max-height:380px;overflow:auto}details{margin-top:15px}summary{color:#a2b3c9;cursor:pointer}.history{width:100%;text-align:left;margin:6px 0;font-size:12px}progress{width:100%;accent-color:#52cfb1;margin-top:12px}.subtle{font-size:12px;color:#94a4bc}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}@media(max-width:800px){main{padding:20px 14px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}h1{font-size:24px}form label{flex:1;min-width:140px}input{width:100%}.buttons{width:100%;flex-wrap:wrap}}
+</style>
+<main>
+<header><div><div class="eyebrow">QUANTAXIS / STRATEGY RESEARCH</div><h1>漏斗扫描</h1><p>从宏观、板块、基本面与技术面筛选研究候选，保留每一步证据。</p></div><div class="pill">开发环境 · 研究模式</div></header>
+<section class="panel"><h2>发起扫描</h2><form id="scanForm">
+<label>行情截止日期<input id="asof" type="date" required></label><label>目标观察日期<input id="target" type="date" required></label>
+<label>研究预算（元）<input id="budget" type="number" min="1" max="1000000000" step="0.01" value="100000" required></label>
+<div class="buttons"><button type="button" id="preflight">预检数据</button><button class="primary" id="start">开始漏斗扫描</button><button type="button" id="cancel" disabled>取消扫描</button></div>
+</form><p class="subtle">使用截止日已完成的行情。目标日期不代表收益预测或交易授权；必要数据缺失时停止相关结论。</p></section>
+<div id="status" class="status" role="status" aria-live="polite">正在读取数据状态…</div><progress id="progress" value="0" max="1" hidden></progress>
+<section class="metrics"><div class="metric"><span>RAW 覆盖证券</span><strong id="rawCount">-</strong></div><div class="metric"><span>RAW ≥ 200 根</span><strong id="rawReady">-</strong></div><div class="metric"><span>QFQ ≥ 200 根快照组</span><strong id="qfqReady">-</strong></div><div class="metric"><span>本次研究候选</span><strong id="candidateCount">-</strong></div></section>
+<div class="grid"><section class="panel"><h2>数据与因子预检</h2><ul id="components" class="list"></ul><details><summary>查看原始回执</summary><pre id="receipt">-</pre></details></section>
+<section class="panel"><div class="row"><h2>扫描记录</h2><button id="refresh" type="button">刷新</button></div><p class="subtle" id="version">-</p><div id="history"></div></section></div>
+<section class="panel"><h2>选股结果与淘汰记录</h2><div class="scroll"><table><thead><tr><th>证券</th><th>名称</th><th>板块</th><th>研究信号</th><th>宏观</th><th>板块</th><th>基本面</th><th>技术</th><th>综合分</th><th>状态 / 原因</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty">尚未生成选股结果</div><p class="subtle">BUY / WATCH 均为研究信号。复权价格规划不作为可成交价格；全部结果均未获生产交易准入。</p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), base='/strategies/funnel/api';
+const labels={pending:'排队中',running:'扫描中',completed:'研究扫描完成',partial:'部分完成',unavailable:'不可用',unsupported:'不支持',failed:'失败',cancelled:'已取消'};
+let activeId=null,timer=null,revision=0;
+function status(text,kind=''){ $('status').textContent=text;$('status').className='status '+kind; }
+async function api(path,options={}){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),22000);try{const response=await fetch(base+path,{...options,signal:controller.signal});const data=await response.json();if(!response.ok)throw new Error('HTTP '+response.status+' '+JSON.stringify(data));return data;}finally{clearTimeout(timeout);}}
+function clearResults(){ $('rows').replaceChildren();$('empty').hidden=false;$('empty').textContent='尚未生成选股结果';$('candidateCount').textContent='-';}
+function displayReport(report){$('rawCount').textContent=report.raw_securities_observed??'-';$('rawReady').textContent=report.raw_with_at_least_200_bars??'-';$('qfqReady').textContent=report.qfq_groups_with_at_least_200_bars??'-';$('version').textContent='参数：'+(report.parameter_version??'-');$('components').replaceChildren();for(const item of report.components??[]){const li=document.createElement('li'),title=document.createElement('span'),tag=document.createElement('span');title.textContent=item.component;tag.className='tag';tag.textContent=item.status+(item.count!==undefined?' · '+item.count:'');li.append(title,tag);if(item.reason){const info=document.createElement('small');info.textContent=item.reason;li.append(info);}$('components').append(li);}$('receipt').textContent=JSON.stringify(report,null,2);}
+function busy(value){$('start').disabled=value;$('preflight').disabled=value;$('asof').disabled=value;$('target').disabled=value;$('budget').disabled=value;$('cancel').disabled=!value;}
+async function preflight(){clearResults();status('正在预检真实数据…');try{const report=await api('/preflight?as_of_date='+encodeURIComponent($('asof').value));displayReport(report);status(report.ready?'数据预检通过；可发起研究扫描。':'预检未通过：'+report.blocking_reasons.join('\n'),report.ready?'success':'blocked');}catch(error){status(String(error),'error');}}
+async function history(){const data=await api('/runs');$('history').replaceChildren();if(!data.items.length){$('history').textContent='暂无记录';return;}for(const item of data.items){const button=document.createElement('button');button.className='history';button.textContent=(labels[item.status]??item.status)+' · '+item.parameters.target_date+' · '+item.run_id.slice(0,8);button.addEventListener('click',()=>selectRun(item.run_id));$('history').append(button);}}
+function resultPresentation(state,items){
+  const complete=['completed','partial'].includes(state);
+  const messages={failed:'扫描失败：本次未产生有效选股结论',cancelled:'扫描已取消：结果未完成',unavailable:'数据不足：本次未生成选股结果',unsupported:'必要输入不支持：本次未生成选股结果'};
+  return {complete,count:complete?String(items.filter(row=>['buy','watch'].includes(row.signal)&&row.capacity_pass).length):'-',
+    empty:complete?(state==='partial'?'部分扫描完成：已保存结果中没有通过筛选的证券':'本次没有通过筛选的证券'):(messages[state]??'扫描未完成：暂无有效选股结论'),
+    kind:state==='completed'?'success':state==='failed'||!['partial','unavailable','unsupported','cancelled'].includes(state)?'error':'blocked'};
+}
+async function selectRun(id){
+  const turn=++revision;activeId=id;clearTimeout(timer);clearResults();
+  try{
+    const task=await api('/runs/'+id);if(turn!==revision)return;
+    if(task.preflight)displayReport(task.preflight);
+    $('receipt').textContent=JSON.stringify(task,null,2);
+    const running=['pending','running'].includes(task.status);busy(running);
+    $('progress').hidden=!running;$('progress').max=Math.max(task.total??0,1);$('progress').value=task.processed??0;
+    if(running){
+      status((labels[task.status]??task.status)+'：'+task.processed+'/'+task.total);
+      timer=setTimeout(()=>selectRun(id),1500);
+    }else{
+      const view=resultPresentation(task.status,[]);
+      status((labels[task.status]??task.status)+(view.complete?'':'：'+view.empty)+(task.error?'\n'+task.error:'')+(task.blocking_reasons?'\n'+task.blocking_reasons.join('\n'):''),view.kind);
+      const result=await api('/runs/'+id+'/candidates?limit=200');if(turn!==revision)return;
+      const outcome=resultPresentation(task.status,result.items);
+      $('candidateCount').textContent=outcome.count;$('empty').hidden=result.items.length>0;$('empty').textContent=outcome.empty;
+      for(const row of result.items){
+        const tr=document.createElement('tr'),reason=(outcome.complete?'':'扫描未完成，仅供排查；')+(row.reasons??[]).join('；');
+        for(const text of [row.security_id,row.name,row.sector,row.signal,row.scores?.macro,row.scores?.sector,row.scores?.fundamental,row.scores?.technical,row.scores?.total,reason]){
+          const td=document.createElement('td');td.textContent=text===null||text===undefined?'-':String(text);tr.append(td);
+        }
+        $('rows').append(tr);
+      }
+      await history();
+    }
+  }catch(error){if(turn===revision){busy(false);status(String(error),'error');}}
+}
+$('preflight').addEventListener('click',preflight);$('refresh').addEventListener('click',()=>history().catch(error=>status(String(error),'error')));
+$('scanForm').addEventListener('submit',async event=>{event.preventDefault();++revision;clearTimeout(timer);clearResults();busy(true);status('正在提交研究扫描…');try{const task=await api('/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({as_of_date:$('asof').value,target_date:$('target').value,budget_yuan:$('budget').value})});await selectRun(task.run_id);}catch(error){busy(false);status(String(error),'error');}});
+$('cancel').addEventListener('click',async()=>{if(activeId){try{await api('/runs/'+activeId+'/cancel',{method:'POST'});await selectRun(activeId);}catch(error){status(String(error),'error');}}});
+(async()=>{try{const defaults=await api('/defaults');$('asof').value=defaults.as_of_date??'';$('target').value=defaults.target_date;await history();if($('asof').value)await preflight();else status('缺少可建议的行情截止日期，请先核实行情数据。','blocked');}catch(error){status(String(error),'error');}})();
+</script>
+</html>

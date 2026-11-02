@@ -163,6 +163,7 @@ websocket-client==1.9.2
 websockets==10.4
 werkzeug==3.1.9
 widgetsnbextension==4.0.16
+xgboost==3.2.0
 zenlog==1.1
 zipp==4.1.2
 zope-event==6.2

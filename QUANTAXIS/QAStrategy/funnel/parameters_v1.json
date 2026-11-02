@@ -1,0 +1,524 @@
+{
+  "schema_version": 1,
+  "parameter_version": "qa_funnel_research_v1",
+  "mode": "research",
+  "captured_on": "2026-11-01",
+  "source_version_id": "funnel_params_dual_momentum_flow_v3",
+  "source_status": "active",
+  "source_scope": "production",
+  "source_admission_state": "bootstrap_legacy",
+  "source_stored_hash": "",
+  "raw_source_config": {
+    "entry_threshold": 62,
+    "factor_graph": {
+      "edges": [
+        {
+          "id": "e_ret_w",
+          "source": "node_ret20",
+          "target": "node_op_weighted"
+        },
+        {
+          "id": "e_inflow_w",
+          "source": "node_inflow",
+          "target": "node_op_weighted"
+        },
+        {
+          "id": "e_sec_w",
+          "source": "node_sector",
+          "target": "node_op_weighted"
+        },
+        {
+          "id": "e_roe_w",
+          "source": "node_roe",
+          "target": "node_op_weighted"
+        },
+        {
+          "id": "e_w_g",
+          "source": "node_op_weighted",
+          "target": "node_op_gate"
+        },
+        {
+          "id": "e_vol_g",
+          "source": "node_vol_gate",
+          "target": "node_op_gate"
+        },
+        {
+          "id": "e_g_out",
+          "source": "node_op_gate",
+          "target": "node_strategy_output"
+        }
+      ],
+      "name": "🚀 双核动量与主力资金流共振策略 (V3 优化版)",
+      "nodes": [
+        {
+          "data": {
+            "category": "momentum",
+            "clip_max": 60,
+            "clip_min": -20,
+            "direction": "higher_better",
+            "display_name": "20日区间收益率 (月度动量)",
+            "factor_id": "return_20d",
+            "multiplier": 1,
+            "offset": 0,
+            "score": 18.5
+          },
+          "id": "node_ret20",
+          "position": {
+            "x": 60,
+            "y": 60
+          },
+          "type": "factor_input"
+        },
+        {
+          "data": {
+            "category": "money_flow",
+            "clip_max": 40,
+            "clip_min": -15,
+            "direction": "higher_better",
+            "display_name": "主力资金净流入率 (量价共振)",
+            "factor_id": "main_net_inflow_ratio",
+            "multiplier": 1.2,
+            "offset": 0,
+            "score": 12.3
+          },
+          "id": "node_inflow",
+          "position": {
+            "x": 60,
+            "y": 180
+          },
+          "type": "factor_input"
+        },
+        {
+          "data": {
+            "category": "momentum",
+            "clip_max": 100,
+            "clip_min": 0,
+            "direction": "higher_better",
+            "display_name": "主线板块动量分位数 (主线聚焦)",
+            "factor_id": "sector_momentum_rank",
+            "multiplier": 1,
+            "offset": 0,
+            "score": 85
+          },
+          "id": "node_sector",
+          "position": {
+            "x": 60,
+            "y": 300
+          },
+          "type": "factor_input"
+        },
+        {
+          "data": {
+            "category": "quality",
+            "clip_max": 40,
+            "clip_min": 0,
+            "direction": "higher_better",
+            "display_name": "净资产收益率 (ROE 基本面)",
+            "factor_id": "roe_ttm",
+            "multiplier": 1,
+            "offset": 0,
+            "score": 15
+          },
+          "id": "node_roe",
+          "position": {
+            "x": 60,
+            "y": 420
+          },
+          "type": "factor_input"
+        },
+        {
+          "data": {
+            "category": "volatility",
+            "clip_max": 80,
+            "clip_min": 10,
+            "direction": "lower_better",
+            "display_name": "20日年化波动率 (风控门控)",
+            "factor_id": "vol_20d",
+            "gate_fallback": 0,
+            "gate_operator": "<=",
+            "gate_threshold": 50,
+            "multiplier": 1,
+            "offset": 0,
+            "score": 32
+          },
+          "id": "node_vol_gate",
+          "position": {
+            "x": 60,
+            "y": 540
+          },
+          "type": "factor_input"
+        },
+        {
+          "data": {
+            "op": "weighted_sum",
+            "weights": {
+              "node_inflow": 0.3,
+              "node_ret20": 0.35,
+              "node_roe": 0.15,
+              "node_sector": 0.2
+            }
+          },
+          "id": "node_op_weighted",
+          "position": {
+            "x": 380,
+            "y": 240
+          },
+          "type": "operator"
+        },
+        {
+          "data": {
+            "gate_fallback": 0,
+            "gate_operator": "<=",
+            "gate_threshold": 50,
+            "op": "gate"
+          },
+          "id": "node_op_gate",
+          "position": {
+            "x": 620,
+            "y": 380
+          },
+          "type": "operator"
+        },
+        {
+          "data": {
+            "label": "双核量价资金买入综合决策分",
+            "output_type": "entry_score"
+          },
+          "id": "node_strategy_output",
+          "position": {
+            "x": 880,
+            "y": 380
+          },
+          "type": "strategy_output"
+        }
+      ],
+      "version": "1.0"
+    },
+    "holding_days": 5,
+    "stop_loss_pct": 0.06,
+    "strategy_type": "momentum_trend",
+    "take_profit_pct": 0.15,
+    "top_n_per_day": 5
+  },
+  "resolved": {
+    "buy_score": 52,
+    "buy_layers": 3,
+    "watch_score": 45,
+    "watch_layers": 2,
+    "watch_tech_relax": 0,
+    "layer_macro": 45,
+    "layer_sector": 55,
+    "layer_fund": 50,
+    "layer_tech": 55,
+    "threshold_source": "src/config/funnel_params.json:funnel_thresholds",
+    "regime_thresholds": {
+      "normal": {
+        "buy_score": 52,
+        "watch_score": 45,
+        "buy_layers": 3,
+        "watch_layers": 2,
+        "watch_tech_relax": 0
+      },
+      "warning": {
+        "buy_score": 58,
+        "watch_score": 52,
+        "buy_layers": 3,
+        "watch_layers": 2,
+        "watch_tech_relax": 0
+      },
+      "danger": {
+        "buy_score": 65,
+        "watch_score": 60,
+        "buy_layers": 3,
+        "watch_layers": 2,
+        "watch_tech_relax": 0
+      }
+    },
+    "weights": {
+      "macro": 0.15,
+      "sector": 0.25,
+      "fundamental": 0.25,
+      "technical": 0.35
+    },
+    "sector_gate_enable": true,
+    "sector_gate_mode": "mixed",
+    "sector_gate_top_k": 12,
+    "sector_gate_min_strength": 55,
+    "sector_gate_min_coverage": 0.05,
+    "sector_gate_min_count": 50,
+    "sector_gate_penalty": 6,
+    "sector_gate_bonus": 1.5,
+    "liq_hard_gate_enable": true,
+    "liq_gate_mode": "hard",
+    "liq_min_amount_yi": 1.5,
+    "liq_amount_quantile": 0.3,
+    "liq_min_vol_ratio": 0.8,
+    "liq_min_net_inflow_yi": -0.2,
+    "liq_amount_penalty_max": 8,
+    "liq_volume_penalty_max": 5,
+    "liq_flow_penalty_max": 3,
+    "potential_score_enable": true,
+    "potential_watch_threshold": 56,
+    "potential_min_sector_score": 52,
+    "potential_min_fundamental_score": 45,
+    "potential_min_future_up_score": 52,
+    "potential_min_technical_score": 38,
+    "potential_min_liquidity_score": 35,
+    "potential_watch_min_amount_yi": 0.5,
+    "potential_weights": {
+      "sector": 0.3,
+      "future_up": 0.25,
+      "fundamental": 0.2,
+      "money_strength": 0.15,
+      "liquidity": 0.1
+    },
+    "money_factor": {
+      "enable": false,
+      "stage": "display_only",
+      "factor_version": "money_flow_v1",
+      "source_policy": {
+        "allowed_stock_sources": [
+          "stock_real_flow",
+          "stock_proxy_flow"
+        ],
+        "allowed_board_sources": [
+          "real_main_flow",
+          "member_proxy_flow",
+          "market_amount_flow"
+        ],
+        "min_source_quality": 0,
+        "min_stock_coverage": 0,
+        "min_board_coverage": 0,
+        "allow_proxy_in_production": false
+      },
+      "weights": {
+        "stock_flow": 0.35000000000000003,
+        "board_flow": 0.35000000000000003,
+        "resonance": 0.20000000000000004,
+        "source_quality": 0.10000000000000002
+      },
+      "gates": {
+        "min_money_score_for_buy": 0,
+        "hard_block_strong_outflow": false,
+        "strong_outflow_threshold": 30
+      },
+      "production_policy": {
+        "requires_admission": true,
+        "max_score_adjustment": 0,
+        "admission_report_id": null,
+        "admission_state": "research_only"
+      }
+    },
+    "valuation_factor": {
+      "enable": true,
+      "stage": "shadow",
+      "factor_version": "valuation_pepb_v1",
+      "score_mode": "inside_fundamental",
+      "weight_inside_fundamental": 0.3,
+      "sub_weights": {
+        "pe": 0.6,
+        "pb": 0.4
+      },
+      "source_policy": {
+        "read_from": "canonical_valuation_snapshot",
+        "allowed_sources": [
+          "tdx_finance",
+          "tdx_finance+dojo_quote"
+        ],
+        "external_fill_policy": "fill_missing_only",
+        "formula_version": "external_pe_pb_projection_v1",
+        "min_pe_coverage": 0.7,
+        "min_pb_coverage": 0.95
+      },
+      "production_policy": {
+        "requires_admission": true,
+        "missing_policy": "degraded_no_bonus",
+        "invalid_policy": "fail_closed_for_buy",
+        "admission_state": "research_only",
+        "admission_report_id": null
+      }
+    },
+    "layer_gate_mode": "mixed",
+    "layer_miss_penalty": 2.5,
+    "layer_penalty_cap": 7.5,
+    "buy_rescue_score": 68,
+    "watch_rescue_score": 60,
+    "pending_pool_total_limit": 50,
+    "pending_pool_buy_limit": 12,
+    "pending_pool_watch_limit": 30,
+    "per_sector_limit": 3,
+    "per_profile_limit": 4,
+    "candidate_warn_threshold": 120,
+    "correlation_top_n": 24,
+    "correlation_threshold": 0.96,
+    "correlation_lookback": 60,
+    "crowding_tag_limit_enabled": false,
+    "per_crowding_tag_limit": 0,
+    "limit_up_threshold": 9.8,
+    "limit_up_amount_threshold": 0.3,
+    "near_limit_up_low": 9,
+    "suspended_pct_change_threshold": 0.01,
+    "suspended_amount_threshold": 0.001,
+    "production_web_scan": true,
+    "research_replay": false,
+    "qfq_max_adjacent_close_ratio": 3,
+    "danger_threshold": -3,
+    "danger_penalty": 20,
+    "warning_threshold": -1,
+    "warning_penalty": 10
+  },
+  "source_absent_domains": [
+    "risk_penalty",
+    "funnel_thresholds",
+    "weights",
+    "sector_gate",
+    "scan_preparation",
+    "liquidity_gate",
+    "potential_score",
+    "layer_gate",
+    "limit_up",
+    "capacity_budget"
+  ],
+  "rules": {
+    "cycle_sectors": {
+      "early_cycle": {
+        "sectors": [
+          "有色金属",
+          "钢铁",
+          "化工",
+          "建材",
+          "机械设备",
+          "汽车"
+        ],
+        "style": "周期成长",
+        "weight_boost": {
+          "A": 1.2,
+          "B": 1.0,
+          "C": 0.8,
+          "D": 0.6
+        }
+      },
+      "mid_cycle": {
+        "sectors": [
+          "有色金属",
+          "采掘",
+          "银行",
+          "非银金融",
+          "房地产"
+        ],
+        "style": "价值周期",
+        "weight_boost": {
+          "A": 1.0,
+          "B": 0.8,
+          "C": 1.2,
+          "D": 0.7
+        }
+      },
+      "late_cycle": {
+        "sectors": [
+          "食品饮料",
+          "医药生物",
+          "公用事业",
+          "农林牧渔"
+        ],
+        "style": "防御价值",
+        "weight_boost": {
+          "A": 0.6,
+          "B": 0.8,
+          "C": 1.0,
+          "D": 1.2
+        }
+      },
+      "recession": {
+        "sectors": [
+          "银行",
+          "公用事业",
+          "食品饮料",
+          "医药生物",
+          "交通运输"
+        ],
+        "style": "纯防御",
+        "weight_boost": {
+          "A": 0.5,
+          "B": 0.7,
+          "C": 0.9,
+          "D": 1.2
+        }
+      }
+    },
+    "risk_weights": {
+      "normal": {
+        "macro": 0.3,
+        "sector": 0.25,
+        "fundamental": 0.25,
+        "technical": 0.2
+      },
+      "warning": {
+        "macro": 0.38,
+        "sector": 0.28,
+        "fundamental": 0.24,
+        "technical": 0.1
+      },
+      "danger": {
+        "macro": 0.48,
+        "sector": 0.3,
+        "fundamental": 0.2,
+        "technical": 0.02
+      }
+    },
+    "risk_layer_thresholds": {
+      "normal": {
+        "macro": 45,
+        "sector": 55,
+        "fund": 50,
+        "tech": 55
+      },
+      "warning": {
+        "macro": 55,
+        "sector": 62,
+        "fund": 58,
+        "tech": 65
+      },
+      "danger": {
+        "macro": 65,
+        "sector": 72,
+        "fund": 65,
+        "tech": 75
+      }
+    },
+    "fg_risk_map": {
+      "extreme_fear": [
+        "danger",
+        25
+      ],
+      "high_fear": [
+        "warning",
+        12
+      ],
+      "normal": [
+        "normal",
+        0
+      ],
+      "low_greed": [
+        "normal",
+        0
+      ],
+      "extreme_greed": [
+        "normal",
+        -5
+      ]
+    },
+    "red_lines": {
+      "st_keywords": [
+        "ST",
+        "*ST",
+        "st"
+      ],
+      "min_price": 2.0,
+      "max_pe": 100,
+      "min_pe": 0
+    }
+  },
+  "source_commit": "a17904498738c8aa7d27d1ffed7a1f5ce432e642",
+  "effective_parameter_hash": "b02e896b8822eb4cc877b1018df4b8b951c009e2d740d5652e018b1b16570665"
+}
