@@ -1,0 +1,21 @@
+{
+  "version": "score_v2_validation_v1",
+  "registered_at": "2026-11-23",
+  "params_hash": "19c59baf594e68fb",
+  "hypothesis": "三评分综合分与未来 5 个交易日收益正相关，且五分位收益单调上升；Supply/Demand 分开后应优于单一体量分。",
+  "horizon": 5,
+  "score_keys": ["composite", "chan", "supply", "demand", "trend"],
+  "primary_metric": "spearman_ic(composite, forward_return)",
+  "secondary_metrics": ["quintile_means", "ablation_ic"],
+  "minimum_sample": 30,
+  "sealed_window": {
+    "start": "2025-11-14",
+    "note": "封存窗口只允许最终运行一次；在此之前不得据此调权重或阈值。"
+  },
+  "rules": [
+    "先实现并冻结权重/阈值（params_hash）再查看任何验证结果。",
+    "样本内与样本外分开报告；样本不足输出 null，不补 0。",
+    "不得因结果不理想在同一数据上反复调参；调参必须新版本 + 新试验记录。",
+    "B1/B3 已纳入评分；若某类买点样本不足，按类型分别报告。"
+  ]
+}

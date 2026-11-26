@@ -1,0 +1,74 @@
+{
+  "generated": "2026-11-14T12:27:26",
+  "scope": {
+    "start": "2020-01-02",
+    "end": "2026-11-13",
+    "symbols": 30
+  },
+  "runs": {
+    "baseline": {
+      "total_return": 0.802808,
+      "max_drawdown": 0.103873,
+      "calmar": 7.729,
+      "round_trips": 252,
+      "win_rate": 0.4762,
+      "profit_factor": 1.809,
+      "exit_reason_counts": {
+        "signal_S1": 25,
+        "signal_S2": 1,
+        "signal_S3": 4,
+        "trailing_stop": 222
+      }
+    },
+    "invalidation": {
+      "total_return": 0.814266,
+      "max_drawdown": 0.108178,
+      "calmar": 7.527,
+      "round_trips": 291,
+      "win_rate": 0.4227,
+      "profit_factor": 1.793,
+      "exit_reason_counts": {
+        "invalidation": 82,
+        "signal_S1": 24,
+        "signal_S2": 1,
+        "signal_S3": 3,
+        "trailing_stop": 181
+      }
+    },
+    "zs_retrace": {
+      "total_return": 0.774534,
+      "max_drawdown": 0.107924,
+      "calmar": 7.177,
+      "round_trips": 264,
+      "win_rate": 0.4924,
+      "profit_factor": 1.775,
+      "exit_reason_counts": {
+        "signal_S1": 18,
+        "signal_S2": 1,
+        "signal_S3": 4,
+        "trailing_stop": 216,
+        "zs_retrace": 25
+      }
+    },
+    "both": {
+      "total_return": 0.752415,
+      "max_drawdown": 0.106093,
+      "calmar": 7.092,
+      "round_trips": 300,
+      "win_rate": 0.4367,
+      "profit_factor": 1.764,
+      "exit_reason_counts": {
+        "invalidation": 82,
+        "signal_S1": 15,
+        "signal_S2": 1,
+        "signal_S3": 3,
+        "trailing_stop": 173,
+        "zs_retrace": 26
+      }
+    }
+  },
+  "b2_zone_coverage": {
+    "total": 221,
+    "with_zone": 221
+  }
+}

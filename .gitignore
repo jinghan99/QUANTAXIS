@@ -26,6 +26,9 @@ node_modules/
 QA_*.html
 test/
 *lock.json
+!/frontend/package-lock.json
+/frontend/dist/
+/frontend/.vite/
 docs
 record.txt
 build/
@@ -146,7 +149,11 @@ ENV/
 CLAUDE.md
 .claude/
 .archive/
-run/
+/run/*
+!/run/*.py
+!/run/README.md
+/deploy/35/.frontend/
+/deploy/35/.receipts/
 # jupyter-kernel
 
 kernel*.json
@@ -203,3 +210,11 @@ celerybeat*
 # mdbook构建输出
 book/
 *.bak
+/samples/tdx-archives/
+
+# 本地采集原始响应与浏览器验收生成物（保留在磁盘，不纳入源码提交）
+/samples/collection/
+/samples/funnel/collection/
+/.playwright-mcp/
+/frontend/chrome-debug-*/
+/frontend/shot-*.png

@@ -20,7 +20,7 @@ class RepositoryTests(unittest.TestCase):
         self.db.funnel_scan_runs.create_index.assert_not_called()
         self.repository.initialize()
         self.assertEqual(self.db.funnel_scan_runs.create_index.call_count, 2)
-        self.db.funnel_scan_candidates.create_index.assert_called_once()
+        self.assertEqual(self.db.funnel_scan_candidates.create_index.call_count, 2)
 
     def test_conflict_does_not_overwrite_active_run(self):
         self.db.funnel_scan_runs.insert_one.side_effect = DuplicateKeyError('fixture duplicate')
@@ -57,3 +57,34 @@ class RepositoryTests(unittest.TestCase):
     def test_cancel_unknown_run_returns_none(self):
         self.db.funnel_scan_runs.find_one.return_value = None
         self.assertIsNone(self.repository.cancel('missing'))
+
+    def test_heartbeat_only_refreshes_liveness_for_the_owner(self):
+        self.repository.heartbeat('fixture', 'instance-1')
+        query, update = self.db.funnel_scan_runs.update_one.call_args.args
+        self.assertEqual(query['instance_id'], 'instance-1')
+        self.assertEqual(query['environment'], 'dev')
+        self.assertEqual(set(update['$set']), {'heartbeat_at'})
+
+    def test_finalize_releases_the_slot_and_never_overwrites_terminal_runs(self):
+        self.db.funnel_scan_runs.update_one.return_value.modified_count = 1
+        self.assertTrue(self.repository.finalize(
+            'fixture', status='cancelled', error_type='Cancelled', reason='fixture reason'))
+        query, update = self.db.funnel_scan_runs.update_one.call_args.args
+        self.assertEqual(query['_id'], 'fixture')
+        self.assertIn('$nin', query['status'])
+        self.assertIn('$unset', update)
+        self.assertEqual(update['$set']['status'], 'cancelled')
+        self.assertEqual(update['$set']['phase'], 'finished')
+        self.assertEqual(update['$set']['error_type'], 'Cancelled')
+
+    def test_expire_stale_marks_old_heartbeats_and_frees_active_key(self):
+        self.db.funnel_scan_runs.update_many.return_value.modified_count = 2
+        recovered = self.repository.expire_stale(
+            60, reason='fixture stale', exclude_instance='instance-1')
+        self.assertEqual(recovered, 2)
+        criteria, update = self.db.funnel_scan_runs.update_many.call_args.args
+        self.assertEqual(criteria['instance_id'], {'$ne': 'instance-1'})
+        self.assertIn('$or', criteria)
+        self.assertEqual(update['$set']['status'], 'failed')
+        self.assertEqual(update['$set']['error_type'], 'StaleRun')
+        self.assertIn('$unset', update)

@@ -1,0 +1,72 @@
+{
+  "generated": "2026-11-15T15:58:44",
+  "scope": {
+    "symbols": 30,
+    "start": "2020-01-02",
+    "end": "2026-11-13",
+    "params_hash": "99f582d1913702d6",
+    "b1_mode": "loose"
+  },
+  "per_year": {
+    "1": {
+      "median_signals": 13.5,
+      "median_per_year": 1.97,
+      "years_needed": {
+        "20": 10.2,
+        "30": 15.2,
+        "50": 25.4
+      },
+      "symbols_ge_20": 7
+    },
+    "3": {
+      "median_signals": 13.5,
+      "median_per_year": 1.97,
+      "years_needed": {
+        "20": 10.2,
+        "30": 15.2,
+        "50": 25.4
+      },
+      "symbols_ge_20": 7
+    },
+    "5": {
+      "median_signals": 13.5,
+      "median_per_year": 1.97,
+      "years_needed": {
+        "20": 10.2,
+        "30": 15.2,
+        "50": 25.4
+      },
+      "symbols_ge_20": 7
+    },
+    "10": {
+      "median_signals": 13.0,
+      "median_per_year": 1.9,
+      "years_needed": {
+        "20": 10.6,
+        "30": 15.8,
+        "50": 26.4
+      },
+      "symbols_ge_20": 7
+    },
+    "20": {
+      "median_signals": 13.0,
+      "median_per_year": 1.9,
+      "years_needed": {
+        "20": 10.6,
+        "30": 15.8,
+        "50": 26.4
+      },
+      "symbols_ge_20": 7
+    }
+  },
+  "targets": [
+    20,
+    30,
+    50
+  ],
+  "notes": [
+    "样本 = dt_confirm 已确认且 horizon 已走完的 B1/B2/B3 买点",
+    "「每年」为 30 只样本的中位数，非全市场分布",
+    "min_samples=20 是当前展示门槛（insight.MIN_CONDITION_SAMPLES）"
+  ]
+}

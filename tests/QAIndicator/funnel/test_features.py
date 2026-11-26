@@ -3,9 +3,8 @@ import ast
 import unittest
 import numpy as np
 import pandas as pd
-from tests.QAStrategy.funnel.support import ROOT, FEATURES, INDICATORS, stock
+from tests.QAStrategy.funnel.support import ROOT, SOURCE, FEATURES, INDICATORS, stock
 indicators = INDICATORS
-SOURCE = ROOT.parent / 'thousand-stock-strategies/backend/src'
 
 class IndicatorTests(unittest.TestCase):
 

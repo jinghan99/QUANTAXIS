@@ -1,0 +1,193 @@
+{
+  "generated": "2026-11-10",
+  "spec": {
+    "id": "chan-tuned-v1",
+    "params_hash": "a29b862681c7e4a5",
+    "structure": {
+      "zs_basis": "bi",
+      "bi_mode": "old",
+      "xd_mode": "feature_seq",
+      "zs_mode": "first2_z",
+      "bc_basis": "both",
+      "confirm_mode": "breakout",
+      "min_level": "1m"
+    },
+    "signals": {
+      "buy": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "sell": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "confirmation": "breakout（信号 bar 极值被突破后才可交易）"
+    },
+    "sizing": {
+      "initial_cash": 100000.0,
+      "max_positions": 10,
+      "target_weight": "equity / max_positions",
+      "lot": 100
+    },
+    "execution": {
+      "entry": "next_bar_open",
+      "exit": "next_bar_open",
+      "t_plus_one": true,
+      "limit_up": "reject_buy",
+      "limit_down": "defer_sell"
+    },
+    "risk": {
+      "trailing_stop": 0.08,
+      "invalidate_price": "signal.price_invalidate",
+      "max_participation": 0.05,
+      "impact_coef": 0.1,
+      "stop_check": "每根 bar 收盘价相对持仓期最高收盘"
+    },
+    "fees": {
+      "commission_rate": 0.00025,
+      "min_commission": 5.0,
+      "stamp_rate": 0.0005,
+      "transfer_rate": 1e-05,
+      "slippage": 0.0005
+    },
+    "states": {
+      "no_position": "等待 B1/B2/B3",
+      "pending_buy": "次日开盘买入（受并发/现金/涨跌停约束）",
+      "holding": "移动止损或 S1/S2/S3 离场",
+      "cooldown": "无（卖出后可直接响应新买点）"
+    },
+    "risk_thresholds": {
+      "max_drawdown_alert": 0.2,
+      "single_trade_loss_alert": 0.05
+    }
+  },
+  "data": {
+    "freq": "60min",
+    "range": [
+      "2026-09-01",
+      "2026-11-10"
+    ],
+    "symbols": 240,
+    "failed": 0
+  },
+  "metrics": {
+    "initial_equity": 1000000.0,
+    "final_equity": 1004792.33,
+    "total_return": 0.004792,
+    "max_drawdown": 0.035721,
+    "calmar": 0.134,
+    "round_trips": 9,
+    "win_rate": 0.1111,
+    "profit_factor": 0.471,
+    "avg_positions": 3.77,
+    "exposure_ratio": 0.4773,
+    "trades": 28,
+    "rejections": 150
+  },
+  "benchmark": {
+    "total_return": 0.080214,
+    "max_drawdown": 0.04772
+  },
+  "trades": [
+    {
+      "symbol": "SZ002961",
+      "entry": "2026-10-12 15:00:00",
+      "entry_price": 13.6713,
+      "exit": "2026-10-23 15:00:00",
+      "exit_price": 12.7311,
+      "shares": 7300,
+      "pnl": -6959.86,
+      "reason": "signal"
+    },
+    {
+      "symbol": "SH688300",
+      "entry": "2026-10-20 15:00:00",
+      "entry_price": 101.9778,
+      "exit": "2026-10-26 15:00:00",
+      "exit_price": 88.0022,
+      "shares": 900,
+      "pnl": -12662.11,
+      "reason": "signal"
+    },
+    {
+      "symbol": "SH603890",
+      "entry": "2026-10-14 15:00:00",
+      "entry_price": 14.91,
+      "exit": "2026-10-27 15:00:00",
+      "exit_price": 13.202,
+      "shares": 6700,
+      "pnl": -11536.71,
+      "reason": "signal"
+    },
+    {
+      "symbol": "SH605198",
+      "entry": "2026-10-20 15:00:00",
+      "entry_price": 59.0614,
+      "exit": "2026-10-27 15:00:00",
+      "exit_price": 53.2689,
+      "shares": 1600,
+      "pnl": -9357.35,
+      "reason": "signal"
+    },
+    {
+      "symbol": "SZ300497",
+      "entry": "2026-10-16 15:00:00",
+      "entry_price": 14.5884,
+      "exit": "2026-10-28 15:00:00",
+      "exit_price": 13.3017,
+      "shares": 6800,
+      "pnl": -8844.11,
+      "reason": "signal"
+    },
+    {
+      "symbol": "SH600449",
+      "entry": "2026-10-19 15:00:00",
+      "entry_price": 12.0581,
+      "exit": "2026-10-30 15:00:00",
+      "exit_price": 11.1838,
+      "shares": 8200,
+      "pnl": -7264.79,
+      "reason": "signal"
+    },
+    {
+      "symbol": "SH603337",
+      "entry": "2026-10-20 15:00:00",
+      "entry_price": 34.6415,
+      "exit": "2026-11-02 15:00:00",
+      "exit_price": 45.0454,
+      "shares": 2800,
+      "pnl": 29009.6,
+      "reason": "signal"
+    },
+    {
+      "symbol": "SZ002126",
+      "entry": "2026-10-16 15:00:00",
+      "entry_price": 29.7778,
+      "exit": "2026-11-02 15:00:00",
+      "exit_price": 29.6216,
+      "shares": 3300,
+      "pnl": -615.31,
+      "reason": "signal"
+    },
+    {
+      "symbol": "SH605198",
+      "entry": "2026-10-29 15:00:00",
+      "entry_price": 55.0339,
+      "exit": "2026-11-06 15:00:00",
+      "exit_price": 52.6582,
+      "shares": 1800,
+      "pnl": -4374.11,
+      "reason": "signal"
+    }
+  ],
+  "signal_counts": {
+    "B1": 137,
+    "B2": 91,
+    "B3": 2,
+    "S1": 11,
+    "S2": 6,
+    "S3": 13
+  }
+}

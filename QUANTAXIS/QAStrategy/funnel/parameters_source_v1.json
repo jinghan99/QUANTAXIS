@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "snapshot_version": "funnel_params_source_a179_v1",
+  "captured_on": "2026-11-02",
+  "source_repo": "thousand-stock-strategies",
+  "source_commit": "a17904498738c8aa7d27d1ffed7a1f5ce432e642",
+  "source_path": "backend/src/config/funnel_params.json",
+  "source_file_sha256": "7d6fc0efd8cc9e1353274672a704b0c61cf4c542110ad7f7c5ecda166feefb8b",
+  "config_canonical_sha256": "1bdb84eab28d3b06f07f9e865ee0dbd6d3a4c4c39a7ae519a6aafc3e7e861fd3",
+  "config": {
+    "risk_penalty": {
+      "danger_threshold": -3,
+      "danger_penalty": 20,
+      "warning_threshold": -1,
+      "warning_penalty": 10
+    },
+    "funnel_thresholds": {
+      "buy_score": 52,
+      "buy_layers": 3,
+      "watch_score": 45,
+      "watch_layers": 2,
+      "watch_tech_relax": 4,
+      "layer_macro": 45,
+      "layer_sector": 50,
+      "layer_fund": 45,
+      "layer_tech": 50,
+      "regime_thresholds": {
+        "normal": {
+          "buy_score": 58,
+          "watch_score": 52,
+          "buy_layers": 3,
+          "watch_layers": 2,
+          "watch_tech_relax": 4
+        },
+        "warning": {
+          "buy_score": 60,
+          "watch_score": 55,
+          "buy_layers": 3,
+          "watch_layers": 2,
+          "watch_tech_relax": 3
+        },
+        "danger": {
+          "buy_score": 65,
+          "watch_score": 60,
+          "buy_layers": 4,
+          "watch_layers": 2,
+          "watch_tech_relax": 1
+        }
+      }
+    },
+    "weights": {
+      "macro": 0.2,
+      "sector": 0.25,
+      "fundamental": 0.15,
+      "technical": 0.4
+    },
+    "sector_gate": {
+      "enable": true,
+      "mode": "mixed",
+      "top_k": 12,
+      "min_strength": 55,
+      "min_coverage": 0.05,
+      "min_count": 50,
+      "outside_penalty": 6.0,
+      "inside_bonus": 1.5
+    },
+    "scan_preparation": {
+      "min_coverage_ratio": 0.8
+    },
+    "qfq_quality": {
+      "max_adjacent_close_ratio": 3.0
+    },
+    "liquidity_gate": {
+      "enable": true,
+      "mode": "hard",
+      "min_amount_yi": 1.5,
+      "amount_quantile": 0.3,
+      "min_vol_ratio": 0.8,
+      "min_net_inflow_yi": -0.2,
+      "amount_penalty_max": 8.0,
+      "volume_penalty_max": 5.0,
+      "flow_penalty_max": 3.0
+    },
+    "potential_score": {
+      "enable": true,
+      "watch_threshold": 56.0,
+      "min_sector_score": 52.0,
+      "min_fundamental_score": 45.0,
+      "min_future_up_score": 52.0,
+      "min_technical_score": 38.0,
+      "min_liquidity_score": 35.0,
+      "watch_min_amount_yi": 0.5,
+      "weights": {
+        "sector": 0.3,
+        "future_up": 0.25,
+        "fundamental": 0.2,
+        "money_strength": 0.15,
+        "liquidity": 0.1
+      }
+    },
+    "valuation_factor": {
+      "enable": true,
+      "stage": "shadow",
+      "factor_version": "valuation_pepb_v1",
+      "score_mode": "inside_fundamental",
+      "weight_inside_fundamental": 0.3,
+      "sub_weights": {
+        "pe": 0.6,
+        "pb": 0.4
+      },
+      "source_policy": {
+        "read_from": "canonical_valuation_snapshot",
+        "allowed_sources": [
+          "tdx_finance",
+          "tdx_finance+dojo_quote"
+        ],
+        "external_fill_policy": "fill_missing_only",
+        "formula_version": "external_pe_pb_projection_v1",
+        "min_pe_coverage": 0.7,
+        "min_pb_coverage": 0.95
+      },
+      "production_policy": {
+        "requires_admission": true,
+        "missing_policy": "degraded_no_bonus",
+        "invalid_policy": "fail_closed_for_buy",
+        "admission_state": "research_only",
+        "admission_report_id": null
+      }
+    },
+    "layer_gate": {
+      "mode": "mixed",
+      "miss_penalty": 2.5,
+      "penalty_cap": 7.5,
+      "buy_rescue_score": 68.0,
+      "watch_rescue_score": 60.0
+    },
+    "limit_up": {
+      "limit_up_threshold": 9.8,
+      "limit_up_amount_threshold": 0.3,
+      "near_limit_up_low": 9.0,
+      "suspended_pct_change_threshold": 0.01,
+      "suspended_amount_threshold": 0.001
+    },
+    "capacity_budget": {
+      "pending_pool_total_limit": 100,
+      "pending_pool_buy_limit": 20,
+      "pending_pool_watch_limit": 40,
+      "per_sector_limit": 5,
+      "per_profile_limit": 10,
+      "candidate_warn_threshold": 120,
+      "correlation_top_n": 24,
+      "correlation_threshold": 0.96,
+      "correlation_lookback": 60,
+      "crowding_tag_limit_enabled": false,
+      "per_crowding_tag_limit": 0
+    },
+    "factor_graph": {
+      "version": "1.0",
+      "name": "生产基准双核多因子策略",
+      "description": "融合20日动量突破、ROE优质成长与主力资金共振的生产基准因子拓扑图",
+      "nodes": [
+        {
+          "id": "node_ret20",
+          "type": "factor_input",
+          "position": {
+            "x": 60,
+            "y": 60
+          },
+          "data": {
+            "factor_id": "return_20d",
+            "display_name": "20日动量收益率",
+            "category": "momentum",
+            "direction": "higher_better",
+            "params": {
+              "window": 20
+            }
+          }
+        },
+        {
+          "id": "node_roe",
+          "type": "factor_input",
+          "position": {
+            "x": 60,
+            "y": 180
+          },
+          "data": {
+            "factor_id": "roe",
+            "display_name": "净资产收益率 (ROE)",
+            "category": "quality",
+            "direction": "higher_better",
+            "params": {}
+          }
+        },
+        {
+          "id": "node_sector_rank",
+          "type": "factor_input",
+          "position": {
+            "x": 60,
+            "y": 300
+          },
+          "data": {
+            "factor_id": "sector_momentum_rank",
+            "display_name": "主线板块动量分位数",
+            "category": "momentum",
+            "direction": "higher_better",
+            "params": {}
+          }
+        },
+        {
+          "id": "node_market_temp",
+          "type": "factor_input",
+          "position": {
+            "x": 60,
+            "y": 420
+          },
+          "data": {
+            "factor_id": "market_temperature",
+            "display_name": "全市场情绪温度",
+            "category": "temperature",
+            "direction": "higher_better",
+            "params": {}
+          }
+        },
+        {
+          "id": "node_op_weighted",
+          "type": "operator",
+          "position": {
+            "x": 380,
+            "y": 200
+          },
+          "data": {
+            "op": "weighted_sum",
+            "weights": {
+              "node_ret20": 0.4,
+              "node_sector_rank": 0.25,
+              "node_market_temp": 0.2,
+              "node_roe": 0.15
+            }
+          }
+        },
+        {
+          "id": "node_output",
+          "type": "strategy_output",
+          "position": {
+            "x": 750,
+            "y": 200
+          },
+          "data": {
+            "label": "买入决策综合分 (阈值≥52)",
+            "output_type": "entry_score"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "source": "node_ret20",
+          "target": "node_op_weighted"
+        },
+        {
+          "id": "e2",
+          "source": "node_roe",
+          "target": "node_op_weighted"
+        },
+        {
+          "id": "e3",
+          "source": "node_sector_rank",
+          "target": "node_op_weighted"
+        },
+        {
+          "id": "e4",
+          "source": "node_market_temp",
+          "target": "node_op_weighted"
+        },
+        {
+          "id": "e5",
+          "source": "node_op_weighted",
+          "target": "node_output"
+        }
+      ]
+    }
+  }
+}

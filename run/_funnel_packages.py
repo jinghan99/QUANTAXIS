@@ -1,4 +1,4 @@
-"""Explicit composition of real strategy subpackages for the isolated dev entry.
+"""Explicit composition of real strategy subpackages for CLI research scripts.
 
 QUANTAXIS parent imports initialize unrelated application components. This loader
 loads the actual child packages under distinct names, so identically named funnel

@@ -1,0 +1,61 @@
+{
+  "generated": "2026-11-14T12:38:10",
+  "scope": {
+    "start": "2020-01-02",
+    "end": "2026-11-13",
+    "symbols": 30,
+    "is_end": "2023-12-31",
+    "oos_start": "2024-01-01",
+    "sealed_start": "2025-11-14"
+  },
+  "full": {
+    "status": "available",
+    "trades": 252,
+    "clusters": 68,
+    "win_rate": 0.4762,
+    "win_rate_ci": [
+      0.39574468,
+      0.5625
+    ],
+    "mean_return": 0.024599,
+    "mean_ci": [
+      0.00338989,
+      0.05181458
+    ],
+    "profit_factor": 1.8718
+  },
+  "in_sample": {
+    "status": "available",
+    "trades": 145,
+    "clusters": 37,
+    "win_rate": 0.4759,
+    "win_rate_ci": [
+      0.38970588,
+      0.57264957
+    ],
+    "mean_return": 0.01423,
+    "mean_ci": [
+      -0.00316487,
+      0.03654529
+    ],
+    "profit_factor": 1.4773
+  },
+  "out_of_sample": {
+    "status": "available",
+    "trades": 107,
+    "clusters": 31,
+    "win_rate": 0.4766,
+    "win_rate_ci": [
+      0.3203125,
+      0.63809524
+    ],
+    "mean_return": 0.038649,
+    "mean_ci": [
+      -0.00461772,
+      0.09192856
+    ],
+    "profit_factor": 2.4835
+  },
+  "sealed_window_trades": 41,
+  "note": "封存窗口仅统计笔数，不参与任何参数或规则选择"
+}

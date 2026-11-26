@@ -1,0 +1,402 @@
+*** Begin Patch
+*** Update File: E:/PycharmProjects/QUANTAXIS/QUANTAXIS/QAFetch/tdx_daily.py
+@@
+ import math
++import hashlib
++import io
+ import struct
+ import sys
++import zipfile
+@@
+-    if code.startswith('920') and protocol_market in (0, 1):
++    if code.startswith('920') and protocol_market == 2:
+@@
+-    def universe(self):
++    def beijing_universe(self, api):
++        """Read BJ identities from the same TDX server's official config archive."""
++        total = self.call(api, 'get_security_count', 2)
++        if not isinstance(total, int) or not 0 < total <= 10000:
++            raise SourceError('Invalid TDX BJ instrument count.')
++        chunks, offset, finished = [], 0, False
++        for _ in range(256):
++            self.check_cancelled()
++            parameters = {'filename': 'zhb.zip', 'offset': offset, 'endpoint': [api.ip, api.port]}
++            try:
++                response = api.get_report_file('zhb.zip', offset)
++            except Exception as exc:
++                self.record('get_report_file', parameters, error=error_details(exc))
++                raise
++            if not isinstance(response, dict):
++                raise SourceError('Missing TDX configuration chunk.')
++            data = bytes(response.get('chunkdata', b''))
++            size = response.get('chunksize')
++            self.record('get_report_file', parameters, response={'chunksize': size, 'chunk_hex': data.hex()})
++            if not isinstance(size, int) or size != len(data):
++                raise SourceError('TDX configuration chunk length mismatch.')
++            if size == 0:
++                finished = True
++                break
++            chunks.append(data)
++            offset += size
++            if offset > 16 * 1024 * 1024:
++                raise SourceError('TDX configuration archive exceeds 16 MiB.')
++        if not finished:
++            raise SourceError('TDX configuration download did not reach its end.')
++        archive_bytes = b''.join(chunks)
++        with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
++            members = [info for info in archive.infolist() if info.filename.replace('\\', '/').split('/')[-1].lower() == 'tdxbjmore.cfg']
++            if len(members) != 1 or members[0].file_size > 1024 * 1024:
++                raise SourceError('Missing, ambiguous or oversized TDX BJ config member.')
++            config_bytes = archive.read(members[0])
++        text = config_bytes.decode('gbk')
++        securities, excluded = {}, []
++        for number, line in enumerate(text.splitlines(), 1):
++            if not line.strip():
++                continue
++            fields = line.split('|')
++            if len(fields) < 5 or fields[0] != '44' or fields[2] != '2':
++                raise SourceError(f'Unrecognized TDX BJ config record at line {number}.')
++            code, name = fields[1], fields[3]
++            if len(code) != 6 or not code.isdigit() or not name:
++                raise SourceError(f'Invalid TDX BJ identity at line {number}.')
++            if not code.startswith('920'):
++                excluded.append({'code': code, 'name': name, 'reason': 'legacy code requires identity mapping'})
++                continue
++            sid = 'BJ:' + code
++            if sid in securities:
++                raise SourceError('Duplicate TDX BJ config identity: ' + sid)
++            securities[sid] = dict(market='BJ', code=code, security_id=sid, name=name,
++                name_raw_hex=name.encode('gbk').hex(), name_decode_status='decoded',
++                protocol_market=2, volunit=None)
++        if not securities:
++            raise SourceError('TDX config did not supply any BJ:920 identities.')
++        metadata = dict(available=True, protocol_count=total, config_records=len(securities),
++            source='TDX zhb.zip/tdxbjmore.cfg', archive_sha256=hashlib.sha256(archive_bytes).hexdigest(),
++            config_sha256=hashlib.sha256(config_bytes).hexdigest(), excluded=excluded,
++            count_reconciliation='unverified; protocol count includes instrument types not enumerated here')
++        self.record('beijing_universe', {}, response={'securities': list(securities.values()), 'coverage': metadata})
++        return list(securities.values()), metadata
++
++    def universe(self):
+@@
+-                    self.endpoint = endpoint
++                    try:
++                        beijing, beijing_coverage = self.beijing_universe(api)
++                        for security in beijing:
++                            if security['security_id'] in securities:
++                                raise SourceError('TDX BJ identity conflicts with another protocol market.')
++                            securities[security['security_id']] = security
++                        counts['2'] = beijing_coverage['protocol_count']
++                    except CollectionCancelled:
++                        raise
++                    except Exception as exc:
++                        beijing_coverage = dict(available=False, error=error_details(exc))
++                        self.record('beijing_universe_failure', {'endpoint': list(endpoint)}, error=error_details(exc))
++                    self.endpoint = endpoint
+@@
+                         'source': SOURCE, 'endpoint': list(endpoint), 'protocol_counts': counts,
++                        'beijing_inventory': beijing_coverage,
+*** Add File: E:/PycharmProjects/QUANTAXIS/QUANTAXIS/QAFetch/tdx_archive_daily.py
++"""TDX official daily archive input; business persistence stays in QASU."""
++from __future__ import annotations
++
++import hashlib
++import json
++import re
++import struct
++import time
++import zipfile
++from pathlib import Path
++from urllib.request import Request, build_opener
++
++from QUANTAXIS.QAFetch.tdx_daily import (
++    CollectionCancelled, SourceError, TdxDailySource, error_details,
++    normalize_actions, normalize_bars,
++)
++
++ARCHIVE_URL = 'https://data.tdx.com.cn/vipdoc/hsjday.zip'
++DAY_RECORD = struct.Struct('<IIIIIfII')
++CHUNK_SIZE = 1024 * 1024
++
++
++class TdxArchiveDailySource(TdxDailySource):
++    """Cache original input bytes, read .day files, and fetch actions from TDX."""
++
++    def __init__(self, record, cancelled, cache_directory: Path, start_date: str,
++                 end_date: str, progress=None):
++        super().__init__(record, cancelled)
++        self.cache_directory = Path(cache_directory)
++        self.start_date, self.end_date = start_date, end_date
++        self.progress = progress
++        self.archive = None
++        self.archive_metadata = {}
++        self.members = {}
++        self.opener = build_opener()
++
++    def update_progress(self, **fields):
++        if self.progress:
++            self.progress(**fields)
++
++    def _hash_file(self, path):
++        hasher = hashlib.sha256()
++        with path.open('rb') as stream:
++            while True:
++                self.check_cancelled()
++                data = stream.read(CHUNK_SIZE)
++                if not data:
++                    break
++                hasher.update(data)
++        return hasher.hexdigest()
++
++    def _load_archive(self):
++        self.check_cancelled()
++        with self.opener.open(Request(ARCHIVE_URL, method='HEAD'), timeout=15) as response:
++            size = int(response.headers['Content-Length'])
++            etag = response.headers.get('ETag')
++            modified = response.headers.get('Last-Modified')
++        if not 0 < size <= 4 * 1024 * 1024 * 1024 or not (etag or modified):
++            raise SourceError('Archive size/version headers are unavailable or invalid.')
++        identity = dict(url=ARCHIVE_URL, size=size, etag=etag, last_modified=modified)
++        key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
++        folder = self.cache_directory / key
++        folder.mkdir(parents=True, exist_ok=True)
++        target, partial, receipt = folder/'hsjday.zip', folder/'hsjday.zip.part', folder/'archive.json'
++        self.record('archive_headers', {}, response=identity)
++        if target.exists():
++            if not receipt.is_file():
++                raise SourceError('Archive cache lacks its provenance receipt; bytes preserved.')
++            previous = json.loads(receipt.read_text(encoding='utf-8'))
++            if previous.get('identity') != identity or target.stat().st_size != size:
++                raise SourceError('Archive cache version/size mismatch; bytes preserved.')
++            self.update_progress(phase='archive_verify', archive_bytes=size, archive_total_bytes=size)
++            checksum = self._hash_file(target)
++            if checksum != previous.get('sha256'):
++                raise SourceError('Archive cache SHA256 mismatch; bytes preserved.')
++        else:
++            offset = partial.stat().st_size if partial.exists() else 0
++            if offset > size:
++                raise SourceError('Partial archive exceeds advertised size; bytes preserved.')
++            self.update_progress(phase='archive_download', archive_bytes=offset, archive_total_bytes=size)
++            if offset < size:
++                headers = {'Accept-Encoding': 'identity'}
++                if offset:
++                    headers.update(Range=f'bytes={offset}-', **{'If-Range': etag or modified})
++                with self.opener.open(Request(ARCHIVE_URL, headers=headers), timeout=15) as response:
++                    if (offset and response.status != 206) or (not offset and response.status != 200):
++                        raise SourceError('Archive server did not honor the requested download range.')
++                    if offset:
++                        expected = f'bytes {offset}-{size-1}/{size}'
++                        if response.headers.get('Content-Range') != expected:
++                            raise SourceError('Archive Content-Range does not match the partial file.')
++                    if etag and response.headers.get('ETag') != etag:
++                        raise SourceError('Archive changed during download; partial input preserved.')
++                    updated = time.monotonic()
++                    with partial.open('ab') as stream:
++                        while True:
++                            self.check_cancelled()
++                            data = response.read(CHUNK_SIZE)
++                            if not data:
++                                break
++                            stream.write(data)
++                            offset += len(data)
++                            if offset > size:
++                                raise SourceError('Archive exceeded advertised length.')
++                            if time.monotonic() - updated >= 1:
++                                self.update_progress(phase='archive_download', archive_bytes=offset,
++                                                     archive_total_bytes=size)
++                                updated = time.monotonic()
++            if not partial.is_file() or partial.stat().st_size != size:
++                raise SourceError('Archive download is incomplete; partial input retained for resume.')
++            checksum = self._hash_file(partial)
++            temporary = receipt.with_suffix('.json.tmp')
++            temporary.write_text(json.dumps(dict(identity=identity, sha256=checksum),
++                                            ensure_ascii=False, indent=2), encoding='utf-8')
++            temporary.replace(receipt)
++            partial.replace(target)
++        self.archive_metadata = dict(identity, sha256=checksum, cache_file=str(target),
++                                     proxy_mode='urllib system/environment configuration')
++        self.archive = zipfile.ZipFile(target)
++        self.record('archive_manifest', {}, response=self.archive_metadata)
++
++    def _rows(self, info):
++        if info.file_size > 4 * 1024 * 1024 or info.file_size % DAY_RECORD.size:
++            raise SourceError('Invalid or oversized .day member: ' + info.filename)
++        data = self.archive.read(info)  # ZipFile validates member CRC.
++        return list(DAY_RECORD.iter_unpack(data))
++
++    def universe(self):
++        online, coverage = super().universe()
++        names = {row['security_id']: row for row in online}
++        self._load_archive()
++        first, last = int(self.start_date.replace('-', '')), int(self.end_date.replace('-', ''))
++        result, excluded = {}, []
++        candidates = 0
++        for info in self.archive.infolist():
++            self.check_cancelled()
++            name = info.filename.replace('\\', '/')
++            match = re.fullmatch(r'(sh|sz|bj)/lday/(sh|sz|bj)(\d{6})\.day', name, re.IGNORECASE)
++            if not match:
++                continue
++            market, filename_market, code = match.group(1).upper(), match.group(2).upper(), match.group(3)
++            if market != filename_market:
++                raise SourceError('Archive directory and filename markets disagree.')
++            stock = ((market == 'SH' and code.startswith(('60', '68'))) or
++                     (market == 'SZ' and code.startswith(('00', '30'))) or
++                     (market == 'BJ' and code.startswith('920')))
++            if not stock:
++                continue
++            candidates += 1
++            sid = market + ':' + code
++            if sid in self.members:
++                raise SourceError('Duplicate archive security identity: ' + sid)
++            rows = self._rows(info)
++            dates = [row[0] for row in rows]
++            if not any(first <= value <= last for value in dates):
++                excluded.append(dict(security_id=sid, reason='no source records inside requested window',
++                                     first_date=min(dates) if dates else None,
++                                     last_date=max(dates) if dates else None))
++                continue
++            self.members[sid] = info
++            result[sid] = dict(names.get(sid) or dict(
++                market=market, code=code, security_id=sid, name=None,
++                name_raw_hex=None, name_decode_status='unavailable_historical_name',
++                protocol_market={'SH': 1, 'SZ': 0, 'BJ': 2}[market], volunit=None))
++            if candidates % 100 == 0:
++                self.update_progress(phase='archive_inventory', archive_members_inspected=candidates)
++        coverage = dict(coverage,
++            universe_semantics='TDX official .day identities having records in the requested window',
++            archive=self.archive_metadata, archive_candidates=candidates,
++            archive_window_candidates=len(result), archive_window_excluded=len(excluded),
++            market_counts={m: sum(s['market'] == m for s in result.values()) for m in ('SH', 'SZ', 'BJ')},
++            historical_membership='archive identities available; PIT membership/rename history unverified')
++        self.record('archive_inventory', {}, response={'coverage': coverage, 'excluded': excluded,
++                                                      'securities': list(result.values())})
++        return sorted(result.values(), key=lambda row: row['security_id']), coverage
++
++    def fetch(self, security, start, end):
++        self.check_cancelled()
++        info = self.members.get(security['security_id'])
++        if info is None:
++            raise SourceError('Security is absent from the archive inventory.')
++        records = []
++        for day, opening, high, low, close, amount, shares, reserved in self._rows(info):
++            date_text = str(day)
++            if len(date_text) != 8:
++                raise SourceError('Invalid .day date.')
++            date_text = date_text[:4] + '-' + date_text[4:6] + '-' + date_text[6:]
++            if start <= date_text <= end:
++                records.append(dict(datetime=date_text+' 15:00', open=opening/100,
++                    high=high/100, low=low/100, close=close/100, vol=shares/100, amount=amount))
++        bars = normalize_bars(records, security, start, end)
++        endpoints = list(dict.fromkeys(([self.endpoint] if self.endpoint else []) + self.endpoints))[:3]
++        errors = []
++        for endpoint in endpoints:
++            try:
++                with self.connection(endpoint) as api:
++                    actions = self.call(api, 'get_xdxr_info', security['protocol_market'], security['code'])
++                    if not isinstance(actions, list):
++                        raise SourceError('Corporate-action response is not a list.')
++                    provenance = dict(raw=dict(url=ARCHIVE_URL, archive_sha256=self.archive_metadata['sha256'],
++                        member=info.filename, member_crc32=info.CRC),
++                        actions=dict(host=endpoint[0], port=endpoint[1]))
++                    return bars, normalize_actions(actions, security), provenance
++            except CollectionCancelled:
++                raise
++            except Exception as exc:
++                errors.append(dict(endpoint=list(endpoint), **error_details(exc)))
++                self.record('archive_actions_failure', {'security_id': security['security_id']}, error=errors[-1])
++        raise SourceError('TDX actions unavailable for archived security: ' + repr(errors))
++
++    def close(self):
++        if self.archive is not None:
++            self.archive.close()
+*** Update File: E:/PycharmProjects/QUANTAXIS/QUANTAXIS/QASU/daily_collection.py
+@@
+-ALGORITHM = 'QUANTAXIS._QA_data_stock_to_fq:qfq:v1'
++ALGORITHM = 'QUANTAXIS._QA_data_stock_to_fq:qfq:v3-last-real-bar'
+@@
+-    unknown = set(payload) - {'start_date', 'end_date', 'securities', 'mode', 'resume_from'}
++    unknown = set(payload) - {'start_date', 'end_date', 'securities', 'mode', 'resume_from', 'source_mode'}
+@@
+-    return dict(start_date=start, end_date=end, securities=securities, mode=mode)
++    result = dict(start_date=start, end_date=end, securities=securities, mode=mode)
++    if 'source_mode' in payload:
++        if payload['source_mode'] not in ('tdx_protocol', 'tdx_archive'):
++            raise ValueError('source_mode must be tdx_protocol or tdx_archive.')
++        result['source_mode'] = payload['source_mode']
++    return result
+@@
+-    if bars[-1]['date'] != anchor:
+-        raise SourceError('QFQ anchor has no bar; suspension/holiday/delisting cannot be inferred.')
++    if not bars:
++        raise SourceError('QFQ requires real input bars.')
++    requested_end_date = anchor
++    anchor = bars[-1]['date']
+@@
+     events = events.set_index('date', drop=False)
++    # Chronological alignment must precede the QA shift/cumulative-product formula.
++    frame.index = pd.to_datetime(frame.index)
++    events.index = pd.to_datetime(events.index)
+@@
+-        row.update(snapshot_id=snapshot_id, adjustment='qfq', anchor=anchor, algorithm=ALGORITHM,
++        row.update(snapshot_id=snapshot_id, adjustment='qfq', anchor=anchor,
++                   requested_end_date=requested_end_date, algorithm=ALGORITHM,
+@@
+-        evidence, succeeded, failed, processed = None, 0, 0, 0
++        evidence, succeeded, failed, processed = None, 0, 0, 0
++        source = None
+@@
+-            source = self.source_factory(evidence, lambda: self.repository.cancelled(task_id))
++            if params.get('source_mode', 'tdx_protocol') == 'tdx_archive':
++                from QUANTAXIS.QAFetch.tdx_archive_daily import TdxArchiveDailySource
++                source = TdxArchiveDailySource(evidence, lambda: self.repository.cancelled(task_id),
++                    self.evidence_root.parent / 'tdx-archives', params['start_date'], params['end_date'],
++                    progress=lambda **fields: self.repository.update(task_id, **fields))
++            else:
++                source = self.source_factory(evidence, lambda: self.repository.cancelled(task_id))
+@@
+-                        calendar_coverage='unverified', anchor=params['end_date'], algorithm=ALGORITHM)
++                        calendar_coverage='unverified', anchor=qfq[-1]['anchor'],
++                        requested_end_date=params['end_date'], algorithm=ALGORITHM)
+@@
+         finally:
+-            if evidence:
+-                evidence.receipt(self.repository.task(task_id))
++            try:
++                if source is not None and hasattr(source, 'close'):
++                    source.close()
++            finally:
++                if evidence:
++                    evidence.receipt(self.repository.task(task_id))
+*** Update File: E:/PycharmProjects/QUANTAXIS/tests/test_daily_collection.py
+@@
+-        self.assertEqual(classify_security(0, '920002'), 'BJ')
++        self.assertEqual(classify_security(2, '920002'), 'BJ')
++        self.assertIsNone(classify_security(0, '920002'))
+@@
+-        with self.assertRaises(SourceError):
+-            qfq_records(bars, [], '2026-01-07', 'fixture')
++        shifted = qfq_records(bars, [], '2026-01-07', 'fixture')
++        self.assertEqual(shifted[-1]['anchor'], '2026-01-06')
++        self.assertEqual(shifted[-1]['requested_end_date'], '2026-01-07')
+*** Update File: E:/PycharmProjects/QUANTAXIS/.gitignore
+@@
+ # mdbook构建输出
+ book/
+ *.bak
++/samples/tdx-archives/
+*** Update File: E:/PycharmProjects/QUANTAXIS/run/README.md
+@@
+-`full` 重取指定窗口，`incremental` 同样核验窗口并补入缺失记录；二者都不删除、不覆盖旧值。已存在且哈希一致的 RAW/除权记录跳过，冲突报错保留原值。每次 QFQ 保存独立快照，锚点是 end_date，原始成交量/额不复权。没有锚点 bar 或关键事件字段时不生成 QFQ。QFQ 使用 QUANTAXIS 算法，不承诺与腾讯一致，也不是 PIT 回测准入。
++`full` 重取指定窗口，`incremental` 同样核验窗口并补入缺失记录；二者都不删除、不覆盖旧值。已存在且哈希一致的 RAW/除权记录跳过，冲突报错保留原值。每次 QFQ 保存独立快照，`anchor` 为该股窗口内最后一条真实日线日期，`requested_end_date` 保留请求结束日；不推断停牌/退市原因，不补造锚点后的 bar。原始成交量/额不复权；关键事件字段缺失时不生成 QFQ。QFQ 复用 QAData 算法并记录版本，不承诺与腾讯一致，也不是 PIT 回测准入。
+@@
+ MongoDB 集合：既有 stock_list/stock_day/stock_xdxr；新增 stock_day_qfq、market_data_tasks、market_data_task_items。任务进度持久化；原始响应 gzip、哈希清单和 receipt.json 保留在 `samples/collection/<task_id>/`。任务终态包括 completed/partial/failed/cancelled/unsupported/interrupted；partial 的样本完整性通过不代表全市场完整。恢复会新建关联任务，重新核验来源和幂等写入，保留旧记录；进程异常退出的活动任务须显式取消，在同机确认原进程已不存在后标记 interrupted，不自动抢锁。
++
++### TDX 官方日线包与历史证券
++
++POST 请求可显式增加 `"source_mode":"tdx_archive"`；省略该字段仍使用原有 TDX 协议，不静默切换。获取层使用 `https://data.tdx.com.cn/vipdoc/hsjday.zip`，保留原始包及 SHA256、ETag、Last-Modified、ZIP 成员路径/CRC；除权仍请求 TDX。原始包在 `samples/tdx-archives/<version>/` 缓存并排除 Git，下载中断保留 `.part` 供同版本续传，不删除旧版本。
++
++`.day` 只读取原始字节，不解压到任意路径；股票身份来自包内市场路径和文件代码。窗口外无记录的文件明确登记排除原因，历史名称缺失显示为 null，不用当前名称冒充历史名称。价格整数除 100、成交量股数除 100 转为手、成交额保留元，再经过同一套 OHLC/日期/重复校验。获取归 QAFetch，保存/任务归 QASU，公式复用 QAData，HTTP 归 QAWebServer；这属于通用行情能力，不复制到各策略包。
++
++包内身份不等于完整 PIT 股票池；省略证券列表的严格覆盖预检仍会报告未核实项。实际补采按源清单明确指定证券，源文件、逐证券回执、RAW 与 QFQ 读回共同核对。任务 `endpoint` 在 archive 模式下为包含 RAW 包来源及除权节点的对象；协议模式保留原节点列表。测试运行按本轮用户要求跳过，运行结果与剩余数据缺口单独记录，不把下载完成称为入库完成。
+*** End Patch

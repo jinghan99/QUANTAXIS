@@ -1,18 +1,21 @@
-"""Bounded JSON endpoints and local strategy-web assets for VPA research."""
+"""Bounded JSON endpoints for VPA research; pages live in the unified frontend."""
 from __future__ import annotations
 
 import asyncio
 import json
-from pathlib import Path
+from functools import partial
 from typing import Any
 
 from pymongo.errors import PyMongoError
-from tornado.web import RequestHandler, StaticFileHandler
+from tornado.web import RequestHandler
 
 
 class VPAHandler(RequestHandler):
-    def initialize(self, service: Any) -> None:
+    def initialize(self, service: Any, discovery: Any = None,
+                   scanner: Any = None) -> None:
         self.service = service
+        self.discovery = discovery
+        self.scanner = scanner
 
     def set_default_headers(self) -> None:
         self.set_header("Content-Type", "application/json; charset=utf-8")
@@ -36,6 +39,41 @@ class VPAHandler(RequestHandler):
             elif action == "securities":
                 result = {"items": await self.call(self.service.inputs.securities,
                                                    self.get_argument("q", ""), int(self.get_argument("limit", "30")))}
+            elif action == "hot":
+                if self.discovery is None:
+                    self.set_status(503)
+                    result = {"status": "unavailable", "error": "Hot security source is not mounted"}
+                else:
+                    result = await self.call(self.discovery.hot_securities,
+                                             int(self.get_argument("limit", "10")),
+                                             int(self.get_argument("window_days", "90")))
+            elif action == "scans":
+                if self.scanner is None:
+                    self.set_status(503)
+                    result = {"status": "unavailable", "error": "Daily scan is not mounted"}
+                else:
+                    limit = int(self.get_argument("limit", "20"))
+                    timeframe = self.get_argument("timeframe", "day")
+                    security = self.get_argument("security", "")
+                    if security:
+                        result = {"items": await self.call(
+                            self.scanner.repository.scans_for, security, limit, timeframe)}
+                    elif run_id == "latest":
+                        result = {"items": await self.call(
+                            self.scanner.repository.latest_scans, limit,
+                            self.get_argument("as_of", None) or None,
+                            self.get_argument("status", None) or None,
+                            self.get_argument("sort", "attention"), timeframe)}
+                    elif run_id:
+                        run = await self.call(self.scanner.repository.get_run, run_id)
+                        if run is None:
+                            self.set_status(404)
+                            result = {"status": "unavailable", "error": "Scan run not found"}
+                        else:
+                            result = run
+                    else:
+                        result = {"items": await self.call(
+                            self.scanner.repository.recent_runs, limit, timeframe)}
             elif action == "runs" and run_id:
                 run = await self.call(self.service.repository.get, run_id)
                 if run is None:
@@ -60,14 +98,22 @@ class VPAHandler(RequestHandler):
 
     async def post(self, action: str, run_id: str | None = None, detail: str | None = None) -> None:
         try:
-            if action in ("preflight", "chart", "analyze", "replay") and run_id is None:
+            if action in ("preflight", "chart", "analysis", "analyze", "replay") and run_id is None:
                 payload = self.body()
                 if action in ("analyze", "replay"):
                     payload["kind"] = action
                     result = await self.call(self.service.submit, payload)
                     self.set_status(202 if result["status"] in ("queued", "running") else 200)
                 else:
-                    function = self.service.preflight if action == "preflight" else self.service.chart
+                    if action == "analysis":
+                        function = self.service.chart_analysis
+                    elif action == "chart":
+                        include_analysis = payload.pop("include_analysis", True)
+                        if not isinstance(include_analysis, bool):
+                            raise ValueError("include_analysis must be a boolean")
+                        function = partial(self.service.chart, include_analysis=include_analysis)
+                    else:
+                        function = self.service.preflight
                     result = await self.call(function, payload)
                     if result.get("status") == "unavailable":
                         self.set_status(422)
@@ -81,6 +127,33 @@ class VPAHandler(RequestHandler):
                     result = {"status": "unavailable", "error": "Research run not found"}
             elif action == "references" and run_id is None:
                 result = await self.call(self.service.import_reference, self.body())
+            elif action == "views" and run_id is None:
+                if self.discovery is None:
+                    self.set_status(503)
+                    result = {"status": "unavailable", "error": "View history is not mounted"}
+                else:
+                    result = await self.call(self.discovery.record_view,
+                                             self.body().get("security_id"))
+            elif action == "scans" and run_id is None:
+                if self.scanner is None:
+                    self.set_status(503)
+                    result = {"status": "unavailable", "error": "Daily scan is not mounted"}
+                else:
+                    payload = self.body()
+                    unknown = set(payload) - {"as_of_date", "securities", "limit", "timeframe"}
+                    if unknown:
+                        raise ValueError("Unknown scan request fields: " + ", ".join(sorted(unknown)))
+                    loop = asyncio.get_running_loop()
+                    scan_id = await loop.run_in_executor(
+                        self.service.http_executor,
+                        lambda: self.scanner.start(
+                            as_of_date=payload.get("as_of_date"),
+                            securities=payload.get("securities"),
+                            limit=payload.get("limit"),
+                            timeframe=payload.get("timeframe", "day")))
+                    self.set_status(202)
+                    result = {"status": "queued", "run_id": scan_id,
+                              "timeframe": payload.get("timeframe", "day")}
             else:
                 self.set_status(405)
                 result = {"status": "failed", "error": "Unsupported POST action"}
@@ -108,21 +181,8 @@ class VPAHandler(RequestHandler):
                      "error": self._reason})
 
 
-class StrategyPage(RequestHandler):
-    def initialize(self, page: str) -> None:
-        self.page = page
-
-    def get(self) -> None:
-        self.set_header("Content-Type", "text/html; charset=utf-8")
-        self.set_header("Cache-Control", "no-store")
-        self.write(Path(self.page).read_bytes())
-
-
-def vpa_routes(service: Any) -> list[tuple]:
-    web = Path(__file__).with_name("web")
+def vpa_routes(service: Any, discovery: Any = None, scanner: Any = None) -> list[tuple]:
     return [
-        (r"/strategies/vpa/?", StrategyPage, {"page": str(web / "index.html")}),
-        (r"/strategies/vpa/assets/(.*)", StaticFileHandler, {"path": str(web)}),
-        (r"/vpa/api/(defaults|securities|preflight|chart|analyze|replay|references|runs)(?:/([a-zA-Z0-9-]+)(?:/(events|trades|cancel|export))?)?/?",
-         VPAHandler, {"service": service}),
+        (r"/vpa/api/(defaults|securities|hot|scans|preflight|chart|analysis|analyze|replay|references|views|runs)(?:/([a-zA-Z0-9-]+)(?:/(events|trades|cancel|export))?)?/?",
+         VPAHandler, {"service": service, "discovery": discovery, "scanner": scanner}),
     ]

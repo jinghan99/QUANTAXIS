@@ -1,0 +1,130 @@
+{
+  "generated": "2026-11-10",
+  "latest_date": "2026-11-10",
+  "listed": 5580,
+  "archived": 231,
+  "archived_with_data": 231,
+  "survivorship_exposure": 0.0398,
+  "archived_last_date_stats": {
+    "min": "2020-01-06",
+    "median": "2023-07-07",
+    "max": "2026-10-27"
+  },
+  "archived_samples": [
+    {
+      "security_id": "BJ:920305",
+      "market": "BJ",
+      "code": "920305",
+      "last_date": "2026-07-29",
+      "has_data": true
+    },
+    {
+      "security_id": "BJ:920680",
+      "market": "BJ",
+      "code": "920680",
+      "last_date": "2025-12-31",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600068",
+      "market": "SH",
+      "code": "600068",
+      "last_date": "2021-09-01",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600069",
+      "market": "SH",
+      "code": "600069",
+      "last_date": "2020-08-20",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600070",
+      "market": "SH",
+      "code": "600070",
+      "last_date": "2025-04-10",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600074",
+      "market": "SH",
+      "code": "600074",
+      "last_date": "2020-05-26",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600077",
+      "market": "SH",
+      "code": "600077",
+      "last_date": "2023-06-13",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600083",
+      "market": "SH",
+      "code": "600083",
+      "last_date": "2025-01-16",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600086",
+      "market": "SH",
+      "code": "600086",
+      "last_date": "2021-03-10",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600090",
+      "market": "SH",
+      "code": "600090",
+      "last_date": "2022-06-30",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600091",
+      "market": "SH",
+      "code": "600091",
+      "last_date": "2022-06-15",
+      "has_data": true
+    },
+    {
+      "security_id": "SH:600093",
+      "market": "SH",
+      "code": "600093",
+      "last_date": "2022-06-16",
+      "has_data": true
+    }
+  ],
+  "late_listing": {
+    "sampled": 194,
+    "after_2020_06_30": 61,
+    "share": 0.3144,
+    "note": "len(bars)>=900 的过滤会结构性排除这些标的"
+  },
+  "debias_comparison": {
+    "window": [
+      "2023-01-01",
+      "2026-11-09"
+    ],
+    "baseline": {
+      "symbols": 199,
+      "return": 0.646541,
+      "mdd": 0.218829,
+      "excess": 0.534049
+    },
+    "extended": {
+      "symbols": 305,
+      "added": 106,
+      "return": 0.550769,
+      "mdd": 0.16698,
+      "excess": 0.749704
+    },
+    "return_delta": -0.095772,
+    "excess_delta": 0.215655
+  },
+  "caveats": [
+    "退市标的按最后价格继续估值，未结算退市损失，去偏结果仍偏乐观",
+    "归档集合只覆盖 TDX 当前列表之外的代码，可能不是完整历史退市清单"
+  ]
+}

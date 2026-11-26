@@ -1,0 +1,25 @@
+{
+  "generated": "2026-11-14T14:10:09",
+  "scope": {
+    "start": "2026-11-02",
+    "end": "2026-11-13",
+    "trading_days": 10,
+    "symbols": 30,
+    "config": {
+      "max_positions": 10,
+      "trail_pct": 0.08,
+      "max_participation": 0.05,
+      "impact_coef": 0.1
+    }
+  },
+  "status": "pass",
+  "reference_trades": 3,
+  "dryrun_trades": 3,
+  "trades_mismatch": 0,
+  "mismatches": [],
+  "equity_final_reference": 1005998.4269,
+  "equity_final_dryrun": 1005998.4269,
+  "equity_diff": 0.0,
+  "rejections_reference": 0,
+  "rejections_dryrun": 0
+}

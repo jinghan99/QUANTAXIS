@@ -1,0 +1,26 @@
+{
+  "generated": "2026-11-10",
+  "note": "每标的先算比率再平均；eligible 为可检验信号数（取均值）",
+  "pairs": [
+    {
+      "pair": "W→D",
+      "symbols": 210,
+      "signals": 1.5667,
+      "eligible": 1.5667,
+      "A_strict": 0.0802,
+      "B_any_same_dir": 0.0802,
+      "C_has_zs": 0.364,
+      "D_has_2zs": 0.046
+    },
+    {
+      "pair": "D→60m",
+      "symbols": 210,
+      "signals": 10.4571,
+      "eligible": 0.4571,
+      "A_strict": 0.019,
+      "B_any_same_dir": 0.019,
+      "C_has_zs": 0.0802,
+      "D_has_2zs": 0.0095
+    }
+  ]
+}

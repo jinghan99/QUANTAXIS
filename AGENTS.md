@@ -16,7 +16,7 @@
 4. **【用户确认后执行】**：报告后等待用户明确确认，例如“确认”“可以按此方案执行”“开始实现”。第一次提出需求不是对尚未报告方案的长期授权。确认只覆盖已报告的这一批范围。
 5. **【范围变化重新确认】**：发现新增集合或字段、公开 API 变化、重构扩大、另换行情源、改变部署主机、更新生产数据或采用不同方案时，暂停，补充报告并重新获得确认。
 6. **【每一批都先报告后动手】**：测试中新发现的问题也要先报告影响和修法，得到确认后再改；“只是顺手修一行”不能成为例外。
-7. **【写入与运行同样受约束】**：安装或调整依赖、修改 Conda/PyCharm 配置、启动/停止/重启服务、创建索引、采集入库、覆盖行情、运行会落库的策略/回测、迁移、部署、commit/push，均须在报告中说明并获得对应授权。不得把这些动作称为只读。
+7. **【写入与运行同样受约束】**：安装或调整依赖、修改 Python 虚拟环境/IDE 配置、启动/停止/重启服务、创建索引、采集入库、覆盖行情、运行会落库的策略/回测、迁移、部署、commit/push，均须在报告中说明并获得对应授权。不得把这些动作称为只读。
 8. **【只读豁免以真实行为判断】**：纯读取、静态检查、不会产生写入的测试可直接执行。当前 QUANTAXIS 某些模块在 import 时创建 MongoDB 索引；运行 Python 导入、CLI 或烟测前必须核对副作用，不能把“只导入模块”默认当作只读。
 9. **【写入前简短预告】**：实际写入前用不超过三行说明改哪些文件、为什么、怎么验。此预告不能替代前置分析报告和确认。
 10. **【多 Agent 独立评审】**：提交分析、设计、修复或验证报告时，提示“是否需要进行多 Agent 独立评审（可选）？”。未经明确确认不得启动。评审默认只读，评审结论不构成修改或部署授权。
@@ -40,6 +40,8 @@
 
 ## 1. 项目角色与目标
 
+- **默认量化项目**：`/mnt/e/PycharmProjects/QUANTAXIS` 是当前默认量化项目（2026-11-06 用户确认）。同级目录下的 `AI4Finance`、`fly_finrl`、`freqtrade`、`frequi`、`guacamole`、`milk-protein-tracker`、`thousand-stock-strategies` 等其他工程不是默认工作对象，仅在用户当批明确指定时才处理，不因相邻目录存在而自动纳入范围。
+
 同时从量化研究、Python 工程、行情数据和 A 股执行约束角度评估改动。优先级为：
 
 `数据真实 -> 无前视偏差 -> 执行与风险真实 -> 架构与接口正确 -> 可验证 -> 性能 -> 界面体验`
@@ -48,18 +50,31 @@
 
 ## 2. 当前工程与环境约定
 
-- 主开发目录：`E:/PycharmProjects/QUANTAXIS`。
-- **当前优先完成 Windows 开发环境**。专用 Miniconda 环境为 `quantaxis`，Python 3.11，解释器 `C:/Users/jinghan/miniconda3/envs/quantaxis/python.exe`；不默认使用或修改 `stock`、base、`.venv` 或 WSL 环境。
+### 2.1 执行环境铁律（Ubuntu Only）
+
+- **所有命令、脚本、测试、构建、启动和调试一律在 Ubuntu（WSL2 Ubuntu-24.04）内执行，统一使用 Bash**；禁止在 Windows 侧用 PowerShell、CMD、`python.exe`、`pip.exe`、`conda.exe`、`node.exe`、`npm.cmd`、`npx.cmd`、`pytest.exe` 或任何 `.exe` 启动本项目。
+- **禁止从 Ubuntu 反向调用 Windows 程序**：不得执行 `/mnt/c/...` 下的 `python.exe`、`powershell.exe`、`cmd.exe`、`wsl.exe`、`code.exe` 或 Windows 版 Node/Conda，不得在 `/mnt/c/Windows`、`%APPDATA%`、注册表或 Windows 用户目录写入；只允许读写 `/mnt/e/PycharmProjects/QUANTAXIS` 等源码目录。目的是避免 Windows 进程、文件锁、权限和编码差异污染 Windows 操作系统。
+- 需要从 Windows 进入时，只用 `wsl -d Ubuntu-24.04` 打开 Ubuntu 终端，之后所有操作都在 Ubuntu 内完成；不得把「在 Windows 终端里能跑」当作验证通过。
+- 文档中的命令示例统一写 Bash 形式（`source ~/.bashrc`、`nvm use default`、`/home/jinghan/.venvs/<env>/bin/python`），不写 PowerShell 的 `$env:`、`Start-Process`、`Get-Content` 等写法。
+- 只有用户在当批明确授权时才可例外；例外必须说明原因、范围和风险。
+
+### 2.2 工程与环境基线
+
+- 唯一源码目录：Ubuntu `/mnt/e/PycharmProjects/QUANTAXIS`，对应 Windows `E:/PycharmProjects/QUANTAXIS`；两者是同一目录，不另建 Linux 源码副本。
+- **Ubuntu 环境基线**：Python 3.11（现有 `/home/jinghan/.venvs/stock/bin/python`，3.11.17）；Node 由 `/home/jinghan/.nvm` 管理，执行 `nvm use default` 后为 Node 26.12.0。
+- QUANTAXIS 专用虚拟环境：`/home/jinghan/.venvs/quantaxis`（Python 3.11.17，2026-11-05 按 `local-dev/requirements.lock`、`pip install -e .`、`local-dev/requirements-research.txt` 与 `akshare>=1.16.0` 安装，`pip check` 无冲突）。运行入口固定使用该环境，不得把 QUANTAXIS 依赖混装进 `stock` 环境。
+- 后端启动：`/home/jinghan/.venvs/quantaxis/bin/python run/start_backend.py --env dev --host 127.0.0.1 --port 18089`；前端启动：`source ~/.bashrc && nvm use default && cd frontend && npm run dev`（监听 `0.0.0.0:19091`，本机访问 `127.0.0.1:19091`，Vite 代理到 18089）。
+- 历史 Windows Miniconda 环境 `C:/Users/jinghan/miniconda3/envs/quantaxis/python.exe` 仅作迁移参考，**不得再用于运行、测试或调试本项目**。
 - 上游核心版本为 `2.1.0.alpha2`。当前技术栈是 QUANTAXIS、Tornado、pandas/NumPy、PyMongo/Motor、QIFI；不是千股千策的 FastAPI/SQLAlchemy/PostgreSQL 工程。
 - 后端入口 `local-dev/run_backend.py`；前端入口 `local-dev/run_frontend.py`。`QUANTAXIS/__main__.py` 是交互 CLI，不是 Web 后端入口。
-- 前端目录：`E:/PycharmProjects/qamazing_community`。当前公开仓库只有编译后的 HTML/JS/CSS，没有可编译的原始 Vue 工程；不得假称支持 Vue 源码热更新或对其执行不存在的 npm 构建。
-- dev 后端目标 `127.0.0.1:18089`，dev 前端 `127.0.0.1:8080`。
-- prod **将来部署在** `192.168.1.35:18089`，不是本次自动部署目标。端口一致，主机不同；不能未经确认把 prod 拉到 Windows 或切换运行方式。
-- 历史 WSL dev/prod 用户服务和本机生产快照仍可能存在。不得因修 Windows 自动停用、重启、迁移或删除；更不能把历史探测结果视为当前 Windows/PyCharm 验收。
-- 当前 PyCharm 曾出现默认连接 `127.0.0.1:27017` 的失败，需按独立批次报告并验证，不能因普通命令行启动成功就声称调试器场景也正常。
-- Windows 数据库连接配置：`%LOCALAPPDATA%/quantaxis-local/database.json`；现有 WSL 对应文件为 `/home/jinghan/.local/share/quantaxis-local/database.json`。以实际运行进程加载的配置为准，不重复硬编码 URI。
-- 所有文本 UTF-8；Windows 控制台和 PyCharm 须验证中文及日志字符编码。不得为避免报错修改数据内容。
-- 浏览器验收默认使用 Codex Chrome；插件不可用时先说明，再征求是否采用其他浏览器控制方式。
+- 前端目录：Ubuntu `/mnt/e/PycharmProjects/qamazing_community`（对应 Windows `E:/PycharmProjects/qamazing_community`，当前工作区未检出该目录）。当前公开仓库只有编译后的 HTML/JS/CSS，没有可编译的原始 Vue 工程；不得假称支持 Vue 源码热更新或对其执行不存在的 npm 构建。
+- dev 后端目标 `127.0.0.1:18089`，dev 前端监听 `0.0.0.0:19091`（本机访问 `127.0.0.1:19091`）。
+- prod **将来部署在** `192.168.1.35:18089`，不是本次自动部署目标。端口一致，主机不同；不能未经确认把 prod 拉到本机 Ubuntu 或切换运行方式。
+- 历史 WSL dev/prod 用户服务和本机生产快照仍可能存在。不得因本次环境调整自动停用、重启、迁移或删除；更不能把历史探测结果视为当前 Ubuntu 验收。
+- 历史 Windows PyCharm 曾出现默认连接 `127.0.0.1:27017` 的失败；该入口不再使用。如需 IDE 调试，必须让 IDE 使用 Ubuntu 内解释器并在 Ubuntu 内运行，Windows 侧 PyCharm 不得直接调用 Windows 解释器运行本项目；调试器场景仍需单独验证。
+- 数据库连接配置：Ubuntu `/home/jinghan/.local/share/quantaxis-local/database.json`；历史 Windows `%LOCALAPPDATA%/quantaxis-local/database.json` 仅作参考，不再用于运行。以实际运行进程加载的配置为准，不重复硬编码 URI。
+- 所有文本 UTF-8；在 Ubuntu 终端、日志与前端页面核对中文显示和日志字符编码，不得用 Windows PowerShell 的 `Get-Content` 判断文件编码。不得为避免报错修改数据内容。
+- 浏览器功能验收默认使用已配置的 Playwright MCP（Ubuntu headless Chrome，`playwright_*` 工具）。每次编码完成后必须实际打开受影响页面，走通本次改动的用户流程，核对页面文案/DOM、网络请求与响应、console error，并保留截图或快照证据；发现的问题必须修复并重新验收。构建、单元测试、组件测试和纯 HTTP 测试不能替代浏览器功能测试；浏览器 MCP 不可用时必须明确报告阻塞，不得声称已完成浏览器验收。测试涉及会写业务库的操作（如提交分析、扫描、采集）时，仍须遵守第 0.1 节授权与副作用预告。
 
 ## 3. 数据库与 35 服务配置
 
@@ -67,7 +82,7 @@
 - 35 的 Compose 目录：`/vol2/1000/docker/mongodb`；文件 `docker-compose.yml`；容器 `common-mongodb`；数据 `./data`，配置数据 `./configdb`；镜像 `mongo:7.0.45`。
 - 密码认证必须启用。管理员账号 `mongo_admin`；应用账号 `quantaxis`，认证库 `admin`。密码以现有配置为准，不写占位密码假装连接成功。
 - `qascheduler` 和 `QAREALTIME` 是既有辅助数据库，使用前核对用途和权限；调度集合区分 `jobs_dev` / `jobs_prod`，避免同一任务重复执行。
-- Windows 不再启动第二份本地 MongoDB，也不能遇到远端失败就回退 `localhost`、SQLite、内存数据或千股千策 PostgreSQL。
+- 本机 Ubuntu 不再启动第二份本地 MongoDB，也不能遇到远端失败就回退 `localhost`、SQLite、内存数据或千股千策 PostgreSQL。
 - MongoDB 操作复用既有设置与数据访问边界。新增业务 Handler 不直接堆放数据库操作；复杂读取、写入与幂等规则放进职责明确的服务或数据访问模块，不机械重构所有上游代码。
 - 新集合须报告字段、证券身份、时间语义、唯一键和查询索引；新索引和初始化 DDL 同样属于写入，不能在未授权导入或启动时隐式执行。
 - 批量读取、投影、有限批量写入和稳定排序优先，禁止无界加载和逐行 I/O。并发写入应使用有唯一索引支撑的原子 upsert / 条件更新，不能先查再插伪装幂等。
@@ -114,7 +129,7 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 - 公开函数和复杂边界使用准确类型，遵循 PEP 8、单一职责和明确配置；不新增通配导入、可变默认参数、魔法字符串或循环导入。
 - 禁止空 `except`、吞异常、用默认值伪造业务状态。保留错误链和来源上下文。
 - 业务日志复用项目设施，包含环境、任务/运行 ID、证券身份和日期。长任务有进度和失败计数，大循环避免逐行 INFO 刷屏。
-- 文件、连接、线程池、子进程和锁要释放。Windows 多进程入口必须使用 `if __name__ == '__main__'`，并限制工作进程数量；不得因导入启动子进程或采集任务。
+- 文件、连接、线程池、子进程和锁要释放。多进程入口必须使用 `if __name__ == '__main__'`（Ubuntu 默认 fork/spawn 下同样适用），并限制工作进程数量；不得因导入启动子进程或采集任务。
 - 资金、费用和精确比较须明确 Decimal/舍入与 BSON 序列化口径；不得未经报告改变既有浮点字段语义。
 - 交易日、行情时间与抓取时间分开；时区使用明确的 Asia/Shanghai/UTC 转换，时间戳必须可与日期读回核对。
 - 性能优化前先有测量。缓存键包含环境、来源、证券、周期、复权、锚点/日期和参数版本；配置或数据变动后明确失效。不存在的 Redis、缓存装饰器和统一设施不得宣称已有或顺手引入。
@@ -137,6 +152,7 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 - 当前 QUANTAXIS 与腾讯的历史 QFQ 已观察到差异；样本一致或最新价一致均不能推广为全历史一致。跨源比较必须同证券、日期集合、锚点与精度，并保留逐日差异。
 - 回测和历史选股必须按 as_of_date 做 PIT 约束；特征只能使用决策时已知的数据，标签在未来窗口计算。公告可得日、财报期和回测日期不得混用。
 - 当日未收盘 bar 必须标记未完成，不能假作完整收盘输入。行情或关键因子不完整时停止有关结论并显式报告。
+- 小时/分钟线按各自 bar 的结束时间判断完成，不套用日线 15:00 收盘规则：结束日期可以选择今天，但只允许写入已完成的 intraday bar；当前仍在形成的一根必须排除并显式说明，不能因为日线未收盘而拒绝整个当日请求。
 
 ## 7. 策略迁移、选股与交易治理
 
@@ -162,6 +178,7 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 - 模型读取和就绪检查按第 4 节归属获取侧；特征计算、推理、校准和策略融合按各自职责实现。记录工件来源/哈希、特征名称与顺序、时间移位、训练窗口或可证明的时间界限、可得时间、标签期限及校准版本；不能将多日标签概率称作次日收益概率。
 - 旧模型是否可用于新日期，须核对工件、训练/可得时间、特征契约与推理输入；旧概率快照不能直接充当新日期的预测。没有经过验证的经验校准、样本外表现或准入证据时如实说明，不能借模型名称宣称有效。
 - 选股运行不得隐式创建交易账户、接入交易网关、下单或改变真实资金持仓。预算、最小交易单位、涨跌停、停牌等检查使用明确的可交易数据；复权价格规划不得直接当作可成交价格。
+- **每个策略页面的固定研究区**：必须提供“今日事件提醒、事件明细、单股资金回测、后续涨跌概率”四个区块，缺一不得视为策略页面完成。概率至少覆盖 1、3、5、10、20 个交易日（“明日”=1 日），并展示样本量、条件基准/降级口径、是否样本外验证及缺失原因；不得用默认值、常数或未经验证的概率伪造。参考实现：`frontend/src/components/strategies/chan/ChanInsightPanels.vue` 与 `GET /chan/insight`；新策略沿用同一数据契约（事件/提醒/回测/概率），至少复用 `PanelCard`、`StatCard`、`LineChart`、`SecurityTag` 等共享组件，不重复造图表基础设施。
 - 长任务的调度、进度、取消、错误、结果保存和读回遵守第 8 节及模块边界，提交成功不能替代实际完成。
 
 ### 7.4 运行证据、验证与阶段准入
@@ -178,22 +195,47 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 - 使用实际 Tornado Handler、既有请求/响应字段和错误语义，不强行套用另一项目的 FastAPI Result 或 Vue request.ts。
 - 接口、页面适配、数据读取、持久化和策略编排按第 4 节分属相应模块及策略子包；通过明确契约衔接，不为同一策略目录集中而在 Handler、任务函数或启动脚本中堆放各层实现。
 - HTTP 状态、业务状态与内容一致。前端明确 loading、empty、error、partial/degraded；缺失值显示 `-`，错误不能展示为成功或正常空表。
-- 当前社区客户端未公开源码的功能先登记限制；修改打包文件、引入新前端工程或替换技术栈，必须另行报告确认。
+- 界面优先使用中文语境词汇。状态、信号、阶段等枚举必须提供中文展示映射（如 BUY/WATCH→买入/观察，stored/available→已存储/可用），英文仅用于代码、接口字段、模型/算法名、日志原文或不可翻译专有名词；技术标识可用“中文名称 + 小号原文”并列。
+- 前端源码以仓库 `frontend/` 为准（Vue 3 + Vite）。禁止直接修改 `frontend/dist` 打包产物，禁止另建前端工程或把独立 demo 页当成交付；技术栈变更必须另行报告确认。
+- **证券代码展示**：任何展示证券代码的界面位置都必须同时展示证券名称，统一使用 `frontend/src/shared/components/SecurityTag.vue`。该组件负责名称查询与缓存、点击进入行情/策略详情，并在悬停时弹出简介（代码、名称、市场、已采集行业、最新收盘与涨跌幅、前复权覆盖、清单来源）。禁止页面自行拼接代码与名称，禁止只显示裸代码；名称/行业/行情/前复权缺失时显示“名称未采集”“未采集”或 `—`，不得用默认值或外部数据伪造。新增展示点若确实无法使用该组件，须在分析报告中说明原因和替代方案。
 - API 参数、分页/上限、超时、资源限制和状态枚举必须明确；外部 I/O 有超时，重试有次数与幂等依据。
+- **禁止客户端展开服务端已知的全集**：批量/集合接口不得要求浏览器先把全市场证券、全部日期或全部 ID 拼进 URL/JSON 请求体再提交。范围用 `scope=all|specified` 等语义参数表达，由服务端在已采集范围、权限和上限内解析；显式列表只用于用户逐项选择，并须有数量上限和未知字段/超限校验。把上万条代码塞进请求体不能作为绕过全市场校验的手段。
 - pandas、源请求、文件批量读写和回测等重任务不得阻塞 Tornado IOLoop；使用受控的后台执行和可查询的任务状态。
 - 长任务记录进度、日志、成功/失败/跳过/写入计数及最终回执，支持取消或可终止；提交成功不能充当执行成功。
 - 当前已有 APScheduler/MongoDB 调度。不得照搬千股千策“废除 APScheduler、强制 XXL-JOB”的架构；新增/变更调度前报告实际能力、环境隔离和去重措施。
-- 同一采集/策略任务不得由 Windows、WSL 和 prod 重复运行。启停、默认自动运行、恢复或计划注册均需要明确确认。
+- 同一采集/策略任务不得由本机 Ubuntu 与 prod 重复运行。启停、默认自动运行、恢复或计划注册均需要明确确认。
+
+### 8.1 前端工程规范（frontend/）
+
+- **唯一前端工程**：`frontend/`（Vue 3 + TypeScript + Vite + Element Plus + vue-router + lightweight-charts）。新页面一律写入该工程，不得另建工程、独立 HTML 或修改 `dist/`。
+- **目录约定**：
+  - 页面：`frontend/src/views/<领域>/<Name>View.vue`
+  - 领域组件：`frontend/src/components/<领域>/`
+  - 共享组件：`frontend/src/shared/components/`（`PanelCard`、`StatCard`、`StatusTag`、`StateBlock`、`KlineChart` 等）
+  - 接口：`frontend/src/api/<领域>/<name>.ts`
+- **接口层**：统一使用 `shared/api/client.ts` 的 `request/post/remove`，用相对路径经 Vite 代理访问后端；禁止在组件内直接 `fetch` 绝对后端地址，禁止绕过统一错误处理。
+- **代理**：新增后端路径前缀必须登记到 `vite.config.mjs` 的 `server.proxy`，并同步更新本文件第 8 节的端口说明。
+- **路由与导航**：新增页面必须同时在 `src/app/router.ts` 与 `src/app/navigation.ts` 登记，保证左侧导航可进入。
+- **样式与文案**：复用 Element Plus 与现有 CSS 变量；界面文案用中文，状态枚举提供中文映射；不得自造一套颜色/间距体系。
+- **状态**：loading / empty / error / degraded 必须显式呈现；错误不得渲染为正常空表；缺失值显示 `-`。
+- **图表**：优先复用 `KlineChart`；需要缠论叠加层（笔/线段/中枢/买卖点）时新建 `shared/components` 组件，禁止在页面里复制绘图逻辑或引入第二套图表库。
+- **依赖**：新增 npm 依赖必须先报告（用途、体积、许可证、替代方案），不得随意升级 Vite/Vue 大版本。
+- **验证**：页面改动必须
+  1. `cd frontend && npm run build`（含 `vue-tsc --noEmit`）通过；
+  2. `npm test` 通过（如涉及共享组件）；
+  3. 用 Playwright 实际打开页面，核对文案/DOM/网络请求/console error，并留存截图。
+- **端口**：dev 前端监听 `0.0.0.0:19091`（本机访问 `127.0.0.1:19091`），dev 后端 `127.0.0.1:18089`；代理目标写死为后端端口，不在页面里硬编码。
 
 ## 9. 测试最低要求与防回归铁律
 
-- 每个新增业务功能/接口须有真实契约的独立测试，覆盖正常、异常、空数据、边界、幂等、日期/单位及 Windows 编码/多进程差异；不 mock 不存在的属性或用假行情证明真实业务有效。
+- **浏览器功能测试（每次编码完成必做）**：使用 Playwright MCP 打开受影响页面，按本次改动逐项操作；核对页面文案/DOM、网络请求与响应、console error，并保存截图或快照证据。发现问题先修复，再重新走一遍相同流程。纯后端或纯文档改动若确实没有可操作的页面流程，须在交付说明中写明原因，并用实际 HTTP 链路或命令输出补充证据，不能静默跳过浏览器测试。浏览器 MCP 不可用时明确报告“未做浏览器验收”，不得用构建、单测或交互测试冒充浏览器验收。
+- 每个新增业务功能/接口须有真实契约的独立测试，覆盖正常、异常、空数据、边界、幂等、日期/单位及 Ubuntu 编码/多进程差异；不 mock 不存在的属性或用假行情证明真实业务有效。
 - 提交业务代码前执行受影响测试及当前项目完整适用回归。完整套件不存在、依赖不足或有失败时如实报告，不把局部通过说成全量通过。
 - 保留当前项目测试根目录；新增策略专属测试在该根目录下按职责模块与 `<strategy_id>` 建立对应结构，覆盖各组件和完整调用链。已有测试迁移、发现/运行命令调整和新增目录须在对应批次报告确认；不宣称存在 `backend/tests`、`init_all_databases()` 或千股千策测试运行器。
 - 策略 README 中的测试命令、输入前提、验收标准、证据位置和实际验证状态须与代码及结果一致；各职责子包测试通过不能替代完整策略链路通过。
 - 数据库、初始化、索引、配置和生命周期改动须验证真实启动与连接，但先报告副作用并确认，再执行烟测。
 - API 改动通过实际 HTTP 链路核对字段、错误、状态、持久化及读回；纯函数测试不能替代整条链路。浏览器验证只能证明观察到的页面行为。
-- PyCharm、普通 Windows 启动和 WSL 是不同运行场景，分别验证，不相互替代。当前调试器 MongoDB 配置问题不得被其他入口通过掩盖。
+- Ubuntu 命令行、Ubuntu 内 IDE/调试器是不同运行场景，分别验证，不相互替代；禁止用 Windows 侧启动结果替代 Ubuntu 验证。历史调试器 MongoDB 配置问题不得被其他入口通过掩盖。
 - 规则/文档批次只核对文义、路径、UTF-8、diff 和提交范围，不借机运行会写库的业务测试。
 
 ## 10. Git、部署和交付

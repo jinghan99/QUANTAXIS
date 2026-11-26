@@ -1,0 +1,324 @@
+{
+  "generated": "2026-11-10",
+  "level_pair": [
+    "D",
+    "60m"
+  ],
+  "data": {
+    "min_range": [
+      "2026-09-01",
+      "2026-11-10"
+    ]
+  },
+  "totals": {
+    "fine_buy_signals": 202,
+    "accepted": 146,
+    "rejected_down": 0,
+    "with_fwd": 103,
+    "symbols": 210
+  },
+  "accepted_perf": {
+    "n": 75,
+    "mean": -0.023977,
+    "median": -0.005872,
+    "win_rate": 0.48
+  },
+  "rejected_perf": {
+    "n": 28,
+    "mean": -0.003035,
+    "median": -0.037173,
+    "win_rate": 0.3571
+  },
+  "by_coarse_trend": {
+    "盘整": {
+      "n": 50,
+      "mean": -0.008232,
+      "median": 0.004849,
+      "win_rate": 0.54
+    },
+    "上涨": {
+      "n": 25,
+      "mean": -0.055468,
+      "median": -0.074438,
+      "win_rate": 0.36
+    }
+  },
+  "samples": [
+    {
+      "symbol": "SH600000",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "S1",
+      "direction": -1,
+      "dt": "2026-10-20 11:30:00",
+      "price": 9.86,
+      "invalidate": 9.86,
+      "coarse_trend": "下跌",
+      "coarse_pos": "above",
+      "weight": 0.5,
+      "fine_uid": "SIG-1f4b350e0cb51776",
+      "reasons": [
+        "exit_signal",
+        "coarse_bc_discount"
+      ]
+    },
+    {
+      "symbol": "SH600000",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "S1",
+      "direction": -1,
+      "dt": "2026-11-04 14:00:00",
+      "price": 10.23,
+      "invalidate": 10.23,
+      "coarse_trend": "下跌",
+      "coarse_pos": "above",
+      "weight": 0.5,
+      "fine_uid": "SIG-32c9e6eb9a57aa8d",
+      "reasons": [
+        "exit_signal",
+        "coarse_bc_discount"
+      ]
+    },
+    {
+      "symbol": "SH600000",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "S2",
+      "direction": -1,
+      "dt": "2026-11-04 14:00:00",
+      "price": 10.23,
+      "invalidate": 10.23,
+      "coarse_trend": "下跌",
+      "coarse_pos": "above",
+      "weight": 0.5,
+      "fine_uid": "SIG-aab9a5b8fed77880",
+      "reasons": [
+        "exit_signal",
+        "coarse_bc_discount"
+      ]
+    },
+    {
+      "symbol": "SH600058",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B1",
+      "direction": 1,
+      "dt": "2026-10-23 14:00:00",
+      "price": 8.06,
+      "invalidate": 8.06,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.4,
+      "fine_uid": "SIG-80566ef5c688f6f1",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600058",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B2",
+      "direction": 1,
+      "dt": "2026-11-02 10:30:00",
+      "price": 8.03,
+      "invalidate": 8.03,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.4,
+      "fine_uid": "SIG-38e1008d5a6f3070",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600118",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "S1",
+      "direction": -1,
+      "dt": "2026-11-09 15:00:00",
+      "price": 60.5,
+      "invalidate": 60.5,
+      "coarse_trend": "下跌",
+      "coarse_pos": "above",
+      "weight": 0.5,
+      "fine_uid": "SIG-3224398131de3c7d",
+      "reasons": [
+        "exit_signal",
+        "coarse_bc_discount"
+      ]
+    },
+    {
+      "symbol": "SH600150",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B1",
+      "direction": 1,
+      "dt": "2026-10-30 14:00:00",
+      "price": 33.13,
+      "invalidate": 33.13,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.25,
+      "fine_uid": "SIG-cc7fd5c1b03923bf",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_bc_discount",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600173",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B1",
+      "direction": 1,
+      "dt": "2026-11-05 10:30:00",
+      "price": 4.67,
+      "invalidate": 4.67,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.4,
+      "fine_uid": "SIG-e932b05b71bbcbd0",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600230",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B1",
+      "direction": 1,
+      "dt": "2026-10-23 14:00:00",
+      "price": 11.22,
+      "invalidate": 11.22,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.4,
+      "fine_uid": "SIG-9139f32fb3321bec",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600230",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B2",
+      "direction": 1,
+      "dt": "2026-11-02 10:30:00",
+      "price": 11.27,
+      "invalidate": 11.27,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.4,
+      "fine_uid": "SIG-1e91ac738147c3f5",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600292",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B1",
+      "direction": 1,
+      "dt": "2026-11-02 15:00:00",
+      "price": 9.37,
+      "invalidate": 9.37,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.25,
+      "fine_uid": "SIG-12d533ced582f1e9",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_bc_discount",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600509",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B1",
+      "direction": 1,
+      "dt": "2026-10-30 11:30:00",
+      "price": 6.24,
+      "invalidate": 6.24,
+      "coarse_trend": "上涨",
+      "coarse_pos": "below",
+      "weight": 0.25,
+      "fine_uid": "SIG-5928070d31dd0947",
+      "reasons": [
+        "coarse_up",
+        "coarse_bc_discount",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600664",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B1",
+      "direction": 1,
+      "dt": "2026-10-20 11:30:00",
+      "price": 5.73,
+      "invalidate": 5.73,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.25,
+      "fine_uid": "SIG-5ee15cf170aa92b3",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_bc_discount",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600664",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B1",
+      "direction": 1,
+      "dt": "2026-10-23 14:00:00",
+      "price": 5.26,
+      "invalidate": 5.26,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.25,
+      "fine_uid": "SIG-3f68b6c5941b8845",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_bc_discount",
+        "coarse_below_zs"
+      ]
+    },
+    {
+      "symbol": "SH600664",
+      "fine_level": "60min",
+      "coarse_level": "D",
+      "fine_type": "B2",
+      "direction": 1,
+      "dt": "2026-10-23 14:00:00",
+      "price": 5.26,
+      "invalidate": 5.26,
+      "coarse_trend": "盘整",
+      "coarse_pos": "below",
+      "weight": 0.25,
+      "fine_uid": "SIG-64710f66c4b2bec0",
+      "reasons": [
+        "coarse_consolidation",
+        "coarse_bc_discount",
+        "coarse_below_zs"
+      ]
+    }
+  ]
+}

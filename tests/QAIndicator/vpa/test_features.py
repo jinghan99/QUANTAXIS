@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 
 from tests.QAData.vpa.test_contract import PARAMETERS, fixture, with_bar
-from vpa.features import calculate_features, prepare_bars
+from vpa.features import (calculate_features, higher_timeframe_context, prepare_bars,
+                          volume_at_price, weekly_trend_series)
 from vpa.rules import confirmed_pivots, structure_at
 
 
@@ -67,12 +68,63 @@ class FeatureTests(unittest.TestCase):
         pd.testing.assert_frame_equal(expected, actual)
 
 
+class ProfileAndTimeframeTests(unittest.TestCase):
+    def test_volume_at_price_is_explicit_ohlcv_approximation(self):
+        frame = pd.DataFrame({
+            "high": [11.0, 12.0, 13.0], "low": [9.0, 10.0, 11.0],
+            "close": [10.0, 11.0, 12.0], "volume": [100.0, 100.0, 100.0],
+        })
+        profile = volume_at_price(frame, window=3, bins=8)
+        self.assertEqual(profile["status"], "available")
+        self.assertEqual(profile["method"], "uniform_within_daily_ohlc_range")
+        self.assertAlmostEqual(profile["total_volume"], 300.0)
+        self.assertEqual(profile["price_low"], 9.0)
+        self.assertEqual(profile["price_high"], 13.0)
+        self.assertGreaterEqual(profile["value_area"]["low"], 9.0)
+        self.assertLessEqual(profile["value_area"]["high"], 13.0)
+
+    def test_sparse_volume_profile_does_not_index_a_missing_bin(self):
+        frame = pd.DataFrame({
+            "high": [10.0, 14.0], "low": [9.0, 13.0],
+            "close": [9.5, 13.5], "volume": [100.0, 100.0],
+        })
+        profile = volume_at_price(frame, window=2, bins=10)
+        self.assertEqual(profile["status"], "available")
+        self.assertIn("center", profile["point_of_control"])
+        self.assertGreater(profile["point_of_control"]["volume"], 0)
+
+    def test_per_bar_weekly_trend_matches_final_weekly_context(self):
+        context, stock = fixture(periods=140)
+        features = calculate_features(prepare_bars(context, stock, PARAMETERS), PARAMETERS)
+        series = weekly_trend_series(features)
+        last_date = str(features.iloc[-1]["date"])
+        self.assertIn(last_date, series)
+        self.assertEqual(series[last_date], higher_timeframe_context(features)["trend"])
+
+    def test_weekly_context_discards_the_incomplete_current_week(self):
+        days = tuple(pd.bdate_range(end="2026-10-30", periods=40))
+        frame = pd.DataFrame({
+            "date": days, "open": [10 + index * 0.1 for index in range(40)],
+            "high": [10.5 + index * 0.1 for index in range(40)],
+            "low": [9.5 + index * 0.1 for index in range(40)],
+            "close": [10 + index * 0.1 for index in range(40)],
+            "volume": [1000.0] * 40,
+        })
+        weekly = higher_timeframe_context(frame)
+        self.assertEqual(weekly["status"], "available")
+        self.assertEqual(weekly["timeframe"], "W")
+        self.assertEqual(weekly["trend"], "up")
+        self.assertLess(pd.Timestamp(weekly["last_complete_week"]).date(), days[-1].date())
+
+
 class PivotTests(unittest.TestCase):
     def test_pivot_is_known_only_after_two_right_bars_and_used_after_confirmation(self):
         context, stock = fixture()
         features = calculate_features(prepare_bars(context, stock, PARAMETERS), PARAMETERS)
         # An isolated high at index 50 is only confirmed at 52.
         features.loc[50, "high"] = 40.0
+        # The book's isolated high also needs the middle low above both neighbours.
+        features.loc[50, "low"] = 31.0
         pivots = confirmed_pivots(features, PARAMETERS)
         point = next(item for item in pivots if item["kind"] == "high" and item["bar_index"] == 50)
         self.assertEqual(point["confirmed_on"], features.iloc[52].date)

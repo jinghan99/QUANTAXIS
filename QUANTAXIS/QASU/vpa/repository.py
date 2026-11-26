@@ -32,7 +32,7 @@ class ResearchRepository:
         self.db = database
 
     def initialize(self) -> None:
-        """Explicit authorized DDL, called by start_vpa only with --initialize."""
+        """Explicit authorized DDL, called by the strategy mount during backend startup."""
         runs = self.db.vpa_research_runs
         runs.create_index("active_key", unique=True, partialFilterExpression={"active_key": {"$exists": True}})
         runs.create_index([("environment", 1), ("request_id", 1)], unique=True)
@@ -60,7 +60,9 @@ class ResearchRepository:
                 {"environment": "dev", "request_id": task["request_id"]}, {"_id": 0}, max_time_ms=15000)
             if previous is not None and previous["request_hash"] == task["request_hash"]:
                 return previous, False
-            raise RunConflict("An active VPA run or a conflicting request_id already exists") from exc
+            raise RunConflict(
+                "已有 VPA 研究任务在运行，或本次 request_id 与已有任务冲突；请等待当前任务结束后再试"
+            ) from exc
 
     def get(self, run_id: str) -> dict[str, Any] | None:
         return self.db.vpa_research_runs.find_one({"_id": run_id, "environment": "dev"},

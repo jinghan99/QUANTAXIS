@@ -97,6 +97,12 @@ PACKAGES = [
     "QUANTAXIS.QASchedule",      # v2.1.0新增: 任务调度框架
     "QUANTAXIS.QARSBridge",      # v2.1.0新增: Rust桥接层 (100x加速)
     "QUANTAXIS.QADataBridge",    # v2.1.0新增: 跨语言零拷贝通信 (5-10x加速)
+    "QUANTAXIS.QAData.funnel",
+    "QUANTAXIS.QAFetch.funnel",
+    "QUANTAXIS.QAIndicator.funnel",
+    "QUANTAXIS.QASU.funnel",
+    "QUANTAXIS.QAStrategy.funnel",
+    "QUANTAXIS.QAWebServer.funnel",
 ]
 """
 

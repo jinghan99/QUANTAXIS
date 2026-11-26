@@ -1,6 +1,6 @@
 {
   "strategy_id": "vpa",
-  "strategy_version": "vpa_v1",
+  "strategy_version": "vpa_v2",
   "mode": "research",
   "source": {
     "title": "量价分析 量价分析创始人威科夫的盘口解读方法",
@@ -44,7 +44,19 @@
     },
     "ch07.breakout": {
       "file": "OEBPS/text00018.html",
-      "idea": "A completed break of previously known support/resistance needs volume support and can be retested."
+      "idea": "A completed break of previously known support/resistance needs volume support and can be retested; low-volume breaks are traps."
+    },
+    "ch11.pattern": {
+      "file": "OEBPS/text00026.html",
+      "idea": "Consolidation patterns (ascending/descending/symmetrical triangle, triple top/bottom) are candidates until a volume-confirmed break."
+    },
+    "ch11.synthesis": {
+      "file": "OEBPS/text00026.html",
+      "idea": "Combine VPA, support/resistance and multiple timeframes; probabilities are research frequencies, not certainties."
+    },
+    "ch09.vap": {
+      "file": "OEBPS/text00022.html",
+      "idea": "Volume-at-price high-volume nodes supplement support/resistance; daily OHLCV can only approximate the intraday distribution."
     }
   },
   "structural_sources": [
@@ -58,10 +70,10 @@
     }
   ],
   "deferred_or_unsupported": {
-    "volume_at_price": "Chapter 9 OEBPS/text00022.html needs actual volume at traded prices; daily OHLCV cannot reconstruct it.",
-    "delta_order_flow": "Chapter 12 OEBPS/text00028.html is not implemented from daily bars.",
-    "multi_timeframe": "Weekly/intraday confirmation deferred; only completed daily bars are accepted.",
-    "market_validation": "Two real stocks passed bounded read-only input/analysis checks; no calibrated probability, historical PIT admission or real fund-backtest acceptance.",
+    "tick_volume_at_price": "Chapter 9 needs actual traded volume at each price; daily OHLCV only permits an explicit uniform-within-bar approximation.",
+    "delta_order_flow": "Chapter 12 aggressor delta and cumulative delta need bid/ask or order-flow data; not implemented from daily bars.",
+    "intraday_multi_timeframe": "Weekly trend is aggregated from completed daily bars; intraday 5/15/30-minute triangulation is not available from the stored daily snapshot.",
+    "market_validation": "Real-stock read-only analysis and event-conditional in-sample frequencies are available; no out-of-sample calibration, historical PIT admission or real fund-backtest acceptance.",
     "execution": "Daily research execution/account implemented and constructed-contract tests passed; historical execution evidence missing, real fund backtest unavailable; corporate-action settlement unsupported; no gateway or real orders."
   },
   "components": {
@@ -73,13 +85,13 @@
     },
     "QAFetch/vpa": {
       "responsibility": "只读行情、快照、官方日历及执行证据就绪检查",
-      "entry": "inputs.py / calendar.py / resources/calendar_2026.json；MongoVPAInputs、calendar_window",
+      "entry": "inputs.py；MongoVPAInputs；依赖项目级 QAFetch/trading_calendar.MongoTradingCalendar（MongoDB，无JSON）",
       "readme": "QUANTAXIS/QAFetch/vpa/README.md",
       "tests": "tests.QAFetch.vpa.test_inputs"
     },
     "QAIndicator/vpa": {
-      "responsibility": "纯数值相对量、振幅、影线和滞后ATR，不放策略权重门槛",
-      "entry": "features.py；calculate_features",
+      "responsibility": "纯数值相对量、振幅、影线、滞后ATR、日线OHLCV近似VAP及周线聚合，不放策略权重门槛",
+      "entry": "features.py；calculate_features / volume_at_price / higher_timeframe_context",
       "readme": "QUANTAXIS/QAIndicator/vpa/README.md",
       "tests": "tests.QAIndicator.vpa.test_features"
     },
@@ -97,7 +109,7 @@
     },
     "QASU/vpa": {
       "responsibility": "显式研究集合/索引、准入、幂等、保存和读回",
-      "entry": "repository.py；ResearchRepository",
+      "entry": "repository.py；ResearchRepository；项目级日历写入在 QASU/trading_calendar.py",
       "readme": "QUANTAXIS/QASU/vpa/README.md",
       "tests": "tests.QASU.vpa.test_repository"
     },
@@ -107,12 +119,18 @@
       "readme": "QUANTAXIS/QAWebServer/vpa/README.md",
       "tests": "tests.QAWebServer.vpa.test_api"
     },
+    "trading_calendar": {
+      "responsibility": "项目级A股交易日历：Mongo读实体、全量迁移、每日增量刷新",
+      "entry": "QAFetch/trading_calendar.py；QAFetch/trading_calendar_refresh.py；QASU/trading_calendar.py",
+      "readme": "QUANTAXIS/QAFetch/vpa/README.md",
+      "tests": "tests.QAFetch.vpa.test_inputs"
+    },
     "QAStrategy/vpa": {
-      "entry": "VPAStrategy / ResearchService / run_backtest / frames",
+      "entry": "VPAStrategy / ResearchService / run_backtest / frames / forecast_horizons / build_alerts",
       "readme": "QUANTAXIS/QAStrategy/vpa/README.md",
       "progress": "QUANTAXIS/QAStrategy/vpa/PROGRESS.md"
     }
   },
-  "implementation_status": "research_implementation_tests_and_real_analysis_readback_passed_full_goal_incomplete",
-  "evidence_date": "2026-11-02"
+  "implementation_status": "v2_book_methods_alerts_walk_forward_probabilities_calendar_1990_2026_mongo_and_89_tests_passed_full_goal_incomplete",
+  "evidence_date": "2026-11-05"
 }

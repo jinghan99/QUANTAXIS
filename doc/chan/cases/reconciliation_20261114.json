@@ -1,0 +1,95 @@
+{
+  "generated": "2026-11-14T10:55:11",
+  "scope": {
+    "start": "2021-01-01",
+    "end": "2026-11-12",
+    "symbols": 30,
+    "skipped": {},
+    "note": "对账口径：期初持仓按上一已知收盘估值；停牌日沿用最后收盘"
+  },
+  "reports": {
+    "tuned_portfolio": {
+      "metrics": {
+        "initial_equity": 1000000.0,
+        "final_equity": 1717299.03,
+        "total_return": 0.717299,
+        "max_drawdown": 0.102969,
+        "calmar": 6.966,
+        "round_trips": 237,
+        "win_rate": 0.4726,
+        "profit_factor": 1.777,
+        "avg_positions": 5.94,
+        "exposure_ratio": 0.9598,
+        "trades": 484,
+        "rejections": 46,
+        "exit_reason_counts": {
+          "signal_S1": 23,
+          "signal_S2": 1,
+          "signal_S3": 3,
+          "trailing_stop": 210
+        }
+      },
+      "full": {
+        "total_equity_change": 717299.0299,
+        "mark_to_market": 578098.0,
+        "trade_gap": 168957.574154,
+        "fees": 29756.5443,
+        "residual": 4.6e-05,
+        "residual_ratio": 0.0,
+        "max_abs_daily_residual": 9.4e-05
+      },
+      "drawdown_window": {
+        "total_equity_change": -178462.5437,
+        "mark_to_market": -200478.0,
+        "trade_gap": 23953.425854,
+        "fees": 1937.9696,
+        "residual": 4.6e-05,
+        "residual_ratio": 0.0,
+        "peak_date": "2024-10-08",
+        "trough_date": "2024-11-22"
+      }
+    },
+    "default": {
+      "metrics": {
+        "initial_equity": 1000000.0,
+        "final_equity": 1718427.38,
+        "total_return": 0.718427,
+        "max_drawdown": 0.102968,
+        "calmar": 6.977,
+        "round_trips": 237,
+        "win_rate": 0.4726,
+        "profit_factor": 1.779,
+        "avg_positions": 5.94,
+        "exposure_ratio": 0.9598,
+        "trades": 484,
+        "rejections": 46,
+        "exit_reason_counts": {
+          "signal_S1": 23,
+          "signal_S2": 1,
+          "signal_S3": 3,
+          "trailing_stop": 210
+        }
+      },
+      "full": {
+        "total_equity_change": 718427.3824,
+        "mark_to_market": 578636.0,
+        "trade_gap": 169551.72,
+        "fees": 29760.3376,
+        "residual": -0.0,
+        "residual_ratio": 0.0,
+        "max_abs_daily_residual": 0.0
+      },
+      "drawdown_window": {
+        "total_equity_change": -178501.414,
+        "mark_to_market": -200531.0,
+        "trade_gap": 23968.04,
+        "fees": 1938.454,
+        "residual": 0.0,
+        "residual_ratio": 0.0,
+        "peak_date": "2024-10-08",
+        "trough_date": "2024-11-22"
+      }
+    }
+  },
+  "benchmark_total_return": -0.053728
+}

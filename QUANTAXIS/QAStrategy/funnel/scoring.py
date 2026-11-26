@@ -61,7 +61,8 @@ def profile_from_bars(df: pd.DataFrame, indicators: Any | None=None) -> dict[str
         raise InputUnavailable('profile: nonfinite indicator')
     return {'type': profile, 'profile_type': profile, 'w_trend': round(w_trend_adj, 3), 'w_reversion': round(1 - w_trend_adj, 3), 'trend_score': round(w_trend, 3)}
 
-def technical_score(df: pd.DataFrame, profile_info: dict[str, Any], indicators: Any | None=None) -> Tuple[float, str, Dict]:
+def technical_score(df: pd.DataFrame, profile_info: dict[str, Any], indicators: Any | None=None,
+                    minimum_bars: int = 200) -> Tuple[float, str, Dict]:
     """
         技术面评分 v2 — 画像感知双轨评分
 
@@ -82,8 +83,8 @@ def technical_score(df: pd.DataFrame, profile_info: dict[str, Any], indicators: 
             (score 0-100, reason, details)
         """
     indicators = _indicator_library(indicators)
-    if df.empty or len(df) < 200:
-        raise InputUnavailable('technical: 200 completed bars required')
+    if df.empty or len(df) < int(minimum_bars):
+        raise InputUnavailable(f'technical: {minimum_bars} completed bars required')
     w_trend = profile_info['w_trend']
     w_reversion = 1 - w_trend
     profile_type = profile_info['type']
@@ -226,25 +227,26 @@ def technical_score(df: pd.DataFrame, profile_info: dict[str, Any], indicators: 
     atr = indicators.calculate_atr(high, low, close)
     details['atr'] = round(atr.iloc[-1], 3)
     details['stop_loss'] = round(close.iloc[-1] - 2 * atr.iloc[-1], 2)
-    ma200 = close.rolling(200).mean()
-    price_to_ma = (close.iloc[-1] / ma200.iloc[-1] - 1) * 100
-    details['price_to_ma200'] = round(price_to_ma, 2)
-    if price_to_ma > 20:
-        trend_score -= 10 * w_trend
-        reversion_score -= 5
-        trend_reasons.append(f'年线上方偏离过远({price_to_ma:+.0f}%)')
-    elif price_to_ma > 5:
-        trend_score += 5 * (1 + w_trend * 0.3)
-        reversion_score += 3
-        trend_reasons.append(f'站稳年线上方({price_to_ma:+.0f}%)')
-    elif price_to_ma < -20:
-        reversion_score += 8 * (1 + w_reversion * 0.4)
-        trend_score -= 10 * w_trend
-        reversion_reasons.append(f'严重超跌年线下方({price_to_ma:+.0f}%)')
-    elif price_to_ma < 0:
-        trend_score -= 5
-        reversion_score -= 5
-        trend_reasons.append(f'跌破年线({price_to_ma:+.0f}%)')
+    if len(close) >= 200:
+        ma200 = close.rolling(200).mean()
+        price_to_ma = (close.iloc[-1] / ma200.iloc[-1] - 1) * 100
+        details['price_to_ma200'] = round(price_to_ma, 2)
+        if price_to_ma > 20:
+            trend_score -= 10 * w_trend
+            reversion_score -= 5
+            trend_reasons.append(f'年线上方偏离过远({price_to_ma:+.0f}%)')
+        elif price_to_ma > 5:
+            trend_score += 5 * (1 + w_trend * 0.3)
+            reversion_score += 3
+            trend_reasons.append(f'站稳年线上方({price_to_ma:+.0f}%)')
+        elif price_to_ma < -20:
+            reversion_score += 8 * (1 + w_reversion * 0.4)
+            trend_score -= 10 * w_trend
+            reversion_reasons.append(f'严重超跌年线下方({price_to_ma:+.0f}%)')
+        elif price_to_ma < 0:
+            trend_score -= 5
+            reversion_score -= 5
+            trend_reasons.append(f'跌破年线({price_to_ma:+.0f}%)')
     window = 20
     if len(close) >= window:
         recent_high = high.tail(window).values
@@ -358,12 +360,15 @@ def compute_future_up_score(xgb_score: float, sector_strength: float, money_stre
     score = _clip(score, 0.0, 100.0)
     return {'future_up_score': round(score, 2), 'p_xgb': round(p_xgb, 2), 'sector_strength': round(sector_strength, 2), 'money_strength': round(money_strength, 2), 'tech_timing': round(tech_timing, 2), 'risk_penalty': round(risk_penalty, 2)}
 
-def macro_score(sector: str, market: MarketInput, rules: dict[str, Any]) -> tuple[float, str]:
-    """MacroScanner.score_stock, with an explicit observed cycle instead of I/O."""
+def macro_score(cycle_sector: str | None, market: MarketInput, rules: dict[str, Any],
+                industry: str | None = None) -> tuple[float, str]:
+    """MacroScanner.score_stock using the mapped industry cycle, not the flow board."""
     cycle = rules['cycle_sectors'][market.phase]
-    if sector in cycle['sectors']:
-        return (80.0, f"符合{cycle['style']}方向")
-    return (40.0, '不在当前周期目标板块')
+    if cycle_sector and cycle_sector in cycle['sectors']:
+        suffix = f'（行业={industry}）' if industry else ''
+        return (80.0, f"符合{cycle['style']}方向{suffix}")
+    label = industry or cycle_sector or '未映射'
+    return (40.0, f'不在当前周期目标板块（行业={label}）')
 
 def sector_score(facts: SectorInput) -> tuple[float, str]:
     """Source real-board-flow branch: 30% stock flow + 70% board flow."""

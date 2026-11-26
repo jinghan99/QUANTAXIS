@@ -1,0 +1,306 @@
+{
+  "generated": "2026-11-15T18:03:29",
+  "scope": {
+    "start": "2020-01-02",
+    "end": "2026-11-13",
+    "limit": 30,
+    "symbols_requested": 30,
+    "symbols_analyzed": 30,
+    "skipped": 0,
+    "skipped_sample": [],
+    "benchmark": "当前样本 30 只等权买入持有（每日重算，仅计有前收的标的）",
+    "benchmark_symbols": 30
+  },
+  "persistence": {
+    "mode": "incremental",
+    "superseded_signals": 373
+  },
+  "reports": {
+    "no_capacity": {
+      "metrics": {
+        "total_return": 0.077675,
+        "max_drawdown": 0.197858,
+        "calmar": 0.393,
+        "round_trips": 298,
+        "win_rate": 0.3792,
+        "profit_factor": 1.026
+      },
+      "trading_days": 1662,
+      "portfolio_cagr": 0.011407,
+      "benchmark_cagr": 0.04351,
+      "portfolio_annualized_arithmetic": 0.020583,
+      "benchmark_annualized_arithmetic": 0.058657,
+      "excess": {
+        "status": "available",
+        "samples": 1662,
+        "annualized_excess": -0.038074,
+        "annualized_vol": 0.128251,
+        "information_ratio": -0.2969,
+        "t_stat": -0.7624
+      },
+      "excess_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "mean": -0.00015109,
+        "p_one_sided": 0.823088,
+        "ci_low": -0.00046667,
+        "ci_high": 0.00015552,
+        "annualized": -0.038074,
+        "annualized_ci": [
+          -0.1176,
+          0.03919
+        ],
+        "method": "monthly_block_bootstrap"
+      },
+      "sharpe_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "sharpe": 0.151,
+        "ci_low": -0.6581,
+        "ci_high": 0.9164,
+        "method": "monthly_block_bootstrap"
+      },
+      "drawdown_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "observed": 0.197858,
+        "p50": 0.306229,
+        "p95": 0.506355,
+        "worst": 0.748409,
+        "method": "monthly_block_bootstrap"
+      }
+    },
+    "capacity_5pct": {
+      "metrics": {
+        "total_return": 0.077309,
+        "max_drawdown": 0.197822,
+        "calmar": 0.391,
+        "round_trips": 298,
+        "win_rate": 0.3792,
+        "profit_factor": 1.025
+      },
+      "trading_days": 1662,
+      "portfolio_cagr": 0.011355,
+      "benchmark_cagr": 0.04351,
+      "portfolio_annualized_arithmetic": 0.020533,
+      "benchmark_annualized_arithmetic": 0.058657,
+      "excess": {
+        "status": "available",
+        "samples": 1662,
+        "annualized_excess": -0.038124,
+        "annualized_vol": 0.128244,
+        "information_ratio": -0.2973,
+        "t_stat": -0.7635
+      },
+      "excess_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "mean": -0.00015129,
+        "p_one_sided": 0.823588,
+        "ci_low": -0.00046653,
+        "ci_high": 0.00015556,
+        "annualized": -0.038124,
+        "annualized_ci": [
+          -0.117565,
+          0.039202
+        ],
+        "method": "monthly_block_bootstrap"
+      },
+      "sharpe_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "sharpe": 0.1506,
+        "ci_low": -0.658,
+        "ci_high": 0.9154,
+        "method": "monthly_block_bootstrap"
+      },
+      "drawdown_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "observed": 0.197822,
+        "p50": 0.306455,
+        "p95": 0.506384,
+        "worst": 0.748404,
+        "method": "monthly_block_bootstrap"
+      }
+    },
+    "reduce_50": {
+      "metrics": {
+        "total_return": 0.088994,
+        "max_drawdown": 0.196341,
+        "calmar": 0.453,
+        "round_trips": 319,
+        "win_rate": 0.4075,
+        "profit_factor": 1.042
+      },
+      "trading_days": 1662,
+      "portfolio_cagr": 0.013011,
+      "benchmark_cagr": 0.04351,
+      "portfolio_annualized_arithmetic": 0.021972,
+      "benchmark_annualized_arithmetic": 0.058657,
+      "excess": {
+        "status": "available",
+        "samples": 1662,
+        "annualized_excess": -0.036685,
+        "annualized_vol": 0.128225,
+        "information_ratio": -0.2861,
+        "t_stat": -0.7347
+      },
+      "excess_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "mean": -0.00014558,
+        "p_one_sided": 0.817091,
+        "ci_low": -0.0004542,
+        "ci_high": 0.00015377,
+        "annualized": -0.036685,
+        "annualized_ci": [
+          -0.114458,
+          0.038749
+        ],
+        "method": "monthly_block_bootstrap"
+      },
+      "sharpe_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "sharpe": 0.1629,
+        "ci_low": -0.645,
+        "ci_high": 0.9333,
+        "method": "monthly_block_bootstrap"
+      },
+      "drawdown_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "observed": 0.196341,
+        "p50": 0.300608,
+        "p95": 0.501338,
+        "worst": 0.736624,
+        "method": "monthly_block_bootstrap"
+      }
+    },
+    "rank_weighted": {
+      "metrics": {
+        "total_return": 0.044879,
+        "max_drawdown": 0.225194,
+        "calmar": 0.199,
+        "round_trips": 300,
+        "win_rate": 0.3767,
+        "profit_factor": 0.997
+      },
+      "trading_days": 1662,
+      "portfolio_cagr": 0.006679,
+      "benchmark_cagr": 0.04351,
+      "portfolio_annualized_arithmetic": 0.01582,
+      "benchmark_annualized_arithmetic": 0.058657,
+      "excess": {
+        "status": "available",
+        "samples": 1662,
+        "annualized_excess": -0.042838,
+        "annualized_vol": 0.128238,
+        "information_ratio": -0.334,
+        "t_stat": -0.8579
+      },
+      "excess_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "mean": -0.00016999,
+        "p_one_sided": 0.851074,
+        "ci_low": -0.00049258,
+        "ci_high": 0.00013795,
+        "annualized": -0.042838,
+        "annualized_ci": [
+          -0.124131,
+          0.034764
+        ],
+        "method": "monthly_block_bootstrap"
+      },
+      "sharpe_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "sharpe": 0.1166,
+        "ci_low": -0.6753,
+        "ci_high": 0.873,
+        "method": "monthly_block_bootstrap"
+      },
+      "drawdown_bootstrap": {
+        "status": "available",
+        "samples": 1662,
+        "months": 83,
+        "observed": 0.225194,
+        "p50": 0.313409,
+        "p95": 0.511533,
+        "worst": 0.751308,
+        "method": "monthly_block_bootstrap"
+      }
+    }
+  },
+  "multiple_comparison": [
+    {
+      "hypothesis": "no_capacity:excess",
+      "p_raw": 0.823088,
+      "p_holm": 1.0,
+      "significant_5pct": false
+    },
+    {
+      "hypothesis": "no_capacity:t_test",
+      "p_raw": 0.777089,
+      "p_holm": 1.0,
+      "significant_5pct": false
+    },
+    {
+      "hypothesis": "capacity_5pct:excess",
+      "p_raw": 0.823588,
+      "p_holm": 1.0,
+      "significant_5pct": false
+    },
+    {
+      "hypothesis": "capacity_5pct:t_test",
+      "p_raw": 0.777417,
+      "p_holm": 1.0,
+      "significant_5pct": false
+    },
+    {
+      "hypothesis": "reduce_50:excess",
+      "p_raw": 0.817091,
+      "p_holm": 1.0,
+      "significant_5pct": false
+    },
+    {
+      "hypothesis": "reduce_50:t_test",
+      "p_raw": 0.768739,
+      "p_holm": 1.0,
+      "significant_5pct": false
+    },
+    {
+      "hypothesis": "rank_weighted:excess",
+      "p_raw": 0.851074,
+      "p_holm": 1.0,
+      "significant_5pct": false
+    },
+    {
+      "hypothesis": "rank_weighted:t_test",
+      "p_raw": 0.804526,
+      "p_holm": 1.0,
+      "significant_5pct": false
+    }
+  ],
+  "notes": [
+    "基准为当前样本 30 只等权买入持有，非沪深300；换基准需单独报告",
+    "不把归档退市股纳入基准：实测该「全池」等权基准年化 -26.6%，属退化基准",
+    "CAGR 为几何年化；「年化超额(算术)」= 日均超额 × 252，二者口径不同，不可混读",
+    "组合日收益来自 PortfolioResult.equity，含现金空闲拖累",
+    "月份块 bootstrap 以自然月为块，2,000 次重抽样，seed=20261115",
+    "Holm-Bonferroni 覆盖本报告全部假设，不跨报告合并"
+  ]
+}

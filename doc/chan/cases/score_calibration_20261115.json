@@ -1,0 +1,404 @@
+{
+  "generated": "2026-11-15T16:20:05",
+  "scope": {
+    "start": "2020-01-02",
+    "end": "2026-11-13",
+    "train_end": "2024-12-31",
+    "test_start": "2025-01-01",
+    "symbols": 30,
+    "params_hash": "99f582d1913702d6",
+    "b1_mode": "loose",
+    "kappa": 30.0
+  },
+  "horizons": {
+    "1": {
+      "train_records": 347,
+      "test_records": 104,
+      "usable_test_records": 104,
+      "base_rate": 0.590778,
+      "brier": {
+        "base": 0.239038,
+        "pooled": 0.242381,
+        "eb": 0.241471
+      },
+      "brier_skill_vs_base": {
+        "pooled": -0.014,
+        "eb": -0.0102
+      },
+      "basis_counts": {
+        "full_bucket": 64,
+        "signal_type": 38,
+        "base_rate": 2
+      },
+      "deciles": [
+        {
+          "decile": 1,
+          "count": 10,
+          "up_rate": 0.8,
+          "mean_return": 0.003575,
+          "score_range": [
+            62.75,
+            62.75
+          ]
+        },
+        {
+          "decile": 2,
+          "count": 10,
+          "up_rate": 0.3,
+          "mean_return": -0.000565,
+          "score_range": [
+            62.75,
+            62.75
+          ]
+        },
+        {
+          "decile": 3,
+          "count": 10,
+          "up_rate": 0.5,
+          "mean_return": -0.002598,
+          "score_range": [
+            56.76,
+            62.75
+          ]
+        },
+        {
+          "decile": 4,
+          "count": 10,
+          "up_rate": 0.9,
+          "mean_return": 0.011024,
+          "score_range": [
+            56.76,
+            56.76
+          ]
+        },
+        {
+          "decile": 5,
+          "count": 10,
+          "up_rate": 0.6,
+          "mean_return": 0.008201,
+          "score_range": [
+            56.76,
+            56.76
+          ]
+        },
+        {
+          "decile": 6,
+          "count": 10,
+          "up_rate": 0.6,
+          "mean_return": 0.003801,
+          "score_range": [
+            56.76,
+            56.76
+          ]
+        },
+        {
+          "decile": 7,
+          "count": 10,
+          "up_rate": 0.3,
+          "mean_return": 0.00089,
+          "score_range": [
+            54.96,
+            56.76
+          ]
+        },
+        {
+          "decile": 8,
+          "count": 10,
+          "up_rate": 0.4,
+          "mean_return": -0.002912,
+          "score_range": [
+            40.8,
+            54.96
+          ]
+        },
+        {
+          "decile": 9,
+          "count": 10,
+          "up_rate": 0.7,
+          "mean_return": 0.005552,
+          "score_range": [
+            40.8,
+            40.8
+          ]
+        },
+        {
+          "decile": 10,
+          "count": 14,
+          "up_rate": 0.8571,
+          "mean_return": 0.016843,
+          "score_range": [
+            36.43,
+            40.8
+          ]
+        }
+      ],
+      "monotone_violations": 3,
+      "verdict": {
+        "eb_beats_base": false,
+        "pooled_beats_base": false,
+        "decile_monotone": false
+      }
+    },
+    "5": {
+      "train_records": 347,
+      "test_records": 104,
+      "usable_test_records": 104,
+      "base_rate": 0.737752,
+      "brier": {
+        "base": 0.18765,
+        "pooled": 0.187278,
+        "eb": 0.187149
+      },
+      "brier_skill_vs_base": {
+        "pooled": 0.002,
+        "eb": 0.0027
+      },
+      "basis_counts": {
+        "full_bucket": 64,
+        "signal_type": 38,
+        "base_rate": 2
+      },
+      "deciles": [
+        {
+          "decile": 1,
+          "count": 10,
+          "up_rate": 0.9,
+          "mean_return": 0.021666,
+          "score_range": [
+            61.0,
+            61.0
+          ]
+        },
+        {
+          "decile": 2,
+          "count": 10,
+          "up_rate": 0.9,
+          "mean_return": 0.022502,
+          "score_range": [
+            61.0,
+            61.0
+          ]
+        },
+        {
+          "decile": 3,
+          "count": 10,
+          "up_rate": 0.7,
+          "mean_return": 0.02296,
+          "score_range": [
+            61.0,
+            61.0
+          ]
+        },
+        {
+          "decile": 4,
+          "count": 10,
+          "up_rate": 0.5,
+          "mean_return": 0.011435,
+          "score_range": [
+            54.44,
+            61.0
+          ]
+        },
+        {
+          "decile": 5,
+          "count": 10,
+          "up_rate": 0.8,
+          "mean_return": 0.036595,
+          "score_range": [
+            54.44,
+            54.44
+          ]
+        },
+        {
+          "decile": 6,
+          "count": 10,
+          "up_rate": 0.8,
+          "mean_return": 0.019873,
+          "score_range": [
+            46.45,
+            54.44
+          ]
+        },
+        {
+          "decile": 7,
+          "count": 10,
+          "up_rate": 0.5,
+          "mean_return": -0.000228,
+          "score_range": [
+            46.45,
+            46.45
+          ]
+        },
+        {
+          "decile": 8,
+          "count": 10,
+          "up_rate": 1.0,
+          "mean_return": 0.028331,
+          "score_range": [
+            46.06,
+            46.45
+          ]
+        },
+        {
+          "decile": 9,
+          "count": 10,
+          "up_rate": 0.8,
+          "mean_return": 0.015736,
+          "score_range": [
+            46.06,
+            46.06
+          ]
+        },
+        {
+          "decile": 10,
+          "count": 14,
+          "up_rate": 0.6429,
+          "mean_return": 0.015449,
+          "score_range": [
+            27.75,
+            46.06
+          ]
+        }
+      ],
+      "monotone_violations": 5,
+      "verdict": {
+        "eb_beats_base": true,
+        "pooled_beats_base": true,
+        "decile_monotone": false
+      }
+    },
+    "20": {
+      "train_records": 347,
+      "test_records": 98,
+      "usable_test_records": 98,
+      "base_rate": 0.619597,
+      "brier": {
+        "base": 0.237455,
+        "pooled": 0.239279,
+        "eb": 0.238024
+      },
+      "brier_skill_vs_base": {
+        "pooled": -0.0077,
+        "eb": -0.0024
+      },
+      "basis_counts": {
+        "full_bucket": 62,
+        "signal_type": 34,
+        "base_rate": 2
+      },
+      "deciles": [
+        {
+          "decile": 1,
+          "count": 9,
+          "up_rate": 0.7778,
+          "mean_return": 0.033716,
+          "score_range": [
+            76.28,
+            76.28
+          ]
+        },
+        {
+          "decile": 2,
+          "count": 9,
+          "up_rate": 0.8889,
+          "mean_return": 0.062873,
+          "score_range": [
+            76.28,
+            76.28
+          ]
+        },
+        {
+          "decile": 3,
+          "count": 9,
+          "up_rate": 0.3333,
+          "mean_return": -0.013573,
+          "score_range": [
+            76.28,
+            76.28
+          ]
+        },
+        {
+          "decile": 4,
+          "count": 9,
+          "up_rate": 0.5556,
+          "mean_return": 0.011275,
+          "score_range": [
+            65.71,
+            76.28
+          ]
+        },
+        {
+          "decile": 5,
+          "count": 9,
+          "up_rate": 0.5556,
+          "mean_return": 0.000893,
+          "score_range": [
+            65.71,
+            65.71
+          ]
+        },
+        {
+          "decile": 6,
+          "count": 9,
+          "up_rate": 0.6667,
+          "mean_return": 0.00766,
+          "score_range": [
+            65.71,
+            65.71
+          ]
+        },
+        {
+          "decile": 7,
+          "count": 9,
+          "up_rate": 0.6667,
+          "mean_return": 0.044917,
+          "score_range": [
+            62.28,
+            65.71
+          ]
+        },
+        {
+          "decile": 8,
+          "count": 9,
+          "up_rate": 0.4444,
+          "mean_return": 0.007758,
+          "score_range": [
+            62.28,
+            62.28
+          ]
+        },
+        {
+          "decile": 9,
+          "count": 9,
+          "up_rate": 0.6667,
+          "mean_return": 0.037707,
+          "score_range": [
+            44.35,
+            62.28
+          ]
+        },
+        {
+          "decile": 10,
+          "count": 17,
+          "up_rate": 0.5882,
+          "mean_return": 0.001946,
+          "score_range": [
+            26.66,
+            44.35
+          ]
+        }
+      ],
+      "monotone_violations": 3,
+      "verdict": {
+        "eb_beats_base": false,
+        "pooled_beats_base": false,
+        "decile_monotone": false
+      }
+    }
+  },
+  "notes": [
+    "训练/检验按 dt_confirm 切分，检验集不参与概率表拟合",
+    "股票池仅当前 30 只，含幸存者偏差；结论不能外推全市场",
+    "kappa=30 为冻结值，未在检验集上搜索"
+  ]
+}

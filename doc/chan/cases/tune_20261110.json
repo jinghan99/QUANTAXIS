@@ -1,0 +1,168 @@
+{
+  "buy_hold": {
+    "in_sample": -0.279794,
+    "out_of_sample": 0.255185
+  },
+  "variants": {
+    "baseline_signal": {
+      "in_sample": {
+        "mean_return": 0.012131,
+        "median_return": 0.0,
+        "mean_mdd": 0.026697,
+        "trades": 6,
+        "exposure": 0.026868
+      },
+      "out_of_sample": {
+        "mean_return": 0.05134,
+        "median_return": 0.0,
+        "mean_mdd": 0.050157,
+        "trades": 5,
+        "exposure": 0.09134
+      }
+    },
+    "no_stop": {
+      "in_sample": {
+        "mean_return": 0.016063,
+        "median_return": 0.0,
+        "mean_mdd": 0.037175,
+        "trades": 1,
+        "exposure": 0.044796
+      },
+      "out_of_sample": {
+        "mean_return": 0.0471,
+        "median_return": 0.0,
+        "mean_mdd": 0.058732,
+        "trades": 1,
+        "exposure": 0.099274
+      }
+    },
+    "buffer_3pct": {
+      "in_sample": {
+        "mean_return": 0.019306,
+        "median_return": 0.0,
+        "mean_mdd": 0.03215,
+        "trades": 5,
+        "exposure": 0.037368
+      },
+      "out_of_sample": {
+        "mean_return": 0.047445,
+        "median_return": 0.0,
+        "mean_mdd": 0.053599,
+        "trades": 5,
+        "exposure": 0.09284
+      }
+    },
+    "buffer_5pct": {
+      "in_sample": {
+        "mean_return": 0.016489,
+        "median_return": 0.0,
+        "mean_mdd": 0.033927,
+        "trades": 5,
+        "exposure": 0.039523
+      },
+      "out_of_sample": {
+        "mean_return": 0.046518,
+        "median_return": 0.0,
+        "mean_mdd": 0.055179,
+        "trades": 4,
+        "exposure": 0.093082
+      }
+    },
+    "trail_8pct": {
+      "in_sample": {
+        "mean_return": 0.019862,
+        "median_return": 0.0,
+        "mean_mdd": 0.020221,
+        "trades": 6,
+        "exposure": 0.015314
+      },
+      "out_of_sample": {
+        "mean_return": 0.029932,
+        "median_return": 0.0,
+        "mean_mdd": 0.026028,
+        "trades": 12,
+        "exposure": 0.036817
+      }
+    },
+    "trail_12pct": {
+      "in_sample": {
+        "mean_return": 0.014532,
+        "median_return": 0.0,
+        "mean_mdd": 0.026397,
+        "trades": 5,
+        "exposure": 0.022834
+      },
+      "out_of_sample": {
+        "mean_return": 0.018749,
+        "median_return": 0.0,
+        "mean_mdd": 0.035466,
+        "trades": 10,
+        "exposure": 0.052104
+      }
+    },
+    "no_stop_b12": {
+      "in_sample": {
+        "mean_return": 0.008011,
+        "median_return": 0.0,
+        "mean_mdd": 0.024181,
+        "trades": 0,
+        "exposure": 0.024668
+      },
+      "out_of_sample": {
+        "mean_return": 0.00177,
+        "median_return": 0.0,
+        "mean_mdd": 0.035429,
+        "trades": 0,
+        "exposure": 0.046202
+      }
+    },
+    "no_stop_b1": {
+      "in_sample": {
+        "mean_return": 0.008011,
+        "median_return": 0.0,
+        "mean_mdd": 0.024181,
+        "trades": 0,
+        "exposure": 0.024668
+      },
+      "out_of_sample": {
+        "mean_return": 0.00177,
+        "median_return": 0.0,
+        "mean_mdd": 0.035429,
+        "trades": 0,
+        "exposure": 0.046202
+      }
+    },
+    "buffer5_b12": {
+      "in_sample": {
+        "mean_return": 0.008438,
+        "median_return": 0.0,
+        "mean_mdd": 0.020934,
+        "trades": 4,
+        "exposure": 0.019395
+      },
+      "out_of_sample": {
+        "mean_return": 0.001187,
+        "median_return": 0.0,
+        "mean_mdd": 0.031875,
+        "trades": 3,
+        "exposure": 0.04001
+      }
+    },
+    "no_stop_hold": {
+      "in_sample": {
+        "mean_return": 0.013241,
+        "median_return": 0.0,
+        "mean_mdd": 0.037175,
+        "trades": 0,
+        "exposure": 0.046492
+      },
+      "out_of_sample": {
+        "mean_return": 0.046468,
+        "median_return": 0.0,
+        "mean_mdd": 0.058732,
+        "trades": 0,
+        "exposure": 0.099516
+      }
+    }
+  }
+}

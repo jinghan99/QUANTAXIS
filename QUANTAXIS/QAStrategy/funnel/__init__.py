@@ -5,7 +5,7 @@ dev entry explicitly composes real packages through run._funnel_packages and
 supplies their dependencies. See README.md and source_manifest.json for details.
 """
 from .contracts import (
-    CandidateResult, Evidence, FundamentalInput, InputUnavailable, MarketInput,
+    CandidateResult, Evidence, FundamentalInput, InputCancelled, InputUnavailable, MarketInput,
     ProbabilityInput, RunContext, ScanResult, SectorInput, SpecialOverlay, StockInput,
 )
 from .parameters import FunnelParameters
@@ -13,6 +13,6 @@ from .funnel import FunnelScanner
 
 __all__ = [
     "CandidateResult", "Evidence", "FundamentalInput", "FunnelParameters",
-    "FunnelScanner", "InputUnavailable", "MarketInput", "ProbabilityInput",
+    "FunnelScanner", "InputCancelled", "InputUnavailable", "MarketInput", "ProbabilityInput",
     "RunContext", "ScanResult", "SectorInput", "SpecialOverlay", "StockInput",
 ]

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "mode": "research",
+  "model_version": "xgb_20261104_134110_60564fe5",
+  "artifact_file": "xgb_20261104_134110_60564fe5.json",
+  "artifact_sha256": "460413a0a0b8e5b98ab96c8179e7fa68f464105d96553ff5279e74df36029a8b",
+  "runtime_version": "3.2.0",
+  "feature_names": [
+    "ma5_ma20_diff",
+    "rsi",
+    "vol_short_term",
+    "volume_ratio",
+    "adx"
+  ],
+  "feature_schema_hash": "c7590c3190d17738784512171cdfb7a04dff06cd60ce204b5f9f0d571750da86",
+  "feature_shift_bars": 1,
+  "training_end_date_upper_bound": "2026-08-31",
+  "availability_date": "2026-08-31",
+  "training_end_semantics": "last validation date used for early stopping; labels purged at split boundaries",
+  "training_parameter_version_id": "qa_funnel_xgb_train_v1",
+  "training_parameter_config_hash": "60564fe5040e1d4aa73d0f356f1a73c95ba596d47b235385d1b6cfd8914dd20d",
+  "training_data_window": {
+    "train_start": "2025-10-09",
+    "train_end": "2026-07-06",
+    "valid_start": "2026-07-21",
+    "valid_end": "2026-08-31",
+    "test_start": "2026-09-15",
+    "test_end": "2026-11-03",
+    "gap_days": 10,
+    "horizon": 10
+  },
+  "label_policy": {
+    "horizon": 10,
+    "threshold": 0.01,
+    "semantics": "forward return over N trading bars; not next-day probability"
+  },
+  "calibration": {
+    "version": "source_default_platt_v1_unvalidated",
+    "method": "platt",
+    "platt_a": 1.25,
+    "platt_b": -0.1,
+    "strategy_bias": {},
+    "regime_bias": {},
+    "validation": "unverified"
+  },
+  "source_commit": "1903ee758cab018cae584984271fd5c0b9a1c01e",
+  "source_as_of_date": "2026-11-04",
+  "production_eligible": false,
+  "admission": "research_only; time-split OOS metrics recorded, no production admission",
+  "metrics": {
+    "train_n": 3325,
+    "valid_n": 570,
+    "test_n": 380,
+    "train_pos_rate": 0.486316,
+    "valid_auc": 0.581613,
+    "test_auc": 0.391133,
+    "test_brier": 0.253134,
+    "test_precision": 0.072848,
+    "test_recall": 0.2,
+    "test_rank_ic": null,
+    "top_decile_positive_rate": 0.019608,
+    "top_decile_mean_return": -0.181797,
+    "best_iteration": 2,
+    "importance": {
+      "ma5_ma20_diff": 0.38582924,
+      "rsi": 0.2958346,
+      "vol_short_term": 0.15110688,
+      "volume_ratio": 0.07775382,
+      "adx": 0.08947548
+    },
+    "window": {
+      "train_start": "2025-10-09",
+      "train_end": "2026-07-06",
+      "valid_start": "2026-07-21",
+      "valid_end": "2026-08-31",
+      "test_start": "2026-09-15",
+      "test_end": "2026-11-03",
+      "gap_days": 10,
+      "horizon": 10
+    }
+  }
+}

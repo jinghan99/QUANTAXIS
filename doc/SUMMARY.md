@@ -62,6 +62,32 @@
 
 ---
 
+# 📐 缠论实现设计
+
+- [任务分解与测试方案](chan/00-plan-tasks-tests.md)
+- [实现口径规格 v0.2](chan/01-spec-v0.1.md)
+- [数据结构与表设计 v0.2](chan/02-data-model.md)
+- [裁定表 v0.2（已确认）](chan/03-decisions.md)
+- [实现进度 v0.1](chan/04-implementation-status.md)
+- [待确认清单](chan/PENDING-CONFIRMATION.md)
+- [策略规格 v1](chan/STRATEGY-SPEC-v1.md)
+- [60min 归因](chan/DIAGNOSIS-60M.md)
+- [验收边界](chan/ACCEPTANCE.md)
+- [指标工具箱设计](chan/UI-TOOLBOX.md)
+- [数据阻塞项](chan/DATA-BLOCKERS.md)
+
+---
+
+# 📈 趋势榜设计
+
+- [文档索引与状态](trend/README.md)
+- [指标与系统规格 v1](trend/01-spec-v1.md)
+- [实施清单](trend/02-implementation.md)
+- [验收方案](trend/03-acceptance.md)
+- [决策记录](trend/04-decisions.md)
+
+---
+
 # 📦 迁移指南
 
 - [2.0 → 2.1 迁移](migration/v2.0-to-v2.1.md)

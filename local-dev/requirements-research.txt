@@ -1,0 +1,5 @@
+# Optional research/test dependencies for the source PostgreSQL funnel adapter
+# and MongoDB input-snapshot tests. The formal deployment path does not need
+# these packages.
+psycopg2-binary==2.9.13
+mongomock==4.3.0

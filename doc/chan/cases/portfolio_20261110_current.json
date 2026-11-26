@@ -1,0 +1,94 @@
+{
+  "generated": "2026-11-10",
+  "survivorship_corrected": false,
+  "universe": {
+    "current": 210,
+    "delisted": 0,
+    "loaded": 210,
+    "failed": 30
+  },
+  "data": {
+    "source": "quantaxis.stock_day",
+    "adj": "raw",
+    "zs_basis": "bi",
+    "confirm": "breakout"
+  },
+  "windows": {
+    "in_sample": {
+      "symbols": 210,
+      "benchmark": {
+        "total_return": -0.013502,
+        "max_drawdown": 0.292566,
+        "calmar": -0.046
+      },
+      "scenarios": {
+        "no_capacity": {
+          "initial_equity": 1000000.0,
+          "final_equity": 2071980.12,
+          "total_return": 1.07198,
+          "max_drawdown": 0.151781,
+          "calmar": 7.063,
+          "round_trips": 226,
+          "win_rate": 0.4867,
+          "profit_factor": 1.808,
+          "avg_positions": 8.35,
+          "exposure_ratio": 0.9477,
+          "trades": 462,
+          "rejections": 791
+        },
+        "capacity": {
+          "initial_equity": 1000000.0,
+          "final_equity": 2039585.1,
+          "total_return": 1.039585,
+          "max_drawdown": 0.151837,
+          "calmar": 6.847,
+          "round_trips": 230,
+          "win_rate": 0.4826,
+          "profit_factor": 1.761,
+          "avg_positions": 8.34,
+          "exposure_ratio": 0.9477,
+          "trades": 470,
+          "rejections": 784
+        }
+      }
+    },
+    "out_of_sample": {
+      "symbols": 210,
+      "benchmark": {
+        "total_return": 0.077889,
+        "max_drawdown": 0.279938,
+        "calmar": 0.278
+      },
+      "scenarios": {
+        "no_capacity": {
+          "initial_equity": 1000000.0,
+          "final_equity": 2465939.32,
+          "total_return": 1.465939,
+          "max_drawdown": 0.112559,
+          "calmar": 13.024,
+          "round_trips": 215,
+          "win_rate": 0.493,
+          "profit_factor": 2.435,
+          "avg_positions": 7.72,
+          "exposure_ratio": 0.8853,
+          "trades": 440,
+          "rejections": 679
+        },
+        "capacity": {
+          "initial_equity": 1000000.0,
+          "final_equity": 2337053.3,
+          "total_return": 1.337053,
+          "max_drawdown": 0.136423,
+          "calmar": 9.801,
+          "round_trips": 216,
+          "win_rate": 0.4815,
+          "profit_factor": 2.339,
+          "avg_positions": 7.71,
+          "exposure_ratio": 0.8853,
+          "trades": 442,
+          "rejections": 673
+        }
+      }
+    }
+  }
+}

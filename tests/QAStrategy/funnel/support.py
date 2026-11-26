@@ -4,17 +4,23 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import os
 import numpy as np
 import pandas as pd
 from run._funnel_packages import load_funnel_packages, component
 
 ROOT = Path(__file__).resolve().parents[3]
+_source_override = os.environ.get('QA_FUNNEL_SOURCE_ROOT')
+SOURCE = Path(_source_override) if _source_override else ROOT.parent / 'thousand-stock-strategies/backend/src'
+if _source_override is not None and (not _source_override.strip() or not SOURCE.is_dir()):
+    raise ValueError('QA_FUNNEL_SOURCE_ROOT must name an existing backend/src directory')
 PACKAGES = load_funnel_packages()
 STRATEGY = PACKAGES['QAStrategy']
 INDICATORS = component(PACKAGES, 'QAIndicator', 'indicators')
 FEATURES = component(PACKAGES, 'QAIndicator', 'features')
 SCORING = component(PACKAGES, 'QAStrategy', 'scoring')
 TASKS = component(PACKAGES, 'QAStrategy', 'tasks')
+BACKTEST = component(PACKAGES, 'QAStrategy', 'backtest')
 STORAGE = component(PACKAGES, 'QASU', 'repository')
 WEB = component(PACKAGES, 'QAWebServer', 'handlers')
 PARAMETER_MODULE = component(PACKAGES, 'QAStrategy', 'parameters')
@@ -66,5 +72,6 @@ def stock(security='SH:600000', **changes):
         qfq_bars=frame, qfq_evidence=evidence(), adjustment_anchor=DAY,
         adjustment_method='fixture_only', sector_input=facts, fundamental=fin,
         probability=model, overlay=SpecialOverlay(False, evidence()),
+        industry='有色金属冶炼和压', cycle_sector='有色金属',
     )
     return replace(base, **changes)

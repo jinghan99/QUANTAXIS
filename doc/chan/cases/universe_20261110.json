@@ -1,0 +1,125 @@
+{
+  "generated": "2026-11-10",
+  "universe": {
+    "snapshot": "2021-01-04",
+    "requested": 240,
+    "loaded": 210,
+    "failed": 30,
+    "sample_failures": [
+      {
+        "symbol": "SH600930",
+        "reason": "bars=319 < 1200"
+      },
+      {
+        "symbol": "SH603209",
+        "reason": "bars=1121 < 1200"
+      },
+      {
+        "symbol": "SH603230",
+        "reason": "bars=1179 < 1200"
+      },
+      {
+        "symbol": "SH603291",
+        "reason": "bars=877 < 1200"
+      },
+      {
+        "symbol": "SH688032",
+        "reason": "bars=1183 < 1200"
+      }
+    ]
+  },
+  "data": {
+    "source": "quantaxis.stock_day",
+    "adj": "raw",
+    "zs_basis": "bi",
+    "confirm": "breakout"
+  },
+  "windows": {
+    "in_sample": {
+      "symbols": 210,
+      "buy_hold": {
+        "mean": -0.034325,
+        "median": -0.119377,
+        "p25": -0.387409,
+        "p75": 0.157033,
+        "positive_ratio": 0.3571
+      },
+      "buy_hold_mdd_mean": 0.54229,
+      "configs": {
+        "tuned_v1": {
+          "returns": {
+            "mean": 0.14765,
+            "median": 0.067625,
+            "p25": 0.0,
+            "p75": 0.217835,
+            "positive_ratio": 0.6619
+          },
+          "mdd_mean": 0.152426,
+          "exposure_mean": 0.150436,
+          "calmar": 0.969,
+          "trades": 784,
+          "signals": 2087,
+          "beat_buy_hold_ratio": 0.7
+        },
+        "baseline_signal": {
+          "returns": {
+            "mean": 0.147062,
+            "median": 0.038298,
+            "p25": -0.064648,
+            "p75": 0.273606,
+            "positive_ratio": 0.5571
+          },
+          "mdd_mean": 0.242854,
+          "exposure_mean": 0.278489,
+          "calmar": 0.606,
+          "trades": 540,
+          "signals": 2087,
+          "beat_buy_hold_ratio": 0.681
+        }
+      }
+    },
+    "out_of_sample": {
+      "symbols": 210,
+      "buy_hold": {
+        "mean": 0.077108,
+        "median": -0.041275,
+        "p25": -0.276036,
+        "p75": 0.224368,
+        "positive_ratio": 0.4381
+      },
+      "buy_hold_mdd_mean": 0.526975,
+      "configs": {
+        "tuned_v1": {
+          "returns": {
+            "mean": 0.239723,
+            "median": 0.134315,
+            "p25": 0.0,
+            "p75": 0.368167,
+            "positive_ratio": 0.719
+          },
+          "mdd_mean": 0.150548,
+          "exposure_mean": 0.123108,
+          "calmar": 1.592,
+          "trades": 743,
+          "signals": 1999,
+          "beat_buy_hold_ratio": 0.6905
+        },
+        "baseline_signal": {
+          "returns": {
+            "mean": 0.302675,
+            "median": 0.134416,
+            "p25": -0.026704,
+            "p75": 0.464307,
+            "positive_ratio": 0.6429
+          },
+          "mdd_mean": 0.251722,
+          "exposure_mean": 0.246401,
+          "calmar": 1.202,
+          "trades": 480,
+          "signals": 1999,
+          "beat_buy_hold_ratio": 0.6857
+        }
+      }
+    }
+  }
+}

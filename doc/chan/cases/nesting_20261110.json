@@ -1,0 +1,222 @@
+{
+  "generated": "2026-11-10",
+  "monthly_to_weekly": {
+    "signals": 1,
+    "confirmed": 0,
+    "rate": 0.0,
+    "samples": [
+      {
+        "symbol": "SH688157",
+        "type": "B1",
+        "dt": "2026-08-31",
+        "confirmed": false,
+        "confidence": 0.0,
+        "note": "W: 区间内无同向 B1"
+      }
+    ]
+  },
+  "loose_confirmed": 37,
+  "loose_rate": 0.1125,
+  "universe": {
+    "loaded": 210,
+    "requested": 240
+  },
+  "data": {
+    "source": "quantaxis.stock_day",
+    "adj": "raw",
+    "range": [
+      "2021-01-01",
+      "2026-11-09"
+    ]
+  },
+  "weekly_signals": 329,
+  "confirmed": 37,
+  "confirm_rate": 0.1125,
+  "by_type": {
+    "B1": {
+      "total": 215,
+      "confirmed": 29,
+      "rate": 0.1349
+    },
+    "S1": {
+      "total": 114,
+      "confirmed": 8,
+      "rate": 0.0702
+    }
+  },
+  "notes": {
+    "D:区间内无同向 B1": 184,
+    "D:区间内仅 19 根，低于 20": 3,
+    "D:区间内无同向 S1": 101,
+    "D:区间内仅 15 根，低于 20": 1,
+    "D:区间内仅 18 根，低于 20": 2,
+    "D:区间内仅 16 根，低于 20": 1
+  },
+  "samples": [
+    {
+      "symbol": "SH600000",
+      "type": "B1",
+      "dt": "2022-03-25",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600000",
+      "type": "S1",
+      "dt": "2024-10-18",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内仅 19 根，低于 20"
+    },
+    {
+      "symbol": "SH600027",
+      "type": "S1",
+      "dt": "2023-06-09",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600095",
+      "type": "B1",
+      "dt": "2024-07-19",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600118",
+      "type": "B1",
+      "dt": "2024-07-19",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600150",
+      "type": "S1",
+      "dt": "2024-04-19",
+      "confirmed": true,
+      "confidence": 1.0,
+      "levels_checked": 1,
+      "levels_confirmed": 1,
+      "loose_confirmed": true,
+      "note": ""
+    },
+    {
+      "symbol": "SH600150",
+      "type": "S1",
+      "dt": "2024-07-26",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600150",
+      "type": "S1",
+      "dt": "2024-11-15",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600150",
+      "type": "S1",
+      "dt": "2026-05-15",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600449",
+      "type": "S1",
+      "dt": "2023-10-27",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600449",
+      "type": "B1",
+      "dt": "2026-07-24",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600483",
+      "type": "S1",
+      "dt": "2026-03-27",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600533",
+      "type": "B1",
+      "dt": "2024-02-23",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600533",
+      "type": "B1",
+      "dt": "2024-09-13",
+      "confirmed": true,
+      "confidence": 1.0,
+      "levels_checked": 1,
+      "levels_confirmed": 1,
+      "loose_confirmed": true,
+      "note": ""
+    },
+    {
+      "symbol": "SH600562",
+      "type": "S1",
+      "dt": "2025-10-10",
+      "confirmed": false,
+      "confidence": 0.0,
+      "levels_checked": 1,
+      "levels_confirmed": 0,
+      "loose_confirmed": false,
+      "note": "D: 区间内仅 15 根，低于 20"
+    }
+  ]
+}

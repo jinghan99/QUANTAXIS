@@ -1,0 +1,344 @@
+{
+  "generated": "2026-11-10",
+  "data": {
+    "range": [
+      "2026-09-01",
+      "2026-11-10"
+    ],
+    "symbols": 240,
+    "with_signals": 117
+  },
+  "open_positions": {
+    "count": 10,
+    "shares": {
+      "SH601021": 2500,
+      "SH601628": 2900,
+      "SH600058": 11300,
+      "SH600118": 1900,
+      "SH601918": 10200,
+      "SZ000695": 6000,
+      "SH601336": 1800,
+      "SH600150": 2800,
+      "SH600509": 15100,
+      "SH600173": 20300
+    }
+  },
+  "baseline": {
+    "metrics": {
+      "initial_equity": 1000000.0,
+      "final_equity": 1004792.33,
+      "total_return": 0.004792,
+      "max_drawdown": 0.035721,
+      "calmar": 0.134,
+      "round_trips": 9,
+      "win_rate": 0.1111,
+      "profit_factor": 0.471,
+      "avg_positions": 3.77,
+      "exposure_ratio": 0.4773,
+      "trades": 28,
+      "rejections": 150
+    },
+    "detail": {
+      "trades": 9,
+      "win_rate": 0.1111,
+      "stop_share": 0.0,
+      "median_lag_bars": 1,
+      "median_hold_bars": 37,
+      "median_mfe": 0.035871,
+      "median_mae": -0.108195,
+      "stop_mae_median": null,
+      "stop_mfe_median": null
+    },
+    "trades": [
+      {
+        "symbol": "SZ002961",
+        "type": "B1",
+        "entry": "2026-10-12 15:00:00",
+        "exit": "2026-10-23 15:00:00",
+        "pnl": -6959.86,
+        "lag_bars": 1,
+        "hold_bars": 37,
+        "mfe": 0.091338,
+        "mae": -0.117128,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH688300",
+        "type": "B1",
+        "entry": "2026-10-20 15:00:00",
+        "exit": "2026-10-26 15:00:00",
+        "pnl": -12662.11,
+        "lag_bars": 1,
+        "hold_bars": 17,
+        "mfe": 0.047189,
+        "mae": -0.153737,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH603890",
+        "type": "B1",
+        "entry": "2026-10-14 15:00:00",
+        "exit": "2026-10-27 15:00:00",
+        "pnl": -11536.71,
+        "lag_bars": 1,
+        "hold_bars": 37,
+        "mfe": 0.006037,
+        "mae": -0.145539,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH605198",
+        "type": "B1",
+        "entry": "2026-10-20 15:00:00",
+        "exit": "2026-10-27 15:00:00",
+        "pnl": -9357.35,
+        "lag_bars": 1,
+        "hold_bars": 21,
+        "mfe": 0.035871,
+        "mae": -0.108385,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SZ300497",
+        "type": "B1",
+        "entry": "2026-10-16 15:00:00",
+        "exit": "2026-10-28 15:00:00",
+        "pnl": -8844.11,
+        "lag_bars": 1,
+        "hold_bars": 33,
+        "mfe": 0.019304,
+        "mae": -0.108195,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH600449",
+        "type": "B1",
+        "entry": "2026-10-19 15:00:00",
+        "exit": "2026-10-30 15:00:00",
+        "pnl": -7264.79,
+        "lag_bars": 1,
+        "hold_bars": 37,
+        "mfe": 0.013423,
+        "mae": -0.092729,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH603337",
+        "type": "B1",
+        "entry": "2026-10-20 15:00:00",
+        "exit": "2026-11-02 15:00:00",
+        "pnl": 29009.6,
+        "lag_bars": 4,
+        "hold_bars": 37,
+        "mfe": 0.546698,
+        "mae": -0.04219,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SZ002126",
+        "type": "B1",
+        "entry": "2026-10-16 15:00:00",
+        "exit": "2026-11-02 15:00:00",
+        "pnl": -615.31,
+        "lag_bars": 1,
+        "hold_bars": 45,
+        "mfe": 0.123656,
+        "mae": -0.054665,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH605198",
+        "type": "B2",
+        "entry": "2026-10-29 15:00:00",
+        "exit": "2026-11-06 15:00:00",
+        "pnl": -4374.11,
+        "lag_bars": 1,
+        "hold_bars": 25,
+        "mfe": 0.004108,
+        "mae": -0.100373,
+        "reason": "signal"
+      }
+    ]
+  },
+  "segment_confirm": {
+    "metrics": {
+      "initial_equity": 1000000.0,
+      "final_equity": 955035.81,
+      "total_return": -0.044964,
+      "max_drawdown": 0.075952,
+      "calmar": -0.592,
+      "round_trips": 9,
+      "win_rate": 0.0,
+      "profit_factor": 0.0,
+      "avg_positions": 3.32,
+      "exposure_ratio": 0.4318,
+      "trades": 28,
+      "rejections": 122
+    },
+    "detail": {
+      "trades": 9,
+      "win_rate": 0.0,
+      "stop_share": 0.0,
+      "median_lag_bars": 9,
+      "median_hold_bars": 21,
+      "median_mfe": 0.037354,
+      "median_mae": -0.126548,
+      "stop_mae_median": null,
+      "stop_mfe_median": null
+    },
+    "trades": [
+      {
+        "symbol": "SZ002961",
+        "type": "B1",
+        "entry": "2026-10-14 15:00:00",
+        "exit": "2026-10-23 15:00:00",
+        "pnl": -8360.47,
+        "lag_bars": 9,
+        "hold_bars": 29,
+        "mfe": 0.04258,
+        "mae": -0.130343,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH603890",
+        "type": "B1",
+        "entry": "2026-10-15 15:00:00",
+        "exit": "2026-10-28 15:00:00",
+        "pnl": -9189.88,
+        "lag_bars": 5,
+        "hold_bars": 37,
+        "mfe": 0.037354,
+        "mae": -0.126548,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH605198",
+        "type": "B1",
+        "entry": "2026-10-22 15:00:00",
+        "exit": "2026-10-28 15:00:00",
+        "pnl": -3549.04,
+        "lag_bars": 10,
+        "hold_bars": 17,
+        "mfe": 0.027088,
+        "mae": -0.100508,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH688300",
+        "type": "B1",
+        "entry": "2026-10-22 15:00:00",
+        "exit": "2026-10-28 15:00:00",
+        "pnl": -6669.26,
+        "lag_bars": 8,
+        "hold_bars": 17,
+        "mfe": 0.01897,
+        "mae": -0.140292,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SZ002012",
+        "type": "B1",
+        "entry": "2026-10-22 15:00:00",
+        "exit": "2026-10-30 15:00:00",
+        "pnl": -10698.82,
+        "lag_bars": 7,
+        "hold_bars": 25,
+        "mfe": 0.00787,
+        "mae": -0.137729,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SZ300752",
+        "type": "B1",
+        "entry": "2026-10-23 15:00:00",
+        "exit": "2026-10-30 15:00:00",
+        "pnl": -9187.19,
+        "lag_bars": 12,
+        "hold_bars": 21,
+        "mfe": 0.051399,
+        "mae": -0.115869,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH600611",
+        "type": "B1",
+        "entry": "2026-10-28 15:00:00",
+        "exit": "2026-11-02 15:00:00",
+        "pnl": -5992.99,
+        "lag_bars": 7,
+        "hold_bars": 13,
+        "mfe": 0.102903,
+        "mae": -0.104645,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SZ002126",
+        "type": "B1",
+        "entry": "2026-10-22 15:00:00",
+        "exit": "2026-11-02 15:00:00",
+        "pnl": -2807.08,
+        "lag_bars": 17,
+        "hold_bars": 29,
+        "mfe": 0.098184,
+        "mae": -0.076094,
+        "reason": "signal"
+      },
+      {
+        "symbol": "SH603337",
+        "type": "B1",
+        "entry": "2026-10-30 15:00:00",
+        "exit": "2026-11-04 15:00:00",
+        "pnl": -7730.99,
+        "lag_bars": 39,
+        "hold_bars": 13,
+        "mfe": 0.001716,
+        "mae": -0.180024,
+        "reason": "signal"
+      }
+    ]
+  },
+  "counterfactual": {
+    "trail_15": {
+      "initial_equity": 1000000.0,
+      "final_equity": 965311.97,
+      "total_return": -0.034688,
+      "max_drawdown": 0.057292,
+      "calmar": -0.605,
+      "round_trips": 6,
+      "win_rate": 0.1667,
+      "profit_factor": 0.268,
+      "avg_positions": 3.84,
+      "exposure_ratio": 0.4773,
+      "trades": 22,
+      "rejections": 152
+    },
+    "trail_25": {
+      "initial_equity": 1000000.0,
+      "final_equity": 968832.11,
+      "total_return": -0.031168,
+      "max_drawdown": 0.077315,
+      "calmar": -0.403,
+      "round_trips": 3,
+      "win_rate": 0.0,
+      "profit_factor": 0.0,
+      "avg_positions": 3.84,
+      "exposure_ratio": 0.4773,
+      "trades": 15,
+      "rejections": 154
+    },
+    "no_stop": {
+      "initial_equity": 1000000.0,
+      "final_equity": 969230.82,
+      "total_return": -0.030769,
+      "max_drawdown": 0.077315,
+      "calmar": -0.398,
+      "round_trips": 2,
+      "win_rate": 0.0,
+      "profit_factor": 0.0,
+      "avg_positions": 3.84,
+      "exposure_ratio": 0.4773,
+      "trades": 13,
+      "rejections": 154
+    }
+  }
+}

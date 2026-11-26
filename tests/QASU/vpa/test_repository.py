@@ -1,14 +1,12 @@
 """Research schema guards; real Mongo write/readback is separately validated."""
 from pathlib import Path
 from copy import deepcopy
-from datetime import date
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "QUANTAXIS/QAStrategy"))
 from vpa.components import component
 repo = component("QASU", "repository")
-calendar = component("QAFetch", "calendar")
 
 
 class IndexCollection:
@@ -67,7 +65,8 @@ class RepositoryTests(unittest.TestCase):
         return repo.ResearchRepository(database), database.vpa_reference_snapshots
 
     def calendar_payload(self):
-        source = calendar.calendar_window("SH", date(2026, 1, 5), date(2026, 10, 30))["sources"][0]
+        source = {"year": 2026, "source_url": "fixture_official_calendar",
+                  "content_hash": "a" * 64}
         return dict(source, kind="calendar", environment="dev")
 
     def test_calendar_source_hash_is_preserved_and_upsert_is_idempotent(self):

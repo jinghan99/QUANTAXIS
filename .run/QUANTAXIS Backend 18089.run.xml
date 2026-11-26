@@ -3,7 +3,7 @@
     <option name="SDK_HOME" value="C:\Users\jinghan\miniconda3\envs\quantaxis\python.exe" />
     <option name="IS_MODULE_SDK" value="false" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/local-dev/run_backend.py" />
+    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/run/start_backend.py" />
     <option name="PARAMETERS" value="--address=127.0.0.1 --port=18089" />
     <option name="ADD_CONTENT_ROOTS" value="true" />
     <option name="ADD_SOURCE_ROOTS" value="true" />

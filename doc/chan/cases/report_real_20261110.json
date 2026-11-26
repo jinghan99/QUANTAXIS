@@ -1,0 +1,1300 @@
+{
+  "generated": "2026-11-10",
+  "data": {
+    "source": "quantaxis.stock_day",
+    "adj_mode": "raw",
+    "zs_basis": "bi",
+    "strategy": {
+      "stop_mode": "trailing",
+      "trail_pct": 0.08
+    },
+    "range": [
+      "2021-01-01",
+      "2026-11-09"
+    ],
+    "note": "stock_day_qfq 仅 2026 单快照，长历史不可用；书中 2007-2016 案例无数据"
+  },
+  "full": {
+    "600000": {
+      "bars": 1416,
+      "fx": 463,
+      "bi": 105,
+      "xd": 30,
+      "zs": 16,
+      "trends": [
+        "上涨",
+        "下跌",
+        "上涨",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 11,
+        "B2": 10,
+        "B3": 0,
+        "S1": 6,
+        "S2": 6,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 106585.27,
+        "total_return": 0.065853,
+        "annual_return": 0.011414,
+        "max_drawdown": 0.220996,
+        "trade_count": 8,
+        "win_rate": 0.25,
+        "profit_factor": 0.755924,
+        "exposure_ratio": 0.473164,
+        "avg_holding_days": 108.88
+      },
+      "trades": 17,
+      "buy_hold": 0.042312,
+      "buy_hold_mdd": 0.415468
+    },
+    "600036": {
+      "bars": 1416,
+      "fx": 503,
+      "bi": 116,
+      "xd": 30,
+      "zs": 14,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "盘整",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 4,
+        "B2": 4,
+        "B3": 0,
+        "S1": 4,
+        "S2": 3,
+        "S3": 1
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 161433.67,
+        "total_return": 0.614337,
+        "annual_return": 0.08897,
+        "max_drawdown": 0.154981,
+        "trade_count": 6,
+        "win_rate": 0.5,
+        "profit_factor": 6.769757,
+        "exposure_ratio": 0.192797,
+        "avg_holding_days": 70.0
+      },
+      "trades": 12,
+      "buy_hold": -0.003706,
+      "buy_hold_mdd": 0.541538
+    },
+    "600519": {
+      "bars": 1416,
+      "fx": 499,
+      "bi": 122,
+      "xd": 31,
+      "zs": 13,
+      "trends": [
+        "下跌",
+        "上涨",
+        "盘整",
+        "盘整",
+        "盘整",
+        "盘整",
+        "下跌",
+        "盘整",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 7,
+        "B2": 7,
+        "B3": 0,
+        "S1": 2,
+        "S2": 2,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 100000.0,
+        "total_return": 0.0,
+        "annual_return": 0.0,
+        "max_drawdown": 0.0,
+        "trade_count": 0,
+        "win_rate": 0.0,
+        "profit_factor": 0.0,
+        "exposure_ratio": 0.0,
+        "avg_holding_days": 0.0
+      },
+      "trades": 0,
+      "buy_hold": -0.27642,
+      "buy_hold_mdd": 0.5507
+    },
+    "601318": {
+      "bars": 1416,
+      "fx": 515,
+      "bi": 127,
+      "xd": 33,
+      "zs": 17,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "盘整",
+        "上涨",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 9,
+        "B2": 9,
+        "B3": 1,
+        "S1": 5,
+        "S2": 5,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 64377.01,
+        "total_return": -0.35623,
+        "annual_return": -0.075386,
+        "max_drawdown": 0.374436,
+        "trade_count": 13,
+        "win_rate": 0.307692,
+        "profit_factor": 0.227597,
+        "exposure_ratio": 0.230226,
+        "avg_holding_days": 38.0
+      },
+      "trades": 26,
+      "buy_hold": -0.359004,
+      "buy_hold_mdd": 0.588363
+    },
+    "600030": {
+      "bars": 1410,
+      "fx": 518,
+      "bi": 100,
+      "xd": 26,
+      "zs": 13,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "盘整",
+        "盘整",
+        "盘整",
+        "盘整",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 7,
+        "B2": 6,
+        "B3": 0,
+        "S1": 3,
+        "S2": 3,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 130300.3,
+        "total_return": 0.303003,
+        "annual_return": 0.04844,
+        "max_drawdown": 0.174081,
+        "trade_count": 7,
+        "win_rate": 0.571429,
+        "profit_factor": 2.986193,
+        "exposure_ratio": 0.199291,
+        "avg_holding_days": 53.86
+      },
+      "trades": 15,
+      "buy_hold": -0.121316,
+      "buy_hold_mdd": 0.462691
+    },
+    "600887": {
+      "bars": 1416,
+      "fx": 494,
+      "bi": 116,
+      "xd": 30,
+      "zs": 16,
+      "trends": [
+        "下跌",
+        "上涨",
+        "下跌",
+        "盘整",
+        "下跌",
+        "盘整",
+        "盘整",
+        "盘整",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 11,
+        "B2": 11,
+        "B3": 0,
+        "S1": 5,
+        "S2": 5,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 103849.83,
+        "total_return": 0.038498,
+        "annual_return": 0.006745,
+        "max_drawdown": 0.29861,
+        "trade_count": 12,
+        "win_rate": 0.416667,
+        "profit_factor": 1.094929,
+        "exposure_ratio": 0.353107,
+        "avg_holding_days": 63.33
+      },
+      "trades": 24,
+      "buy_hold": -0.342483,
+      "buy_hold_mdd": 0.586574
+    },
+    "601166": {
+      "bars": 1416,
+      "fx": 488,
+      "bi": 111,
+      "xd": 27,
+      "zs": 15,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 10,
+        "B2": 10,
+        "B3": 0,
+        "S1": 5,
+        "S2": 5,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 158354.43,
+        "total_return": 0.583544,
+        "annual_return": 0.085244,
+        "max_drawdown": 0.216545,
+        "trade_count": 14,
+        "win_rate": 0.642857,
+        "profit_factor": 2.61369,
+        "exposure_ratio": 0.393362,
+        "avg_holding_days": 55.64
+      },
+      "trades": 29,
+      "buy_hold": 0.002036,
+      "buy_hold_mdd": 0.491165
+    },
+    "601288": {
+      "bars": 1416,
+      "fx": 401,
+      "bi": 83,
+      "xd": 19,
+      "zs": 13,
+      "trends": [
+        "上涨",
+        "下跌",
+        "上涨",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 4,
+        "B2": 4,
+        "B3": 0,
+        "S1": 9,
+        "S2": 9,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 134591.53,
+        "total_return": 0.345915,
+        "annual_return": 0.054292,
+        "max_drawdown": 0.096001,
+        "trade_count": 3,
+        "win_rate": 0.666667,
+        "profit_factor": 36.449948,
+        "exposure_ratio": 0.230226,
+        "avg_holding_days": 135.0
+      },
+      "trades": 7,
+      "buy_hold": 1.361022,
+      "buy_hold_mdd": 0.313155
+    },
+    "600276": {
+      "bars": 1416,
+      "fx": 495,
+      "bi": 120,
+      "xd": 28,
+      "zs": 18,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "上涨",
+        "盘整",
+        "盘整",
+        "盘整",
+        "上涨",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 9,
+        "B2": 9,
+        "B3": 0,
+        "S1": 4,
+        "S2": 4,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 94158.08,
+        "total_return": -0.058419,
+        "annual_return": -0.010656,
+        "max_drawdown": 0.409992,
+        "trade_count": 11,
+        "win_rate": 0.363636,
+        "profit_factor": 0.886193,
+        "exposure_ratio": 0.227401,
+        "avg_holding_days": 46.09
+      },
+      "trades": 22,
+      "buy_hold": -0.557284,
+      "buy_hold_mdd": 0.758783
+    },
+    "600309": {
+      "bars": 1416,
+      "fx": 485,
+      "bi": 106,
+      "xd": 26,
+      "zs": 13,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 5,
+        "B2": 5,
+        "B3": 0,
+        "S1": 5,
+        "S2": 5,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 170371.96,
+        "total_return": 0.70372,
+        "annual_return": 0.099464,
+        "max_drawdown": 0.137176,
+        "trade_count": 6,
+        "win_rate": 0.5,
+        "profit_factor": 6.894161,
+        "exposure_ratio": 0.125706,
+        "avg_holding_days": 46.0
+      },
+      "trades": 12,
+      "buy_hold": -0.232363,
+      "buy_hold_mdd": 0.635158
+    },
+    "600585": {
+      "bars": 1416,
+      "fx": 477,
+      "bi": 100,
+      "xd": 26,
+      "zs": 10,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "盘整",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 5,
+        "B2": 5,
+        "B3": 0,
+        "S1": 1,
+        "S2": 1,
+        "S3": 1
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 97771.78,
+        "total_return": -0.022282,
+        "annual_return": -0.004002,
+        "max_drawdown": 0.169418,
+        "trade_count": 6,
+        "win_rate": 0.333333,
+        "profit_factor": 0.842588,
+        "exposure_ratio": 0.153249,
+        "avg_holding_days": 51.17
+      },
+      "trades": 12,
+      "buy_hold": -0.644797,
+      "buy_hold_mdd": 0.707853
+    },
+    "601088": {
+      "bars": 1406,
+      "fx": 481,
+      "bi": 109,
+      "xd": 27,
+      "zs": 6,
+      "trends": [
+        "上涨",
+        "盘整",
+        "上涨"
+      ],
+      "signals": {
+        "B1": 3,
+        "B2": 3,
+        "B3": 0,
+        "S1": 7,
+        "S2": 6,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 138321.99,
+        "total_return": 0.38322,
+        "annual_return": 0.059869,
+        "max_drawdown": 0.122049,
+        "trade_count": 2,
+        "win_rate": 1.0,
+        "profit_factor": Infinity,
+        "exposure_ratio": 0.158606,
+        "avg_holding_days": 168.0
+      },
+      "trades": 4,
+      "buy_hold": 1.75542,
+      "buy_hold_mdd": 0.235578
+    },
+    "000001": {
+      "bars": 1416,
+      "fx": 483,
+      "bi": 123,
+      "xd": 31,
+      "zs": 16,
+      "trends": [
+        "上涨",
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 3,
+        "B2": 3,
+        "B3": 0,
+        "S1": 4,
+        "S2": 4,
+        "S3": 2
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 83232.29,
+        "total_return": -0.167677,
+        "annual_return": -0.032135,
+        "max_drawdown": 0.25596,
+        "trade_count": 5,
+        "win_rate": 0.2,
+        "profit_factor": 0.060493,
+        "exposure_ratio": 0.05791,
+        "avg_holding_days": 26.4
+      },
+      "trades": 10,
+      "buy_hold": -0.360753,
+      "buy_hold_mdd": 0.638944
+    },
+    "000002": {
+      "bars": 1416,
+      "fx": 488,
+      "bi": 108,
+      "xd": 26,
+      "zs": 16,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌",
+        "盘整",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 12,
+        "B2": 12,
+        "B3": 0,
+        "S1": 0,
+        "S2": 0,
+        "S3": 1
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 63316.14,
+        "total_return": -0.366839,
+        "annual_return": -0.078116,
+        "max_drawdown": 0.474118,
+        "trade_count": 16,
+        "win_rate": 0.375,
+        "profit_factor": 0.306517,
+        "exposure_ratio": 0.22387,
+        "avg_holding_days": 29.44
+      },
+      "trades": 32,
+      "buy_hold": -0.885169,
+      "buy_hold_mdd": 0.91194
+    },
+    "000333": {
+      "bars": 1416,
+      "fx": 509,
+      "bi": 111,
+      "xd": 30,
+      "zs": 10,
+      "trends": [
+        "下跌",
+        "上涨"
+      ],
+      "signals": {
+        "B1": 4,
+        "B2": 4,
+        "B3": 0,
+        "S1": 8,
+        "S2": 8,
+        "S3": 1
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 87843.08,
+        "total_return": -0.121569,
+        "annual_return": -0.022804,
+        "max_drawdown": 0.186994,
+        "trade_count": 7,
+        "win_rate": 0.285714,
+        "profit_factor": 0.384041,
+        "exposure_ratio": 0.073446,
+        "avg_holding_days": 22.29
+      },
+      "trades": 14,
+      "buy_hold": -0.093122,
+      "buy_hold_mdd": 0.624872
+    },
+    "000651": {
+      "bars": 1416,
+      "fx": 496,
+      "bi": 122,
+      "xd": 29,
+      "zs": 17,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "上涨",
+        "盘整",
+        "上涨",
+        "盘整",
+        "盘整",
+        "下跌",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 11,
+        "B2": 10,
+        "B3": 0,
+        "S1": 5,
+        "S2": 5,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 133430.67,
+        "total_return": 0.334307,
+        "annual_return": 0.052668,
+        "max_drawdown": 0.179339,
+        "trade_count": 10,
+        "win_rate": 0.6,
+        "profit_factor": 2.030081,
+        "exposure_ratio": 0.379237,
+        "avg_holding_days": 79.8
+      },
+      "trades": 21,
+      "buy_hold": -0.378855,
+      "buy_hold_mdd": 0.56068
+    },
+    "000858": {
+      "bars": 1416,
+      "fx": 477,
+      "bi": 111,
+      "xd": 27,
+      "zs": 15,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "盘整",
+        "下跌",
+        "盘整",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 15,
+        "B2": 15,
+        "B3": 0,
+        "S1": 1,
+        "S2": 1,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 166661.92,
+        "total_return": 0.666619,
+        "annual_return": 0.095164,
+        "max_drawdown": 0.310707,
+        "trade_count": 20,
+        "win_rate": 0.35,
+        "profit_factor": 1.64854,
+        "exposure_ratio": 0.412429,
+        "avg_holding_days": 41.75
+      },
+      "trades": 41,
+      "buy_hold": -0.749237,
+      "buy_hold_mdd": 0.800319
+    },
+    "002415": {
+      "bars": 1416,
+      "fx": 473,
+      "bi": 120,
+      "xd": 31,
+      "zs": 11,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 8,
+        "B2": 8,
+        "B3": 0,
+        "S1": 4,
+        "S2": 4,
+        "S3": 1
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 92685.5,
+        "total_return": -0.073145,
+        "annual_return": -0.013427,
+        "max_drawdown": 0.249119,
+        "trade_count": 10,
+        "win_rate": 0.5,
+        "profit_factor": 0.763225,
+        "exposure_ratio": 0.180085,
+        "avg_holding_days": 40.3
+      },
+      "trades": 20,
+      "buy_hold": -0.303815,
+      "buy_hold_mdd": 0.636943
+    },
+    "002594": {
+      "bars": 1416,
+      "fx": 529,
+      "bi": 128,
+      "xd": 33,
+      "zs": 19,
+      "trends": [
+        "上涨",
+        "盘整",
+        "盘整",
+        "下跌",
+        "上涨",
+        "盘整",
+        "盘整",
+        "下跌",
+        "盘整",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 10,
+        "B2": 9,
+        "B3": 0,
+        "S1": 3,
+        "S2": 3,
+        "S3": 1
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 119986.26,
+        "total_return": 0.199863,
+        "annual_return": 0.032958,
+        "max_drawdown": 0.16773,
+        "trade_count": 11,
+        "win_rate": 0.454545,
+        "profit_factor": 1.478118,
+        "exposure_ratio": 0.305791,
+        "avg_holding_days": 57.09
+      },
+      "trades": 23,
+      "buy_hold": -0.589379,
+      "buy_hold_mdd": 0.806914
+    },
+    "002714": {
+      "bars": 1416,
+      "fx": 502,
+      "bi": 115,
+      "xd": 29,
+      "zs": 19,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "下跌",
+        "盘整",
+        "盘整",
+        "上涨",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 5,
+        "B2": 4,
+        "B3": 0,
+        "S1": 4,
+        "S2": 4,
+        "S3": 1
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 108733.19,
+        "total_return": 0.087332,
+        "annual_return": 0.015012,
+        "max_drawdown": 0.214768,
+        "trade_count": 7,
+        "win_rate": 0.571429,
+        "profit_factor": 1.081528,
+        "exposure_ratio": 0.137006,
+        "avg_holding_days": 41.43
+      },
+      "trades": 15,
+      "buy_hold": -0.474708,
+      "buy_hold_mdd": 0.75067
+    },
+    "300750": {
+      "bars": 1416,
+      "fx": 513,
+      "bi": 114,
+      "xd": 25,
+      "zs": 16,
+      "trends": [
+        "下跌",
+        "上涨",
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "盘整",
+        "上涨"
+      ],
+      "signals": {
+        "B1": 9,
+        "B2": 9,
+        "B3": 1,
+        "S1": 6,
+        "S2": 6,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 243417.91,
+        "total_return": 1.434179,
+        "annual_return": 0.171541,
+        "max_drawdown": 0.213213,
+        "trade_count": 15,
+        "win_rate": 0.6,
+        "profit_factor": 4.623579,
+        "exposure_ratio": 0.262712,
+        "avg_holding_days": 37.0
+      },
+      "trades": 30,
+      "buy_hold": -0.384707,
+      "buy_hold_mdd": 0.795422
+    },
+    "300059": {
+      "bars": 1416,
+      "fx": 519,
+      "bi": 110,
+      "xd": 27,
+      "zs": 17,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "盘整",
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 8,
+        "B2": 8,
+        "B3": 0,
+        "S1": 4,
+        "S2": 4,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 95765.2,
+        "total_return": -0.042348,
+        "annual_return": -0.007671,
+        "max_drawdown": 0.247425,
+        "trade_count": 11,
+        "win_rate": 0.454545,
+        "profit_factor": 0.891016,
+        "exposure_ratio": 0.242938,
+        "avg_holding_days": 42.45
+      },
+      "trades": 23,
+      "buy_hold": -0.41677,
+      "buy_hold_mdd": 0.748992
+    },
+    "300124": {
+      "bars": 1416,
+      "fx": 493,
+      "bi": 115,
+      "xd": 28,
+      "zs": 15,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "盘整",
+        "盘整",
+        "盘整",
+        "下跌",
+        "上涨",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 10,
+        "B2": 9,
+        "B3": 0,
+        "S1": 3,
+        "S2": 3,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 232826.65,
+        "total_return": 1.328266,
+        "annual_return": 0.162303,
+        "max_drawdown": 0.211128,
+        "trade_count": 13,
+        "win_rate": 0.538462,
+        "profit_factor": 2.725831,
+        "exposure_ratio": 0.225282,
+        "avg_holding_days": 35.69
+      },
+      "trades": 27,
+      "buy_hold": -0.39795,
+      "buy_hold_mdd": 0.65046
+    },
+    "300760": {
+      "bars": 1416,
+      "fx": 501,
+      "bi": 116,
+      "xd": 30,
+      "zs": 10,
+      "trends": [
+        "下跌",
+        "盘整",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 9,
+        "B2": 9,
+        "B3": 0,
+        "S1": 0,
+        "S2": 0,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 103139.34,
+        "total_return": 0.031393,
+        "annual_return": 0.005516,
+        "max_drawdown": 0.312674,
+        "trade_count": 12,
+        "win_rate": 0.416667,
+        "profit_factor": 1.082104,
+        "exposure_ratio": 0.191384,
+        "avg_holding_days": 34.58
+      },
+      "trades": 24,
+      "buy_hold": -0.582603,
+      "buy_hold_mdd": 0.729874
+    },
+    "601012": {
+      "bars": 1416,
+      "fx": 497,
+      "bi": 106,
+      "xd": 27,
+      "zs": 13,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "盘整",
+        "下跌"
+      ],
+      "signals": {
+        "B1": 6,
+        "B2": 6,
+        "B3": 0,
+        "S1": 1,
+        "S2": 1,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 136870.63,
+        "total_return": 0.368706,
+        "annual_return": 0.057447,
+        "max_drawdown": 0.286823,
+        "trade_count": 9,
+        "win_rate": 0.555556,
+        "profit_factor": 1.644226,
+        "exposure_ratio": 0.103814,
+        "avg_holding_days": 22.33
+      },
+      "trades": 19,
+      "buy_hold": -0.87992,
+      "buy_hold_mdd": 0.912439
+    },
+    "601398": {
+      "bars": 1416,
+      "fx": 433,
+      "bi": 91,
+      "xd": 25,
+      "zs": 11,
+      "trends": [
+        "上涨",
+        "下跌",
+        "上涨",
+        "盘整",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 5,
+        "B2": 5,
+        "B3": 0,
+        "S1": 4,
+        "S2": 4,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 113447.27,
+        "total_return": 0.134473,
+        "annual_return": 0.022708,
+        "max_drawdown": 0.169632,
+        "trade_count": 5,
+        "win_rate": 0.6,
+        "profit_factor": 2.131905,
+        "exposure_ratio": 0.331921,
+        "avg_holding_days": 140.6
+      },
+      "trades": 10,
+      "buy_hold": 0.718563,
+      "buy_hold_mdd": 0.275
+    },
+    "601857": {
+      "bars": 1416,
+      "fx": 501,
+      "bi": 108,
+      "xd": 25,
+      "zs": 14,
+      "trends": [
+        "上涨",
+        "盘整",
+        "盘整",
+        "盘整",
+        "上涨",
+        "下跌",
+        "上涨",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 2,
+        "B2": 2,
+        "B3": 0,
+        "S1": 3,
+        "S2": 3,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 117046.06,
+        "total_return": 0.170461,
+        "annual_return": 0.028407,
+        "max_drawdown": 0.128003,
+        "trade_count": 3,
+        "win_rate": 0.666667,
+        "profit_factor": 20.955047,
+        "exposure_ratio": 0.102401,
+        "avg_holding_days": 73.0
+      },
+      "trades": 6,
+      "buy_hold": 2.011933,
+      "buy_hold_mdd": 0.344411
+    },
+    "601988": {
+      "bars": 1416,
+      "fx": 382,
+      "bi": 87,
+      "xd": 22,
+      "zs": 12,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "上涨",
+        "盘整",
+        "上涨"
+      ],
+      "signals": {
+        "B1": 2,
+        "B2": 2,
+        "B3": 0,
+        "S1": 8,
+        "S2": 7,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 119673.36,
+        "total_return": 0.196734,
+        "annual_return": 0.032478,
+        "max_drawdown": 0.053048,
+        "trade_count": 2,
+        "win_rate": 1.0,
+        "profit_factor": Infinity,
+        "exposure_ratio": 0.172316,
+        "avg_holding_days": 183.0
+      },
+      "trades": 4,
+      "buy_hold": 1.208202,
+      "buy_hold_mdd": 0.195175
+    },
+    "603259": {
+      "bars": 1416,
+      "fx": 499,
+      "bi": 95,
+      "xd": 25,
+      "zs": 14,
+      "trends": [
+        "上涨",
+        "下跌",
+        "盘整",
+        "下跌",
+        "上涨"
+      ],
+      "signals": {
+        "B1": 5,
+        "B2": 5,
+        "B3": 0,
+        "S1": 7,
+        "S2": 7,
+        "S3": 0
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 135545.55,
+        "total_return": 0.355455,
+        "annual_return": 0.055618,
+        "max_drawdown": 0.192284,
+        "trade_count": 9,
+        "win_rate": 0.444444,
+        "profit_factor": 2.063721,
+        "exposure_ratio": 0.116525,
+        "avg_holding_days": 28.56
+      },
+      "trades": 18,
+      "buy_hold": 0.096127,
+      "buy_hold_mdd": 0.800703
+    },
+    "688981": {
+      "bars": 1410,
+      "fx": 531,
+      "bi": 120,
+      "xd": 29,
+      "zs": 14,
+      "trends": [
+        "下跌",
+        "盘整",
+        "盘整",
+        "盘整",
+        "盘整",
+        "上涨",
+        "盘整",
+        "上涨",
+        "盘整",
+        "盘整"
+      ],
+      "signals": {
+        "B1": 4,
+        "B2": 4,
+        "B3": 1,
+        "S1": 4,
+        "S2": 4,
+        "S3": 2
+      },
+      "state": "degraded",
+      "invariants": [],
+      "metrics": {
+        "initial_equity": 100000.0,
+        "final_equity": 187407.36,
+        "total_return": 0.874074,
+        "annual_return": 0.118802,
+        "max_drawdown": 0.172572,
+        "trade_count": 7,
+        "win_rate": 0.714286,
+        "profit_factor": 8.64917,
+        "exposure_ratio": 0.162411,
+        "avg_holding_days": 50.57
+      },
+      "trades": 14,
+      "buy_hold": 0.871267,
+      "buy_hold_mdd": 0.454047
+    }
+  },
+  "in_sample": {
+    "range": [
+      "2021-01-01",
+      "2023-12-31"
+    ],
+    "agg": {
+      "symbols": 30,
+      "mean_return": 0.084697,
+      "median_return": 0.025321,
+      "mean_buy_hold": -0.279794,
+      "mean_max_drawdown": 0.170061,
+      "total_trades": 148,
+      "invariant_violations": 0,
+      "signal_totals": {
+        "B1": 124,
+        "B2": 118,
+        "B3": 0,
+        "S1": 47,
+        "S2": 45,
+        "S3": 6
+      }
+    }
+  },
+  "out_of_sample": {
+    "range": [
+      "2024-01-01",
+      "2026-11-09"
+    ],
+    "agg": {
+      "symbols": 30,
+      "mean_return": 0.110129,
+      "median_return": 0.020184,
+      "mean_buy_hold": 0.255185,
+      "mean_max_drawdown": 0.118019,
+      "total_trades": 83,
+      "invariant_violations": 0,
+      "signal_totals": {
+        "B1": 77,
+        "B2": 71,
+        "B3": 3,
+        "S1": 62,
+        "S2": 59,
+        "S3": 5
+      }
+    }
+  },
+  "agg_full": {
+    "symbols": 30,
+    "mean_return": 0.267048,
+    "median_return": 0.183597,
+    "mean_buy_hold": -0.032249,
+    "mean_max_drawdown": 0.213327,
+    "total_trades": 260,
+    "invariant_violations": 0,
+    "signal_totals": {
+      "B1": 213,
+      "B2": 207,
+      "B3": 3,
+      "S1": 125,
+      "S2": 122,
+      "S3": 11
+    }
+  }
+}

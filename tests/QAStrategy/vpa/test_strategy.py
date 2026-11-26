@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-import sysconfig
 import unittest
 
 import numpy as np
@@ -74,7 +73,9 @@ class StrategyTests(unittest.TestCase):
         self.assertIn(result.status, ("completed", "partial"))
         self.assertEqual(result.outlook["bias"], "bullish")
         self.assertTrue(result.outlook["bullish_evidence"])
-        self.assertIsNone(result.outlook["probability"])
+        self.assertEqual(result.outlook["probability"]["model"], "base_rate")
+        self.assertEqual(result.outlook["probability"]["predictive_status"],
+                         "no_validated_edge_base_rate")
         self.assertFalse(result.executable)
         for event in result.events:
             if event.confirmed_on is not None:
@@ -129,10 +130,15 @@ class StrategyTests(unittest.TestCase):
 
 class ImportTests(unittest.TestCase):
     def test_isolated_import_has_no_application_driver_network_or_write_side_effects(self):
-        code = """
-import json, pathlib, sys, sysconfig
+        executable = Path(sys.executable)
+        packages = (executable.parent / 'Lib/site-packages' if sys.platform == 'win32'
+                    else executable.parent.parent / 'lib' /
+                    f'python{sys.version_info.major}.{sys.version_info.minor}/site-packages')
+        paths = [str(packages), str(ROOT / 'QUANTAXIS/QAStrategy')]
+        code = f"""
+import json, pathlib, sys
 sys.stdout.reconfigure(encoding='utf-8')
-sys.path[:0] = [sysconfig.get_path('purelib'), str(pathlib.Path.cwd() / 'QUANTAXIS/QAStrategy')]
+sys.path[:0] = {paths!r}
 def audit(event, args):
     if event.startswith('socket.') or event in ('os.mkdir', 'os.remove', 'os.rename', 'subprocess.Popen'):
         raise RuntimeError('unexpected_side_effect:' + event)

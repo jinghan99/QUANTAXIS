@@ -1,0 +1,131 @@
+{
+  "generated": "2026-11-14T10:33:46",
+  "scope": {
+    "start": "2020-01-02",
+    "end": "2026-11-12",
+    "symbols": 30,
+    "skipped": {},
+    "params": "trading_params() + tuned_portfolio()",
+    "config": {
+      "max_positions": 10,
+      "trail_pct": 0.08,
+      "max_participation": 0.05,
+      "impact_coef": 0.1
+    },
+    "note": "连续净值：持仓与现金跨年，不重置本金、不强制空仓"
+  },
+  "metrics": {
+    "initial_equity": 1000000.0,
+    "final_equity": 1788266.09,
+    "total_return": 0.788266,
+    "max_drawdown": 0.103873,
+    "calmar": 7.589,
+    "round_trips": 251,
+    "win_rate": 0.4741,
+    "profit_factor": 1.794,
+    "avg_positions": 5.5,
+    "exposure_ratio": 0.9398,
+    "trades": 512,
+    "rejections": 49,
+    "exit_reason_counts": {
+      "signal_S1": 25,
+      "signal_S2": 1,
+      "signal_S3": 4,
+      "trailing_stop": 221
+    }
+  },
+  "yearly": {
+    "2020": {
+      "end_date": "2020-12-31",
+      "equity": 1011645.57,
+      "return": 0.011646
+    },
+    "2021": {
+      "end_date": "2021-12-31",
+      "equity": 1068168.14,
+      "return": 0.055872
+    },
+    "2022": {
+      "end_date": "2022-12-30",
+      "equity": 1189300.27,
+      "return": 0.113402
+    },
+    "2023": {
+      "end_date": "2023-12-29",
+      "equity": 1246522.09,
+      "return": 0.048114
+    },
+    "2024": {
+      "end_date": "2024-12-31",
+      "equity": 1667965.73,
+      "return": 0.338096
+    },
+    "2025": {
+      "end_date": "2025-12-31",
+      "equity": 1758045.06,
+      "return": 0.054006
+    },
+    "2026": {
+      "end_date": "2026-11-12",
+      "equity": 1788266.09,
+      "return": 0.01719
+    }
+  },
+  "benchmark": {
+    "metrics": {
+      "initial_equity": 1007225.56,
+      "final_equity": 1162216.95,
+      "total_return": 0.15388,
+      "max_drawdown": 0.46679,
+      "calmar": 0.33,
+      "round_trips": 0,
+      "win_rate": 0.0,
+      "profit_factor": null,
+      "avg_positions": 29.0,
+      "exposure_ratio": 1.0,
+      "trades": 0,
+      "rejections": 0,
+      "exit_reason_counts": {}
+    },
+    "yearly": {
+      "2020": {
+        "end_date": "2020-12-31",
+        "equity": 1564038.2,
+        "return": 0.552818
+      },
+      "2021": {
+        "end_date": "2021-12-31",
+        "equity": 1550676.38,
+        "return": -0.008543
+      },
+      "2022": {
+        "end_date": "2022-12-30",
+        "equity": 1244440.82,
+        "return": -0.197485
+      },
+      "2023": {
+        "end_date": "2023-12-29",
+        "equity": 1053600.26,
+        "return": -0.153354
+      },
+      "2024": {
+        "end_date": "2024-12-31",
+        "equity": 1273673.88,
+        "return": 0.208878
+      },
+      "2025": {
+        "end_date": "2025-12-31",
+        "equity": 1232073.56,
+        "return": -0.032662
+      },
+      "2026": {
+        "end_date": "2026-11-12",
+        "equity": 1162216.95,
+        "return": -0.056698
+      }
+    }
+  },
+  "exposure_median": 0.5,
+  "trades": 512,
+  "rejections": 49
+}

@@ -1,6 +1,6 @@
 {
   "strategy_id": "funnel",
-  "migration_version": "qa_funnel_research_v1",
+  "migration_version": "qa_funnel_source_parity_v1",
   "status": "research_components_partial",
   "source_commit": "a17904498738c8aa7d27d1ffed7a1f5ce432e642",
   "source_files": [
@@ -500,5 +500,303 @@
     ],
     "excluded": "VPA, collection, deployment, community frontend, IDE config, other launchers, samples, .gitignore and machine database configuration",
     "push_merge_deploy": "not included"
+  },
+  "parameter_baseline": {
+    "status": "source_parity_adopted",
+    "captured_on": "2026-11-02",
+    "source_repo": "thousand-stock-strategies",
+    "source_commit": "a17904498738c8aa7d27d1ffed7a1f5ce432e642",
+    "source_path": "backend/src/config/funnel_params.json",
+    "source_file_sha256": "7d6fc0efd8cc9e1353274672a704b0c61cf4c542110ad7f7c5ecda166feefb8b",
+    "source_snapshot": "QUANTAXIS/QAStrategy/funnel/parameters_source_v1.json",
+    "source_snapshot_canonical_sha256": "1bdb84eab28d3b06f07f9e865ee0dbd6d3a4c4c39a7ae519a6aafc3e7e861fd3",
+    "current_snapshot": "QUANTAXIS/QAStrategy/funnel/parameters_v1.json",
+    "current_snapshot_sha256": "7fc3430a1176753e72420badd38e002a7cf299fe3346f9dc2338a67e78950f43",
+    "diff_report": "QUANTAXIS/QAStrategy/funnel/parameter_diff_v1.json",
+    "decision": "A: source-parity baseline adopted",
+    "difference_count": 0,
+    "domains_with_differences": [],
+    "runtime_switch": "performed",
+    "notes": [
+      "P0-A switched the active QUANTAXIS research snapshot to source funnel_params.json values.",
+      "The source snapshot remains the immutable parity reference.",
+      "See parameter_diff_v1.json (now zero differences) and REQUIREMENTS_DIAGNOSIS.md for the audit trail."
+    ],
+    "previous_difference_count": 20
+  },
+  "source_pg_research_scan": {
+    "status": "research_partial",
+    "as_of_date": "2026-10-30",
+    "run_id": "funnel-source-pg-2026-10-30-20261102221954",
+    "evidence": "samples/funnel/funnel-source-pg-2026-10-30-20261102221954/result.json",
+    "summary": "samples/funnel/funnel-source-pg-2026-10-30-20261102221954/summary.md",
+    "universe_limit": 500,
+    "selected": 490,
+    "loaded": 490,
+    "candidates": 490,
+    "signals": {
+      "buy": 0,
+      "watch": 18,
+      "skip": 472
+    },
+    "status_reason": "partial: some securities rejected by hard gates or insufficient factors; no production admission",
+    "adapters": [
+      "QUANTAXIS/QAFetch/funnel/source_pg.py",
+      "QUANTAXIS/QAStrategy/funnel/source_pg_adapter.py",
+      "QUANTAXIS/QAStrategy/funnel/result_quality.py",
+      "run/start_funnel_scan.py"
+    ],
+    "limitations": [
+      "Board flow is a member-kline amount*return aggregate, not exchange main-flow data.",
+      "Northbound, dividend yield, turnover and float market value are unavailable and set to 0.0; they do not affect the current fundamental formula.",
+      "PE is computed from TTM EPS from published reports and raw close; PB from reported BPS.",
+      "No 11-02 board membership/score snapshot was available; the scan is as of 2026-10-30.",
+      "No production admission, backtest or order path is claimed."
+    ],
+    "verified_on": "2026-11-02"
+  },
+  "source_pg_research_scan_1102": {
+    "status": "research_partial_parity_pending",
+    "as_of_date": "2026-11-02",
+    "run_id": "funnel-source-pg-2026-11-02-20261102225952",
+    "evidence": "samples/funnel/funnel-source-pg-2026-11-02-20261102225952/result.json",
+    "summary": "samples/funnel/funnel-source-pg-2026-11-02-20261102225952/summary.md",
+    "parity_report": "samples/funnel/funnel-source-pg-2026-11-02-20261102225952/parity.md",
+    "selected": 493,
+    "loaded": 493,
+    "candidates": 493,
+    "signals": {
+      "buy": 0,
+      "watch": 40,
+      "skip": 453
+    },
+    "membership_date": "2026-10-30",
+    "source_reference": {
+      "scan_id": 561,
+      "status": "degraded_success",
+      "total": 4851,
+      "buys": 0,
+      "watches": 4,
+      "watch_ids": [
+        "SH:688766",
+        "SZ:002961",
+        "SZ:300400",
+        "SZ:301571"
+      ]
+    },
+    "parity_status": "not_reached",
+    "parity_reasons": [
+      "source cached profile vs current computed profile changes 300400/301571 to reversion and hits profile capacity",
+      "source volume_ratio field/default differs; 002961 has real K-line volume ratio 0.73 < 0.80",
+      "SH:688766 has a RAW/QFQ 2026-08-28 anomaly (13.9x adjacent close) and is correctly quarantined",
+      "11-02 board scores are member amount-change derived; source board scores unavailable",
+      "runtime XGB inference vs source stale 2026-10-14 snapshot",
+      "PE/PB data versions differ"
+    ],
+    "verified_on": "2026-11-02",
+    "amount_floor_yi": 1.5
+  },
+  "mongo_input_snapshot": {
+    "status": "implemented_and_verified",
+    "snapshot_id": "funnel-input-2026-11-02-parity-v1",
+    "as_of_date": "2026-11-02",
+    "stock_count": 493,
+    "collections": [
+      "funnel_input_snapshots",
+      "funnel_input_stocks"
+    ],
+    "writer": "run/write_funnel_input_snapshot.py",
+    "reader": "QUANTAXIS/QAFetch/funnel/inputs.py:MongoSnapshotInputs",
+    "repository": "QUANTAXIS/QASU/funnel/input_snapshot.py:InputSnapshotRepository",
+    "serializer": "QUANTAXIS/QAStrategy/funnel/snapshot.py",
+    "scan_cli": "run/start_funnel_mongo_scan.py",
+    "evidence": "samples/funnel/funnel-mongo-funnel-input-2026-11-02-parity-v1/result.json",
+    "status_result": "partial",
+    "signals": {
+      "buy": 0,
+      "watch": 40,
+      "skip": 453
+    },
+    "candidate_diff_vs_source_pg_snapshot": 0,
+    "parameter_hash": "1e165b7218c2586e167ccb88937300a35774babf62da641f2d3de36bda18d005",
+    "verified_on": "2026-11-02",
+    "notes": [
+      "The loader reads frozen explicit contracts from isolated Mongo collections; it does not read or overwrite shared market collections.",
+      "A full source-PG 11-02 scan and a Mongo-snapshot scan produced identical security_id/signal/scores/reasons for 493 candidates.",
+      "The snapshot stores the source-PG-derived board aggregate and 10-30 membership date; parity with the source strategy is still pending."
+    ],
+    "http_verification": {
+      "port": 18095,
+      "run_id": "5e9ce387551f483fa705071e6c29622f",
+      "status": "partial",
+      "processed": 493,
+      "total": 493,
+      "preflight_status": "ready",
+      "candidates_endpoint": "/strategies/funnel/api/runs/5e9ce387551f483fa705071e6c29622f/candidates",
+      "verified_on": "2026-11-02"
+    }
+  },
+  "mongo_input_snapshot_parity_v2": {
+    "status": "parity_blocked_by_profile_cache",
+    "snapshot_id": "funnel-input-2026-11-02-parity-v2",
+    "run_id": "mongo-funnel-input-2026-11-02-parity-v2",
+    "as_of_date": "2026-11-02",
+    "stock_count": 493,
+    "signals": {
+      "buy": 0,
+      "watch": 40,
+      "skip": 453
+    },
+    "technical_window": 100,
+    "technical_minimum_bars": 30,
+    "volume_ratio_mode": "neutral",
+    "amount_floor_yi": 1.5,
+    "parity_report": "samples/funnel/funnel-mongo-funnel-input-2026-11-02-parity-v2/parity.md",
+    "evidence": "samples/funnel/funnel-mongo-funnel-input-2026-11-02-parity-v2/result.json",
+    "resolved_differences": [
+      "full-market liquidity floor",
+      "volume_ratio neutral mode",
+      "source 100-bar technical window"
+    ],
+    "remaining_differences": [
+      "source cached profile/tech evaluations vs current live computation",
+      "SH:688766 RAW/QFQ 2026-08-28 anomaly",
+      "board score / PE-PB / XGB source differences"
+    ],
+    "verified_on": "2026-11-02"
+  },
+  "mongo_input_snapshot_parity_v3": {
+    "status": "technical_parity_achieved_strategy_parity_blocked",
+    "snapshot_id": "funnel-input-2026-11-02-parity-v3",
+    "run_id": "mongo-funnel-input-2026-11-02-parity-v3",
+    "as_of_date": "2026-11-02",
+    "stock_count": 493,
+    "signals": {
+      "buy": 0,
+      "watch": 4,
+      "skip": 489
+    },
+    "parameter_snapshot": "QUANTAXIS/QAStrategy/funnel/parameters_source_scan_561.json",
+    "parameter_version": "source_scan_561_parity_v1",
+    "parameter_hash": "aabbe84902ed891aaeea245957386f7f66b52d6885f4d566c4bb3bade9e7890a",
+    "technical_window": 100,
+    "technical_minimum_bars": 30,
+    "profile_mode": "neutral",
+    "volume_ratio_mode": "neutral",
+    "amount_floor_yi": 1.5,
+    "technical_parity": {
+      "SZ:002961": 73.1,
+      "SZ:300400": 64.1,
+      "SZ:301571": 58.4
+    },
+    "parity_report": "samples/funnel/funnel-mongo-funnel-input-2026-11-02-parity-v3/parity.md",
+    "evidence": "samples/funnel/funnel-mongo-funnel-input-2026-11-02-parity-v3/result.json",
+    "resolved": [
+      "source scan 561 actual resolved params",
+      "100-bar technical window",
+      "neutral mixed profile",
+      "neutral volume ratio",
+      "full-market liquidity floor"
+    ],
+    "blocked": [
+      "source 11-02 board flow/score unavailable; member amount-change aggregate differs (57-60 vs source 83-93)",
+      "fundamental PE/PB and northbound/dividend/turnover/float market value differ",
+      "SH:688766 QFQ 2026-08-28 anomaly",
+      "final watch set differs due sector/fundamental/capacity ordering",
+      "QFQ adjustment_version is mixed across 2025/2026 (v1 + v1_rebuild_20260824); evidence retains both, 688766 8/28 row remains anomalous"
+    ],
+    "verified_on": "2026-11-02"
+  },
+  "full_universe_scan_1102": {
+    "status": "research_partial_watch_count_match_set_diff",
+    "run_id": "funnel-source-pg-2026-11-02-20261103075148",
+    "as_of_date": "2026-11-02",
+    "selected": 4808,
+    "loaded": 4807,
+    "candidates": 4807,
+    "signals": {
+      "buy": 0,
+      "watch": 4,
+      "skip": 4803
+    },
+    "parameter_snapshot": "QUANTAXIS/QAStrategy/funnel/parameters_source_scan_561.json",
+    "parameter_hash": "aabbe84902ed891aaeea245957386f7f66b52d6885f4d566c4bb3bade9e7890a",
+    "technical_window": 100,
+    "technical_minimum_bars": 30,
+    "profile_mode": "neutral",
+    "volume_ratio_mode": "neutral",
+    "amount_floor_yi": 1.5,
+    "source_scan": {
+      "scan_id": 561,
+      "total": 4851,
+      "buy": 0,
+      "watch": 4
+    },
+    "technical_parity": {
+      "SZ:002961": 73.1,
+      "SZ:300400": 64.1,
+      "SZ:301571": 58.4
+    },
+    "parity_report": "samples/funnel/funnel-source-pg-2026-11-02-20261103075148/parity.md",
+    "evidence": "samples/funnel/funnel-source-pg-2026-11-02-20261103075148/result.json",
+    "blocked": [
+      "source 11-02 sector scores 83-93 unavailable; current member aggregate 57-60 causes capacity ordering difference",
+      "SH:688766 mixed QFQ versions and 8/28 13.9x anomaly",
+      "final watch set differs although technical and fundamental components match"
+    ],
+    "verified_on": "2026-11-03",
+    "fundamental_mode": "source_missing",
+    "fundamental_parity": {
+      "SZ:002961": 55.0,
+      "SZ:300400": 55.0,
+      "SZ:301571": 55.0
+    },
+    "signal_parity": {
+      "SZ:002961": "skip via capacity:profile_limit:mixed in full universe",
+      "SZ:300400": "skip via capacity:profile_limit:mixed",
+      "SZ:301571": "skip via capacity:profile_limit:mixed",
+      "SH:688766": "skip via QFQ quarantine"
+    }
+  },
+  "mongo_input_snapshot_parity_v4": {
+    "status": "technical_and_fundamental_parity_partial_signal",
+    "snapshot_id": "funnel-input-2026-11-02-parity-v4",
+    "as_of_date": "2026-11-02",
+    "stock_count": 493,
+    "signals": {
+      "buy": 0,
+      "watch": 4,
+      "skip": 489
+    },
+    "fundamental_mode": "source_missing",
+    "volume_ratio_mode": "neutral",
+    "technical_window": 100,
+    "technical_minimum_bars": 30,
+    "profile_mode": "neutral",
+    "amount_floor_yi": 1.5,
+    "parameter_snapshot": "QUANTAXIS/QAStrategy/funnel/parameters_source_scan_561.json",
+    "technical_parity": {
+      "SZ:002961": 73.1,
+      "SZ:300400": 64.1,
+      "SZ:301571": 58.4
+    },
+    "fundamental_parity": {
+      "SZ:002961": 55.0,
+      "SZ:300400": 55.0,
+      "SZ:301571": 55.0
+    },
+    "signal_parity": {
+      "SZ:002961": "watch matches source",
+      "SZ:300400": "skip via profile_limit",
+      "SZ:301571": "skip via profile_limit",
+      "SH:688766": "skip via QFQ quarantine"
+    },
+    "evidence": "samples/funnel/funnel-mongo-funnel-input-2026-11-02-parity-v4/result.json",
+    "blocked": [
+      "sector source 83-93 vs current 57-60 causes capacity ordering difference",
+      "SH:688766 mixed QFQ versions and 8/28 13.9x anomaly",
+      "northbound/dividend/turnover/float market value are zero in source_missing mode by design"
+    ],
+    "verified_on": "2026-11-03"
   }
 }

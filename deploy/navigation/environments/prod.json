@@ -1,0 +1,8 @@
+{
+  "environment": "prod",
+  "label": "35 · 正式门户",
+  "funnel_upstream": null,
+  "vpa_upstream": null,
+  "backend_upstream": "http://backend:18089",
+  "chanvpa_upstream": null
+}

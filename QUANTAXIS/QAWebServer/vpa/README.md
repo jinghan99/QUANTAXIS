@@ -2,7 +2,7 @@
 
 ## 职责、组件和执行链
 
-策略web子页面及HTTP适配，不在Handler中读写库或计算策略。实际组件/入口：`handlers.py / web/index.html / web/app.js / web/styles.css；vpa_routes`。
+策略web子页面及HTTP适配，不在Handler中读写库或计算策略。实际组件/入口：`handlers.py；vpa_routes(service, discovery, scanner)`。`GET /vpa/api/hot` 读取热门证券排序，`POST /vpa/api/views` 写入按日去重的查看回执；`GET /vpa/api/scans`、`GET /vpa/api/scans/latest` 读取全市场扫描批次与摘要（`timeframe=day|60min`），`POST /vpa/api/scans` 异步入队并返回 202；`POST /vpa/api/chart|preflight|analyze` 接受 `timeframe=day|60min`，60 分钟仅分析。以上都委托 `QASU/vpa/discovery.py`、`QASU/vpa/scan_repository.py` 与 `QAStrategy/vpa/scanner.py`，Handler 只做解析、参数校验和状态映射。`discovery`/`scanner` 未装配时返回 `503 unavailable`，不会伪造空列表或成功。
 
 由QAStrategy/vpa明确装配，输入经既定契约进入本包，输出交给下游。[主README](../../QAStrategy/vpa/README.md)索引完整调用链、参数、API与运行命令；[PROGRESS](../../QAStrategy/vpa/PROGRESS.md)记录实际状态、失败及证据。
 
@@ -22,4 +22,8 @@
 
 对应测试覆盖正常、异常、空数据及边界契约；全链路与真实运行核验见主README。验收须检查本职责输出和下游真实读回/页面，不能用构造样本证明真实行情或收益。
 
-2026-11-02：5项HTTP夹具通过；另在用户确认的临时18093进程完成真实HTTP/Mongo分析、回放、取消、幂等、导出及读回验收。Chrome显示保存读回已核验，198→197根回放通过，资金回测缺证据时禁用。临时进程240秒后自动退出，18092旧进程未重启，社区8080未接入。原文见本地samples/vpa/2026-11-02/unit-tests-fixes-01.log、http-mongo-fixes-01.json、chrome-fixes-01.json及save-readback-success-fixes-01.png。完整目标未完成项见PROGRESS；生产部署/实盘/完整项目回归未验证。
+2026-11-05：HTTP夹具测试通过，`chart` 响应已核验包含 `outlook.alerts`、`outlook.horizon_forecasts` 和 `outlook.probability`；概率为基准回退时明确返回 `no_validated_edge_base_rate`。历史 18093 真实HTTP/Mongo分析、回放、取消、幂等、导出及读回验收保留；18092旧进程、社区8080接入和生产部署未在本批执行。完整目标未完成项见PROGRESS；真实资金回测/历史PIT/实盘未验证。
+
+2026-11-08：新增 `hot` / `views` 夹具测试（正常、参数越界、非法证券、视图回执），`test_api` 6 项通过；`chart` 响应新增 `security_name`、`security_source`、`latest_raw`、`snapshot_latest_date`。真实 18089 端点需重启后端并授权后再验收。
+
+2026-11-09：新增 `scans` 端点与夹具测试（批次、最新摘要、单证券历史、提交 202、未知字段 400、未知批次 404）；真实 18089 已验证 `GET /vpa/api/scans`、`GET /vpa/api/scans/latest?sort=attention`、`POST /vpa/api/scans`；并发扫描返回 409。`chart` 返回 `snapshot_kind=canonical`，默认结束日跟随最新已收盘交易日。全市场扫描完成：`5579` 只、`failed=0`、`unavailable=1000`，批次与逐证券摘要可读回。

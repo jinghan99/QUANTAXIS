@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 import numpy as np
 import pandas as pd
-from .support import PARAMETERS, ROOT, INDICATORS, SCORING, FunnelScanner, context, market, stock
+from .support import PARAMETERS, ROOT, SOURCE, INDICATORS, SCORING, FunnelScanner, context, market, stock
 RuleCore = SCORING.RuleCore
 fundamental_score = SCORING.fundamental_score
 market_risk = SCORING.market_risk
@@ -15,7 +15,6 @@ sector_score = SCORING.sector_score
 profile_from_bars = SCORING.profile_from_bars
 technical_score = SCORING.technical_score
 indicators = INDICATORS
-SOURCE = ROOT.parent / 'thousand-stock-strategies/backend/src'
 
 class ScoringTests(unittest.TestCase):
 

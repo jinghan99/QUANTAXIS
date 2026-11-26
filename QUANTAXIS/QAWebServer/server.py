@@ -36,6 +36,13 @@ from QUANTAXIS.QAWebServer.schedulehandler import (QAScheduleQuery,
                                                    QASchedulerHandler,
                                                    init_scheduler)
 from QUANTAXIS.QAWebServer.qifiserver import QAQIFI_Handler, QAQIFIS_Handler, QAQIFIS_REALTIME_Handler
+from QUANTAXIS.QAWebServer.chanhandler import (ChanAccountOpsHandler,
+                                              ChanScoreHandler, ChanCoverageHandler,
+                                              ChanChartHandler, ChanDemoHandler,
+                                              ChanHotHandler, ChanInsightHandler,
+                                              ChanRankHandler, ChanReplayHandler,
+                                              ChanTableHandler,
+                                              ChanWatchlistHandler)
 from tornado.options import (define, options, parse_command_line,
                              parse_config_file)
 from tornado.web import Application, RequestHandler, authenticated
@@ -97,12 +104,23 @@ handlers = [
     (r"/qifi", QAQIFI_Handler),
     (r"/qifis", QAQIFIS_Handler),
     (r"/qifirealtime", QAQIFIS_REALTIME_Handler),
+    (r"/chan/demo", ChanDemoHandler),
+    (r"/chan/chart", ChanChartHandler),
+    (r"/chan/insight", ChanInsightHandler),
+    (r"/chan/replay", ChanReplayHandler),
+    (r"/chan/rank", ChanRankHandler),
+    (r"/chan/account-ops", ChanAccountOpsHandler),
+    (r"/chan/score", ChanScoreHandler),
+    (r"/chan/coverage", ChanCoverageHandler),
+    (r"/chan/table", ChanTableHandler),
+    (r"/chan/hot", ChanHotHandler),
+    (r"/chan/watchlist", ChanWatchlistHandler),
     (r"/user", QAUserhander)
 
 ]
 
 
-def main():
+def main(job_setup=None):
     asyncio.set_event_loop(asyncio.new_event_loop())
     define("port", default=18089, type=int, help="服务器监听端口号")
 
@@ -113,16 +131,20 @@ def main():
     port = options.port
     address = options.address
     scheduler = init_scheduler()
+    if job_setup is not None:
+        job_setup(scheduler)
 
     start_server(handlers, address, port)
 
 
 def start_server(handlers, address='0.0.0.0', port=18089):
     development = os.getenv('QUANTAXIS_ENV', 'dev') != 'prod'
+    autoreload_setting = os.getenv('QUANTAXIS_AUTORELOAD', '0').strip().lower()
+    autoreload = development and autoreload_setting not in ('0', 'false', 'no', 'off')
     apps = Application(
         handlers=handlers,
         debug=development,
-        autoreload=development,
+        autoreload=autoreload,
         compress_response=True
     )
     

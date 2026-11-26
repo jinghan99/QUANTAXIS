@@ -1,0 +1,519 @@
+{
+  "generated": "2026-11-10",
+  "cells": {
+    "ALL-2020": {
+      "symbols": 183,
+      "bench_return": 0.029437,
+      "variants": {
+        "0": {
+          "return": 1.508965,
+          "mdd": 0.114868,
+          "calmar": 13.137,
+          "round_trips": 311,
+          "win_rate": 0.4662,
+          "excess": 1.479528
+        },
+        "1": {
+          "return": 0.883517,
+          "mdd": 0.14368,
+          "calmar": 6.149,
+          "round_trips": 261,
+          "win_rate": 0.4559,
+          "excess": 0.85408
+        },
+        "2": {
+          "return": 1.051012,
+          "mdd": 0.141707,
+          "calmar": 7.417,
+          "round_trips": 294,
+          "win_rate": 0.4456,
+          "excess": 1.021575
+        },
+        "3": {
+          "return": 1.411279,
+          "mdd": 0.134094,
+          "calmar": 10.525,
+          "round_trips": 297,
+          "win_rate": 0.4613,
+          "excess": 1.381842
+        },
+        "5": {
+          "return": 1.326974,
+          "mdd": 0.143186,
+          "calmar": 9.268,
+          "round_trips": 300,
+          "win_rate": 0.4733,
+          "excess": 1.297537
+        }
+      }
+    },
+    "ALL-2022": {
+      "symbols": 183,
+      "bench_return": 0.032234,
+      "variants": {
+        "0": {
+          "return": 0.994696,
+          "mdd": 0.109434,
+          "calmar": 9.089,
+          "round_trips": 204,
+          "win_rate": 0.4559,
+          "excess": 0.962462
+        },
+        "1": {
+          "return": 0.695464,
+          "mdd": 0.134257,
+          "calmar": 5.18,
+          "round_trips": 165,
+          "win_rate": 0.4788,
+          "excess": 0.66323
+        },
+        "2": {
+          "return": 0.916044,
+          "mdd": 0.138658,
+          "calmar": 6.607,
+          "round_trips": 187,
+          "win_rate": 0.4599,
+          "excess": 0.88381
+        },
+        "3": {
+          "return": 0.906226,
+          "mdd": 0.136394,
+          "calmar": 6.644,
+          "round_trips": 189,
+          "win_rate": 0.4444,
+          "excess": 0.873992
+        },
+        "5": {
+          "return": 1.007919,
+          "mdd": 0.146037,
+          "calmar": 6.902,
+          "round_trips": 199,
+          "win_rate": 0.4673,
+          "excess": 0.975685
+        }
+      }
+    },
+    "SH60-2020": {
+      "symbols": 191,
+      "bench_return": 0.089225,
+      "variants": {
+        "0": {
+          "return": 1.521334,
+          "mdd": 0.127825,
+          "calmar": 11.902,
+          "round_trips": 274,
+          "win_rate": 0.4745,
+          "excess": 1.432108
+        },
+        "1": {
+          "return": 1.092559,
+          "mdd": 0.122029,
+          "calmar": 8.953,
+          "round_trips": 250,
+          "win_rate": 0.444,
+          "excess": 1.003333
+        },
+        "2": {
+          "return": 1.087928,
+          "mdd": 0.110902,
+          "calmar": 9.81,
+          "round_trips": 277,
+          "win_rate": 0.4404,
+          "excess": 0.998703
+        },
+        "3": {
+          "return": 1.450122,
+          "mdd": 0.113065,
+          "calmar": 12.826,
+          "round_trips": 275,
+          "win_rate": 0.4582,
+          "excess": 1.360897
+        },
+        "5": {
+          "return": 1.433872,
+          "mdd": 0.12018,
+          "calmar": 11.931,
+          "round_trips": 270,
+          "win_rate": 0.4667,
+          "excess": 1.344647
+        }
+      }
+    },
+    "SH60-2022": {
+      "symbols": 191,
+      "bench_return": 0.070413,
+      "variants": {
+        "0": {
+          "return": 0.943796,
+          "mdd": 0.109406,
+          "calmar": 8.627,
+          "round_trips": 186,
+          "win_rate": 0.4839,
+          "excess": 0.873383
+        },
+        "1": {
+          "return": 0.942929,
+          "mdd": 0.101785,
+          "calmar": 9.264,
+          "round_trips": 163,
+          "win_rate": 0.4663,
+          "excess": 0.872516
+        },
+        "2": {
+          "return": 1.075557,
+          "mdd": 0.110893,
+          "calmar": 9.699,
+          "round_trips": 182,
+          "win_rate": 0.5,
+          "excess": 1.005144
+        },
+        "3": {
+          "return": 0.874111,
+          "mdd": 0.099954,
+          "calmar": 8.745,
+          "round_trips": 186,
+          "win_rate": 0.4731,
+          "excess": 0.803698
+        },
+        "5": {
+          "return": 0.998326,
+          "mdd": 0.109763,
+          "calmar": 9.095,
+          "round_trips": 185,
+          "win_rate": 0.4811,
+          "excess": 0.927913
+        }
+      }
+    },
+    "SZ00-2020": {
+      "symbols": 194,
+      "bench_return": 0.1279,
+      "variants": {
+        "0": {
+          "return": 1.887396,
+          "mdd": 0.134064,
+          "calmar": 14.078,
+          "round_trips": 289,
+          "win_rate": 0.4775,
+          "excess": 1.759496
+        },
+        "1": {
+          "return": 1.208683,
+          "mdd": 0.118638,
+          "calmar": 10.188,
+          "round_trips": 251,
+          "win_rate": 0.4701,
+          "excess": 1.080783
+        },
+        "2": {
+          "return": 1.634635,
+          "mdd": 0.124664,
+          "calmar": 13.112,
+          "round_trips": 285,
+          "win_rate": 0.4982,
+          "excess": 1.506735
+        },
+        "3": {
+          "return": 1.80276,
+          "mdd": 0.159887,
+          "calmar": 11.275,
+          "round_trips": 293,
+          "win_rate": 0.4744,
+          "excess": 1.67486
+        },
+        "5": {
+          "return": 1.908517,
+          "mdd": 0.148402,
+          "calmar": 12.86,
+          "round_trips": 295,
+          "win_rate": 0.4814,
+          "excess": 1.780616
+        }
+      }
+    },
+    "SZ00-2022": {
+      "symbols": 194,
+      "bench_return": 0.135294,
+      "variants": {
+        "0": {
+          "return": 1.396458,
+          "mdd": 0.142376,
+          "calmar": 9.808,
+          "round_trips": 188,
+          "win_rate": 0.516,
+          "excess": 1.261164
+        },
+        "1": {
+          "return": 1.047575,
+          "mdd": 0.118484,
+          "calmar": 8.841,
+          "round_trips": 164,
+          "win_rate": 0.5061,
+          "excess": 0.912281
+        },
+        "2": {
+          "return": 1.211467,
+          "mdd": 0.124715,
+          "calmar": 9.714,
+          "round_trips": 180,
+          "win_rate": 0.5167,
+          "excess": 1.076173
+        },
+        "3": {
+          "return": 1.308741,
+          "mdd": 0.146439,
+          "calmar": 8.937,
+          "round_trips": 187,
+          "win_rate": 0.5134,
+          "excess": 1.173447
+        },
+        "5": {
+          "return": 1.331333,
+          "mdd": 0.14231,
+          "calmar": 9.355,
+          "round_trips": 186,
+          "win_rate": 0.5161,
+          "excess": 1.196039
+        }
+      }
+    },
+    "CYB30-2020": {
+      "symbols": 195,
+      "bench_return": 0.123089,
+      "variants": {
+        "0": {
+          "return": 2.16275,
+          "mdd": 0.192482,
+          "calmar": 11.236,
+          "round_trips": 345,
+          "win_rate": 0.4638,
+          "excess": 2.039662
+        },
+        "1": {
+          "return": 1.596505,
+          "mdd": 0.162066,
+          "calmar": 9.851,
+          "round_trips": 290,
+          "win_rate": 0.4655,
+          "excess": 1.473417
+        },
+        "2": {
+          "return": 2.185047,
+          "mdd": 0.178272,
+          "calmar": 12.257,
+          "round_trips": 328,
+          "win_rate": 0.5,
+          "excess": 2.061958
+        },
+        "3": {
+          "return": 2.413738,
+          "mdd": 0.194749,
+          "calmar": 12.394,
+          "round_trips": 345,
+          "win_rate": 0.4899,
+          "excess": 2.290649
+        },
+        "5": {
+          "return": 2.709269,
+          "mdd": 0.176488,
+          "calmar": 15.351,
+          "round_trips": 343,
+          "win_rate": 0.481,
+          "excess": 2.58618
+        }
+      }
+    },
+    "CYB30-2022": {
+      "symbols": 195,
+      "bench_return": 0.06051,
+      "variants": {
+        "0": {
+          "return": 1.956348,
+          "mdd": 0.134911,
+          "calmar": 14.501,
+          "round_trips": 243,
+          "win_rate": 0.5185,
+          "excess": 1.895838
+        },
+        "1": {
+          "return": 1.572166,
+          "mdd": 0.116203,
+          "calmar": 13.529,
+          "round_trips": 188,
+          "win_rate": 0.516,
+          "excess": 1.511656
+        },
+        "2": {
+          "return": 1.880102,
+          "mdd": 0.130869,
+          "calmar": 14.366,
+          "round_trips": 221,
+          "win_rate": 0.5339,
+          "excess": 1.819592
+        },
+        "3": {
+          "return": 1.502932,
+          "mdd": 0.133185,
+          "calmar": 11.285,
+          "round_trips": 232,
+          "win_rate": 0.5043,
+          "excess": 1.442422
+        },
+        "5": {
+          "return": 1.878709,
+          "mdd": 0.132882,
+          "calmar": 14.138,
+          "round_trips": 243,
+          "win_rate": 0.5185,
+          "excess": 1.818199
+        }
+      }
+    },
+    "STAR68-2020": {
+      "symbols": 170,
+      "bench_return": 0.226859,
+      "variants": {
+        "0": {
+          "return": 3.412705,
+          "mdd": 0.142241,
+          "calmar": 23.992,
+          "round_trips": 362,
+          "win_rate": 0.5,
+          "excess": 3.185845
+        },
+        "1": {
+          "return": 1.561953,
+          "mdd": 0.174058,
+          "calmar": 8.974,
+          "round_trips": 294,
+          "win_rate": 0.4898,
+          "excess": 1.335093
+        },
+        "2": {
+          "return": 2.286121,
+          "mdd": 0.213146,
+          "calmar": 10.726,
+          "round_trips": 340,
+          "win_rate": 0.4853,
+          "excess": 2.059262
+        },
+        "3": {
+          "return": 2.53895,
+          "mdd": 0.170251,
+          "calmar": 14.913,
+          "round_trips": 356,
+          "win_rate": 0.486,
+          "excess": 2.312091
+        },
+        "5": {
+          "return": 3.476797,
+          "mdd": 0.150967,
+          "calmar": 23.03,
+          "round_trips": 363,
+          "win_rate": 0.4986,
+          "excess": 3.249938
+        }
+      }
+    },
+    "STAR68-2022": {
+      "symbols": 170,
+      "bench_return": 0.238947,
+      "variants": {
+        "0": {
+          "return": 2.796067,
+          "mdd": 0.159522,
+          "calmar": 17.528,
+          "round_trips": 248,
+          "win_rate": 0.5121,
+          "excess": 2.55712
+        },
+        "1": {
+          "return": 1.571528,
+          "mdd": 0.119413,
+          "calmar": 13.16,
+          "round_trips": 188,
+          "win_rate": 0.5266,
+          "excess": 1.332581
+        },
+        "2": {
+          "return": 2.531086,
+          "mdd": 0.111572,
+          "calmar": 22.686,
+          "round_trips": 222,
+          "win_rate": 0.536,
+          "excess": 2.292139
+        },
+        "3": {
+          "return": 2.411292,
+          "mdd": 0.123637,
+          "calmar": 19.503,
+          "round_trips": 240,
+          "win_rate": 0.5208,
+          "excess": 2.172345
+        },
+        "5": {
+          "return": 3.046706,
+          "mdd": 0.141553,
+          "calmar": 21.523,
+          "round_trips": 248,
+          "win_rate": 0.5161,
+          "excess": 2.807759
+        }
+      }
+    }
+  },
+  "summary": {
+    "0": {
+      "cells": 10,
+      "return_min": 0.943796,
+      "return_median": 1.704365,
+      "excess_min": 0.873383,
+      "excess_median": 1.619512,
+      "beat_benchmark": 10,
+      "mdd_max": 0.192482
+    },
+    "1": {
+      "cells": 10,
+      "return_min": 0.695464,
+      "return_median": 1.150621,
+      "excess_min": 0.66323,
+      "excess_median": 1.042058,
+      "beat_benchmark": 10,
+      "mdd_max": 0.174058
+    },
+    "2": {
+      "cells": 10,
+      "return_min": 0.916044,
+      "return_median": 1.423051,
+      "excess_min": 0.88381,
+      "excess_median": 1.291454,
+      "beat_benchmark": 10,
+      "mdd_max": 0.213146
+    },
+    "3": {
+      "cells": 10,
+      "return_min": 0.874111,
+      "return_median": 1.476527,
+      "excess_min": 0.803698,
+      "excess_median": 1.412132,
+      "beat_benchmark": 10,
+      "mdd_max": 0.194749
+    },
+    "5": {
+      "cells": 10,
+      "return_min": 0.998326,
+      "return_median": 1.65629,
+      "excess_min": 0.927913,
+      "excess_median": 1.562631,
+      "beat_benchmark": 10,
+      "mdd_max": 0.176488
+    }
+  },
+  "caps": [
+    0,
+    1,
+    2,
+    3,
+    5
+  ]
+}

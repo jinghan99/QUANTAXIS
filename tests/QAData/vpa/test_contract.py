@@ -62,7 +62,7 @@ def with_bar(stock, index=-1, **changes):
 class ParameterTests(unittest.TestCase):
     def test_snapshot_is_explicit_immutable_and_hashed(self):
         p = VPAParameters.load()
-        self.assertEqual(p.version, "vpa_v1")
+        self.assertEqual(p.version, "vpa_v2")
         self.assertEqual(p.evaluation_horizons, (5, 10, 20))
         self.assertEqual(len(p.hash), 64)
         changed = p.snapshot
@@ -108,9 +108,15 @@ class ContractTests(unittest.TestCase):
         self.assertIn(result.status, ("completed", "partial"))
         self.assertFalse(result.production_eligible)
         self.assertFalse(result.executable)
-        self.assertIsNone(result.outlook["probability"])
+        probability = result.outlook["probability"]
+        self.assertEqual(probability["model"], "base_rate")
+        self.assertEqual(probability["predictive_status"], "no_validated_edge_base_rate")
+        self.assertEqual(probability["edge"], 0.0)
         self.assertIsNone(result.outlook["expected_return"])
-        self.assertIsNone(result.outlook["horizon_forecasts"])
+        forecasts = result.outlook["horizon_forecasts"]
+        self.assertEqual(set(forecasts), {"5", "10", "20"})
+        self.assertTrue(all(item["basis"] == "base_rate" for item in forecasts.values()))
+        self.assertEqual(result.outlook["validation_status"], "no_validated_edge_base_rate")
         self.assertIn("量价合约测试", json.dumps(result.to_dict(), ensure_ascii=False, allow_nan=False))
 
     def test_missing_or_unverified_evidence_cannot_produce_outlook(self):

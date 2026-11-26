@@ -12,11 +12,10 @@ import tempfile
 import unittest
 import numpy as np
 import pandas as pd
-from .support import PACKAGES, ROOT, PARAMETERS, DAY, INDICATORS, FEATURES, InputUnavailable, context, evidence, stock
+from .support import PACKAGES, ROOT, SOURCE, PARAMETERS, DAY, INDICATORS, FEATURES, InputUnavailable, context, evidence, stock
 from run._funnel_packages import component
 MODEL_SOURCE = component(PACKAGES, 'QAFetch', 'model')
 MODEL = component(PACKAGES, 'QAStrategy', 'model')
-SOURCE = ROOT.parent / 'thousand-stock-strategies/backend/src'
 
 class ModelTests(unittest.TestCase):
 

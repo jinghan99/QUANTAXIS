@@ -19,14 +19,29 @@ class VPAParameters:
     minimum_bars: int
     maximum_bars: int
     context_window: int
+    zone_lookback: int
     pivot_left: int
     pivot_right: int
     zone_minimum_touches: int
     zone_tolerance_atr: float
     consolidation_minimum_bars: int
     consolidation_maximum_width_atr: float
+    consolidation_maximum_volume_ratio: float
     confirmation_bars: int
     event_lookback: int
+    divergence_window: int
+    divergence_volume_ratio: float
+    sequence_window: int
+    volume_profile_window: int
+    volume_profile_bins: int
+    minimum_forecast_samples: int
+    forecast_shrinkage: float
+    minimum_oos_samples: int
+    minimum_oos_skill: float
+    minimum_oos_t: float
+    logistic_l2: float
+    logistic_iterations: int
+    logistic_refit_interval: int
     high_volume_ratio: float
     ultra_volume_ratio: float
     low_volume_ratio: float
@@ -47,8 +62,11 @@ class VPAParameters:
         require_text(self.version, "parameter version")
         integer_keys = (
             "normalization_window", "atr_window", "minimum_bars", "maximum_bars",
-            "context_window", "pivot_left", "pivot_right", "zone_minimum_touches",
-            "consolidation_minimum_bars", "confirmation_bars", "event_lookback",
+            "context_window", "zone_lookback", "pivot_left", "pivot_right",
+            "zone_minimum_touches", "consolidation_minimum_bars", "confirmation_bars",
+            "event_lookback", "divergence_window", "sequence_window",
+            "volume_profile_window", "volume_profile_bins", "minimum_forecast_samples",
+            "minimum_oos_samples", "logistic_iterations", "logistic_refit_interval",
         )
         for key in integer_keys:
             if type(getattr(self, key)) is not int or getattr(self, key) < 1:
@@ -73,15 +91,31 @@ class VPAParameters:
         if (self.long_wick_fraction >= 1 or self.doji_wick_fraction >= 0.5
                 or self.zone_tolerance_atr > 2 or self.turnover_price_tolerance >= 1
                 or self.adjustment_relative_tolerance >= 0.01
-                or self.wide_spread_ratio <= 1 or self.narrow_body_ratio >= 1):
+                or self.wide_spread_ratio <= 1 or self.narrow_body_ratio >= 1
+                or self.consolidation_maximum_volume_ratio <= 0
+                or not 0 < self.divergence_volume_ratio < 1):
             raise InputUnavailable("parameters: invalid shape or quality tolerance")
+        if not 5 <= self.volume_profile_bins <= 200 or self.minimum_forecast_samples < 3:
+            raise InputUnavailable("parameters: invalid volume profile or forecast bounds")
+        if (self.forecast_shrinkage <= 0 or self.logistic_l2 < 0
+                or not 0 <= self.minimum_oos_skill < 1 or self.minimum_oos_t < 0
+                or not 3 <= self.minimum_oos_samples <= self.maximum_bars
+                or not 50 <= self.logistic_iterations <= 5000
+                or not 1 <= self.logistic_refit_interval <= 500):
+            raise InputUnavailable("parameters: invalid forecast regularization bounds")
         required = max(self.normalization_window + 1, self.atr_window + 2,
-                       self.context_window + self.pivot_left + self.pivot_right + 1)
+                       self.context_window + self.pivot_left + self.pivot_right + 1,
+                       self.divergence_window + 2, self.sequence_window + 2,
+                       self.volume_profile_window + 2)
         if (not required <= self.minimum_bars <= self.maximum_bars <= 2000
                 or self.zone_minimum_touches < 2
+                or self.zone_lookback > self.maximum_bars
                 or self.consolidation_minimum_bars > self.context_window
                 or self.event_lookback > self.context_window
-                or self.confirmation_bars > self.context_window):
+                or self.confirmation_bars > self.context_window
+                or self.divergence_window > self.context_window
+                or self.sequence_window > self.context_window
+                or self.volume_profile_window > self.context_window):
             raise InputUnavailable("parameters: inconsistent history or resource bounds")
 
     @classmethod
@@ -96,7 +130,7 @@ class VPAParameters:
 
     @classmethod
     def load(cls, path: Path | None = None) -> VPAParameters:
-        snapshot = path if path is not None else Path(__file__).with_name("parameters_v1.json")
+        snapshot = path if path is not None else Path(__file__).with_name("parameters_v2.json")
         return cls.from_mapping(json.loads(snapshot.read_text(encoding="utf-8")))
 
     @property

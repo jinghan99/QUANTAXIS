@@ -1,0 +1,299 @@
+{
+  "generated": "2026-11-15T15:20:50",
+  "scope": {
+    "start": "2020-01-02",
+    "end": "2026-11-13",
+    "listed_requested": 30,
+    "archived_requested": 231,
+    "symbols_analyzed": 232,
+    "archived_used": 202,
+    "skipped": 29,
+    "skipped_sample": [
+      "SH600069",
+      "SH600074",
+      "SH600175",
+      "SH600240",
+      "SH600317",
+      "SH600485",
+      "SH600614",
+      "SH600634",
+      "SH600677",
+      "SH600701",
+      "SH600891",
+      "SH601558",
+      "SZ000018",
+      "SZ000760",
+      "SZ000939",
+      "SZ002220",
+      "SZ002260",
+      "SZ002359",
+      "SZ002450",
+      "SZ002509"
+    ]
+  },
+  "reports": {
+    "no_capacity": {
+      "metrics": {
+        "total_return": -0.195242,
+        "max_drawdown": 0.217624,
+        "calmar": -0.897,
+        "round_trips": 45,
+        "win_rate": 0.2667,
+        "profit_factor": 0.243
+      },
+      "rejections": 0,
+      "rejection_reasons": {},
+      "full": {
+        "status": "available",
+        "trades": 45,
+        "clusters": 28,
+        "win_rate": 0.2667,
+        "win_rate_ci": [
+          0.14893617,
+          0.39130435
+        ],
+        "mean_return": -0.048193,
+        "mean_ci": [
+          -0.06824139,
+          -0.0278226
+        ],
+        "profit_factor": 0.2489
+      },
+      "drop_top1": {
+        "status": "available",
+        "trades": 44,
+        "clusters": 28,
+        "win_rate": 0.25,
+        "win_rate_ci": [
+          0.13513514,
+          0.37837838
+        ],
+        "mean_return": -0.053106,
+        "mean_ci": [
+          -0.07241519,
+          -0.03488901
+        ],
+        "profit_factor": 0.1907
+      },
+      "drop_top5": {
+        "status": "available",
+        "trades": 42,
+        "clusters": 28,
+        "win_rate": 0.2143,
+        "win_rate_ci": [
+          0.11111111,
+          0.33333333
+        ],
+        "mean_return": -0.060359,
+        "mean_ci": [
+          -0.07916119,
+          -0.04169587
+        ],
+        "profit_factor": 0.122
+      }
+    },
+    "capacity_5pct": {
+      "metrics": {
+        "total_return": -0.196632,
+        "max_drawdown": 0.218931,
+        "calmar": -0.898,
+        "round_trips": 45,
+        "win_rate": 0.2667,
+        "profit_factor": 0.241
+      },
+      "rejections": 0,
+      "rejection_reasons": {},
+      "full": {
+        "status": "available",
+        "trades": 45,
+        "clusters": 28,
+        "win_rate": 0.2667,
+        "win_rate_ci": [
+          0.14893617,
+          0.39130435
+        ],
+        "mean_return": -0.048569,
+        "mean_ci": [
+          -0.06863571,
+          -0.02812994
+        ],
+        "profit_factor": 0.2469
+      },
+      "drop_top1": {
+        "status": "available",
+        "trades": 44,
+        "clusters": 28,
+        "win_rate": 0.25,
+        "win_rate_ci": [
+          0.13513514,
+          0.37837838
+        ],
+        "mean_return": -0.05349,
+        "mean_ci": [
+          -0.07277425,
+          -0.03515578
+        ],
+        "profit_factor": 0.1891
+      },
+      "drop_top5": {
+        "status": "available",
+        "trades": 42,
+        "clusters": 28,
+        "win_rate": 0.2143,
+        "win_rate_ci": [
+          0.11111111,
+          0.33333333
+        ],
+        "mean_return": -0.060753,
+        "mean_ci": [
+          -0.07958463,
+          -0.0420769
+        ],
+        "profit_factor": 0.1208
+      }
+    },
+    "reduce_50": {
+      "metrics": {
+        "total_return": -0.193117,
+        "max_drawdown": 0.214708,
+        "calmar": -0.899,
+        "round_trips": 49,
+        "win_rate": 0.2449,
+        "profit_factor": 0.245
+      },
+      "rejections": 0,
+      "rejection_reasons": {},
+      "full": {
+        "status": "available",
+        "trades": 49,
+        "clusters": 28,
+        "win_rate": 0.2449,
+        "win_rate_ci": [
+          0.13793103,
+          0.35714286
+        ],
+        "mean_return": -0.048639,
+        "mean_ci": [
+          -0.06733583,
+          -0.03007746
+        ],
+        "profit_factor": 0.2312
+      },
+      "drop_top1": {
+        "status": "available",
+        "trades": 48,
+        "clusters": 28,
+        "win_rate": 0.2292,
+        "win_rate_ci": [
+          0.125,
+          0.34042553
+        ],
+        "mean_return": -0.053151,
+        "mean_ci": [
+          -0.07072102,
+          -0.03667354
+        ],
+        "profit_factor": 0.177
+      },
+      "drop_top5": {
+        "status": "available",
+        "trades": 46,
+        "clusters": 28,
+        "win_rate": 0.1957,
+        "win_rate_ci": [
+          0.10204082,
+          0.30232558
+        ],
+        "mean_return": -0.059768,
+        "mean_ci": [
+          -0.07667609,
+          -0.04286932
+        ],
+        "profit_factor": 0.1131
+      }
+    },
+    "reduce_30": {
+      "metrics": {
+        "total_return": -0.194536,
+        "max_drawdown": 0.216433,
+        "calmar": -0.899,
+        "round_trips": 49,
+        "win_rate": 0.2449,
+        "profit_factor": 0.243
+      },
+      "rejections": 0,
+      "rejection_reasons": {},
+      "full": {
+        "status": "available",
+        "trades": 49,
+        "clusters": 28,
+        "win_rate": 0.2449,
+        "win_rate_ci": [
+          0.13793103,
+          0.35714286
+        ],
+        "mean_return": -0.048639,
+        "mean_ci": [
+          -0.06734148,
+          -0.0300738
+        ],
+        "profit_factor": 0.2312
+      },
+      "drop_top1": {
+        "status": "available",
+        "trades": 48,
+        "clusters": 28,
+        "win_rate": 0.2292,
+        "win_rate_ci": [
+          0.125,
+          0.34042553
+        ],
+        "mean_return": -0.053152,
+        "mean_ci": [
+          -0.07072297,
+          -0.03667185
+        ],
+        "profit_factor": 0.177
+      },
+      "drop_top5": {
+        "status": "available",
+        "trades": 46,
+        "clusters": 28,
+        "win_rate": 0.1957,
+        "win_rate_ci": [
+          0.10204082,
+          0.30232558
+        ],
+        "mean_return": -0.059769,
+        "mean_ci": [
+          -0.07667878,
+          -0.04286944
+        ],
+        "profit_factor": 0.1131
+      }
+    }
+  },
+  "persistence": {
+    "mode": "incremental",
+    "superseded_signals": 691
+  },
+  "verdict_ci_lower_above_zero": {
+    "no_capacity:full": false,
+    "no_capacity:drop_top1": false,
+    "no_capacity:drop_top5": false,
+    "capacity_5pct:full": false,
+    "capacity_5pct:drop_top1": false,
+    "capacity_5pct:drop_top5": false,
+    "reduce_50:full": false,
+    "reduce_50:drop_top1": false,
+    "reduce_50:drop_top5": false,
+    "reduce_30:full": false,
+    "reduce_30:drop_top1": false,
+    "reduce_30:drop_top5": false
+  },
+  "notes": [
+    "退市标的最后价格继续估值，未结算退市损失 → 结果仍偏乐观",
+    "归档代码无名称，不影响统计",
+    "股票池 = 当前样本 30 只 + 有行情的归档代码，非全市场"
+  ]
+}

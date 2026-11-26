@@ -1,0 +1,468 @@
+{
+  "generated": "2026-11-10",
+  "cells": {
+    "ALL_2020": {
+      "symbols": 183,
+      "benchmark": 0.029437,
+      "baseline": {
+        "return": 1.508965,
+        "mdd": 0.114868,
+        "calmar": 13.137,
+        "round_trips": 311
+      },
+      "concentration": {
+        "top1": {
+          "k": 3,
+          "pnl_share": 0.2696,
+          "return": 1.478508,
+          "mdd": 0.114868,
+          "calmar": 12.871,
+          "excess": 1.449071
+        },
+        "top5": {
+          "k": 16,
+          "pnl_share": 0.7484,
+          "return": 0.760269,
+          "mdd": 0.13573,
+          "calmar": 5.601,
+          "excess": 0.730832
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 311,
+        "median": 1.140442,
+        "p05": 0.5742,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 1.560642,
+        "p05": 1.236912,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2023": 0.19493,
+        "2024": 0.412621,
+        "2025": 0.314543,
+        "2026": 0.130711
+      }
+    },
+    "ALL_2022": {
+      "symbols": 183,
+      "benchmark": 0.032234,
+      "baseline": {
+        "return": 0.994696,
+        "mdd": 0.109434,
+        "calmar": 9.089,
+        "round_trips": 204
+      },
+      "concentration": {
+        "top1": {
+          "k": 2,
+          "pnl_share": 0.2423,
+          "return": 1.074227,
+          "mdd": 0.102457,
+          "calmar": 10.485,
+          "excess": 1.041993
+        },
+        "top5": {
+          "k": 10,
+          "pnl_share": 0.7,
+          "return": 0.657492,
+          "mdd": 0.102117,
+          "calmar": 6.439,
+          "excess": 0.625258
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 204,
+        "median": 0.743476,
+        "p05": 0.297238,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 1.22264,
+        "p05": 0.893004,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2024": 0.419739,
+        "2025": 0.280676,
+        "2026": 0.097057
+      }
+    },
+    "SH60_2020": {
+      "symbols": 191,
+      "benchmark": 0.089225,
+      "baseline": {
+        "return": 1.521334,
+        "mdd": 0.127825,
+        "calmar": 11.902,
+        "round_trips": 274
+      },
+      "concentration": {
+        "top1": {
+          "k": 3,
+          "pnl_share": 0.245,
+          "return": 0.967694,
+          "mdd": 0.130311,
+          "calmar": 7.426,
+          "excess": 0.878469
+        },
+        "top5": {
+          "k": 14,
+          "pnl_share": 0.6963,
+          "return": 0.370863,
+          "mdd": 0.171498,
+          "calmar": 2.162,
+          "excess": 0.281638
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 274,
+        "median": 1.177346,
+        "p05": 0.545978,
+        "p_beat": 0.999
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 1.260454,
+        "p05": 0.83875,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2023": 0.108156,
+        "2024": 0.634966,
+        "2025": 0.162305,
+        "2026": 0.197294
+      }
+    },
+    "SH60_2022": {
+      "symbols": 191,
+      "benchmark": 0.070413,
+      "baseline": {
+        "return": 0.943796,
+        "mdd": 0.109406,
+        "calmar": 8.627,
+        "round_trips": 186
+      },
+      "concentration": {
+        "top1": {
+          "k": 2,
+          "pnl_share": 0.239,
+          "return": 0.543017,
+          "mdd": 0.140046,
+          "calmar": 3.877,
+          "excess": 0.472604
+        },
+        "top5": {
+          "k": 9,
+          "pnl_share": 0.6249,
+          "return": 0.405343,
+          "mdd": 0.165233,
+          "calmar": 2.453,
+          "excess": 0.33493
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 186,
+        "median": 0.732663,
+        "p05": 0.331255,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 0.907392,
+        "p05": 0.655082,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2024": 0.453807,
+        "2025": 0.130299,
+        "2026": 0.182907
+      }
+    },
+    "SZ00_2020": {
+      "symbols": 194,
+      "benchmark": 0.1279,
+      "baseline": {
+        "return": 1.887396,
+        "mdd": 0.134064,
+        "calmar": 14.078,
+        "round_trips": 289
+      },
+      "concentration": {
+        "top1": {
+          "k": 3,
+          "pnl_share": 0.3431,
+          "return": 1.508177,
+          "mdd": 0.147367,
+          "calmar": 10.234,
+          "excess": 1.380277
+        },
+        "top5": {
+          "k": 14,
+          "pnl_share": 0.7771,
+          "return": 1.100286,
+          "mdd": 0.203185,
+          "calmar": 5.415,
+          "excess": 0.972386
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 289,
+        "median": 1.369465,
+        "p05": 0.657697,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 2.205209,
+        "p05": 1.55693,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2023": 0.167658,
+        "2024": 0.478948,
+        "2025": 0.659197,
+        "2026": 0.007721
+      }
+    },
+    "SZ00_2022": {
+      "symbols": 194,
+      "benchmark": 0.135294,
+      "baseline": {
+        "return": 1.396458,
+        "mdd": 0.142376,
+        "calmar": 9.808,
+        "round_trips": 188
+      },
+      "concentration": {
+        "top1": {
+          "k": 2,
+          "pnl_share": 0.3124,
+          "return": 1.128458,
+          "mdd": 0.134338,
+          "calmar": 8.4,
+          "excess": 0.993164
+        },
+        "top5": {
+          "k": 9,
+          "pnl_share": 0.7376,
+          "return": 0.794702,
+          "mdd": 0.169861,
+          "calmar": 4.679,
+          "excess": 0.659408
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 188,
+        "median": 1.009607,
+        "p05": 0.501035,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 1.711229,
+        "p05": 1.306316,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2024": 0.402241,
+        "2025": 0.729389,
+        "2026": -0.011778
+      }
+    },
+    "CYB30_2020": {
+      "symbols": 195,
+      "benchmark": 0.123089,
+      "baseline": {
+        "return": 2.16275,
+        "mdd": 0.192482,
+        "calmar": 11.236,
+        "round_trips": 345
+      },
+      "concentration": {
+        "top1": {
+          "k": 3,
+          "pnl_share": 0.2232,
+          "return": 1.920497,
+          "mdd": 0.192482,
+          "calmar": 9.978,
+          "excess": 1.797409
+        },
+        "top5": {
+          "k": 17,
+          "pnl_share": 0.8457,
+          "return": 0.986539,
+          "mdd": 0.187175,
+          "calmar": 5.271,
+          "excess": 0.863451
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 345,
+        "median": 1.455894,
+        "p05": 0.632113,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 2.252814,
+        "p05": 1.648409,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2023": 0.320571,
+        "2024": 0.224713,
+        "2025": 0.851637,
+        "2026": 0.05612
+      }
+    },
+    "CYB30_2022": {
+      "symbols": 195,
+      "benchmark": 0.06051,
+      "baseline": {
+        "return": 1.956348,
+        "mdd": 0.134911,
+        "calmar": 14.501,
+        "round_trips": 243
+      },
+      "concentration": {
+        "top1": {
+          "k": 2,
+          "pnl_share": 0.1588,
+          "return": 1.773771,
+          "mdd": 0.134911,
+          "calmar": 13.148,
+          "excess": 1.713262
+        },
+        "top5": {
+          "k": 12,
+          "pnl_share": 0.6574,
+          "return": 1.139637,
+          "mdd": 0.152974,
+          "calmar": 7.45,
+          "excess": 1.079127
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 243,
+        "median": 1.388272,
+        "p05": 0.67502,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 1.89761,
+        "p05": 1.489679,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2024": 0.453422,
+        "2025": 0.910329,
+        "2026": 0.064769
+      }
+    },
+    "STAR68_2020": {
+      "symbols": 170,
+      "benchmark": 0.226859,
+      "baseline": {
+        "return": 3.412705,
+        "mdd": 0.142241,
+        "calmar": 23.992,
+        "round_trips": 362
+      },
+      "concentration": {
+        "top1": {
+          "k": 4,
+          "pnl_share": 0.3014,
+          "return": 2.313177,
+          "mdd": 0.147276,
+          "calmar": 15.706,
+          "excess": 2.086318
+        },
+        "top5": {
+          "k": 18,
+          "pnl_share": 0.8031,
+          "return": 1.271651,
+          "mdd": 0.18229,
+          "calmar": 6.976,
+          "excess": 1.044791
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 362,
+        "median": 2.300246,
+        "p05": 1.214245,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 2.720602,
+        "p05": 2.073583,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2023": 0.078988,
+        "2024": 0.620011,
+        "2025": 0.871307,
+        "2026": 0.349042
+      }
+    },
+    "STAR68_2022": {
+      "symbols": 170,
+      "benchmark": 0.238947,
+      "baseline": {
+        "return": 2.796067,
+        "mdd": 0.159522,
+        "calmar": 17.528,
+        "round_trips": 248
+      },
+      "concentration": {
+        "top1": {
+          "k": 2,
+          "pnl_share": 0.2252,
+          "return": 2.202632,
+          "mdd": 0.159522,
+          "calmar": 13.808,
+          "excess": 1.963685
+        },
+        "top5": {
+          "k": 12,
+          "pnl_share": 0.6675,
+          "return": 1.296665,
+          "mdd": 0.163284,
+          "calmar": 7.941,
+          "excess": 1.057718
+        }
+      },
+      "trade_bootstrap": {
+        "trades": 248,
+        "median": 1.907625,
+        "p05": 0.988645,
+        "p_beat": 1.0
+      },
+      "symbol_bootstrap": {
+        "draws": 50,
+        "median": 2.604544,
+        "p05": 2.000938,
+        "p_beat": 1.0
+      },
+      "yearly": {
+        "2024": 0.589089,
+        "2025": 0.816876,
+        "2026": 0.314803
+      }
+    }
+  },
+  "summary": {
+    "cells": 10,
+    "top5_excess_min": 0.281638,
+    "top5_beats_benchmark": 10,
+    "top5_calmar_min": 2.162,
+    "p_beat_min": 1.0,
+    "years_positive_all": false
+  }
+}

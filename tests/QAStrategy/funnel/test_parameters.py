@@ -11,13 +11,27 @@ parameter_hash = PARAMETER_MODULE.parameter_hash
 
 
 class ParameterTests(unittest.TestCase):
-    def test_source_version_and_explicit_missing_domain_provenance(self):
+    def test_source_parity_version_and_complete_domain_provenance(self):
         p = FunnelParameters.load()
         self.assertEqual(p.snapshot['source_version_id'], 'funnel_params_dual_momentum_flow_v3')
         self.assertEqual(p.snapshot['source_stored_hash'], '')
-        self.assertIn('weights', p.snapshot['source_absent_domains'])
-        self.assertEqual(p.resolved['weights']['technical'], 0.35)
+        self.assertEqual(p.snapshot['source_absent_domains'], [])
+        self.assertEqual(p.snapshot['parameter_version'], 'qa_funnel_source_parity_v1')
+        self.assertEqual(p.resolved['weights']['technical'], 0.4)
+        self.assertEqual(p.resolved['watch_tech_relax'], 4)
+        self.assertEqual(p.resolved['pending_pool_total_limit'], 100)
         self.assertEqual(len(p.resolved), 68)
+        self.assertEqual(p.hash, parameter_hash(p.resolved, p.rules))
+
+    def test_source_scan_561_parity_snapshot(self):
+        path = Path(__file__).resolve().parents[3] / 'QUANTAXIS/QAStrategy/funnel/parameters_source_scan_561.json'
+        p = FunnelParameters.load(path)
+        self.assertEqual(p.version, 'source_scan_561_parity_v1')
+        self.assertEqual(p.resolved['regime_thresholds']['warning']['buy_score'], 58)
+        self.assertEqual(p.resolved['regime_thresholds']['warning']['watch_score'], 52)
+        self.assertEqual(p.resolved['regime_thresholds']['warning']['watch_tech_relax'], 2)
+        self.assertEqual(p.resolved['pending_pool_total_limit'], 50)
+        self.assertEqual(p.resolved['per_profile_limit'], 4)
         self.assertEqual(p.hash, parameter_hash(p.resolved, p.rules))
 
     def test_complete_snapshot_and_checksum_required(self):

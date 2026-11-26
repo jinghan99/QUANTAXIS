@@ -1,0 +1,270 @@
+{
+  "run_id": "b8c290fc-42a8-4e54-abdd-e56e73e8a47a",
+  "request_id": "11f8bebd-2337-48dc-ac1b-aa431e3aa7a7",
+  "request_hash": "13d08f285710330f38329b8c847d79e328c1306fec73c3c266f0daa852343f57",
+  "environment": "dev",
+  "strategy_id": "vpa",
+  "status": "partial",
+  "phase": "finished",
+  "created_at": "2026-11-02T02:15:36.056870+00:00",
+  "request": {
+    "security_id": "SH:600000",
+    "start_date": "2026-01-05",
+    "end_date": "2026-10-30",
+    "mode": "retrospective_reconstruction",
+    "snapshot_id": "63a962c4b4964d0ab0a7247af183df88",
+    "kind": "analyze",
+    "request_id": "11f8bebd-2337-48dc-ac1b-aa431e3aa7a7",
+    "cursor_date": "2026-10-30"
+  },
+  "cancel_requested": false,
+  "progress": 1.0,
+  "code_version": "vpa-tree-sha256:2a7ab6517555245a53dbd8808b54a9e5e745a9ba82340fabe9081a9ad2ad2f90",
+  "parameter_version": "vpa_v1",
+  "parameter_hash": "8331eae0cfb3aa2dac736175575f2677c3f606a5c451b9f46557a464ccf57ec2",
+  "policy_hash": "87a560e0c4a1fd2518bf8a1d1ee2a2717dbac1d1d21ade0ae1beae34cc036ac5",
+  "owner_host": "home-jh",
+  "events": [],
+  "errors": [],
+  "started_at": "2026-11-02T02:15:36.058870+00:00",
+  "updated_at": "2026-11-02T02:15:36.251623+00:00",
+  "processed": 59,
+  "total": 198,
+  "result": {
+    "status": "partial",
+    "run_id": "b8c290fc-42a8-4e54-abdd-e56e73e8a47a",
+    "security_id": "SH:600000",
+    "as_of_date": "2026-10-30",
+    "parameter_version": "vpa_v1",
+    "parameter_hash": "8331eae0cfb3aa2dac736175575f2677c3f606a5c451b9f46557a464ccf57ec2",
+    "metadata": {
+      "environment": "dev",
+      "strategy_id": "vpa",
+      "code_version": "vpa-tree-sha256:2a7ab6517555245a53dbd8808b54a9e5e745a9ba82340fabe9081a9ad2ad2f90",
+      "decision_time": "2026-11-02T10:15:36.111604+08:00",
+      "calendar_evidence": {
+        "source": "official_exchange_calendar",
+        "data_version": "5e96457bb2f3ea5a1a909ecc995c6c29167b22aa303f084e41c8c3f95ca26f6d",
+        "observed_through": "2026-10-30",
+        "available_at": "2025-12-22T23:59:59+08:00"
+      },
+      "raw_evidence": {
+        "source": "TDX",
+        "data_version": "321ea85fe02317e8800e743d5b279441db624c2d5ca5215a0fe645ce57634437",
+        "observed_through": "2026-10-30",
+        "available_at": "2026-11-01T13:32:00.617564+00:00"
+      },
+      "qfq_evidence": {
+        "source": "TDX",
+        "data_version": "0a6d3b65aa9d8b8eea2a0ea0962cac04ac473065eb2b1159e0b54d6d77609388",
+        "observed_through": "2026-10-30",
+        "available_at": "2026-11-01T13:32:00.617564+00:00"
+      },
+      "actions_evidence": {
+        "source": "TDX",
+        "data_version": "7f23809a664b9d7f017961f45ce9d1ad9c18109575c74af8a274559b2a75540f",
+        "observed_through": "2026-10-30",
+        "available_at": "2026-11-01T13:32:00.617564+00:00"
+      },
+      "adjustment": {
+        "method": "QUANTAXIS._QA_data_stock_to_fq:qfq:v1:prefix_reanchor",
+        "anchor": "2026-10-30",
+        "raw_version": "321ea85fe02317e8800e743d5b279441db624c2d5ca5215a0fe645ce57634437",
+        "actions_version": "7f23809a664b9d7f017961f45ce9d1ad9c18109575c74af8a274559b2a75540f"
+      },
+      "date_window": [
+        "2026-01-05",
+        "2026-10-30"
+      ],
+      "bar_count": 198,
+      "input_volume_unit": "100-share lots",
+      "feature_volume_unit": "shares",
+      "price_unit": "CNY",
+      "amount_unit": "CNY",
+      "benchmark": null,
+      "fees": null,
+      "slippage": null,
+      "execution_constraints": "not_modeled_no_orders_or_position_sizing",
+      "unsupported": [
+        "volume_at_price",
+        "aggressor_delta",
+        "order_flow",
+        "institutional_identity"
+      ],
+      "risk_flags": [],
+      "market_validation": "not_performed",
+      "evaluation_only_no_backtest": true,
+      "unavailable_components": [
+        "resistance"
+      ]
+    },
+    "features": {
+      "date": "2026-10-30",
+      "security_id": "SH:600000",
+      "open": 9.98,
+      "high": 10.04,
+      "low": 9.9,
+      "close": 10.02,
+      "volume": 64886400.0,
+      "amount": 647741504.0,
+      "adj": 1.0,
+      "spread": 0.1399999999999988,
+      "body": 0.03999999999999915,
+      "previous_close": 9.99,
+      "relative_volume": 0.9013934240055679,
+      "relative_spread": 0.7777777777777724,
+      "relative_body": 0.22222222222221782,
+      "body_fraction": 0.2857142857142821,
+      "upper_wick_fraction": 0.14285714285714105,
+      "lower_wick_fraction": 0.5714285714285768,
+      "close_location": 0.857142857142859,
+      "atr": 0.1935714285714285,
+      "single_price_bar": false
+    },
+    "structure": {
+      "trend": "up",
+      "support": {
+        "low": 9.043214285714287,
+        "high": 9.286785714285713,
+        "center": 9.19,
+        "touches": 3,
+        "known_since": "2026-09-14"
+      },
+      "resistance": null,
+      "consolidating": false,
+      "recent_confirmed_pivots": [
+        {
+          "kind": "high",
+          "price": 9.47,
+          "bar_index": 162,
+          "occurred_on": "2026-09-03",
+          "confirmed_on": "2026-09-07",
+          "confirmed_index": 164
+        },
+        {
+          "kind": "low",
+          "price": 9.19,
+          "bar_index": 164,
+          "occurred_on": "2026-09-07",
+          "confirmed_on": "2026-09-09",
+          "confirmed_index": 166
+        },
+        {
+          "kind": "low",
+          "price": 9.19,
+          "bar_index": 167,
+          "occurred_on": "2026-09-10",
+          "confirmed_on": "2026-09-14",
+          "confirmed_index": 169
+        },
+        {
+          "kind": "high",
+          "price": 9.43,
+          "bar_index": 169,
+          "occurred_on": "2026-09-14",
+          "confirmed_on": "2026-09-16",
+          "confirmed_index": 171
+        },
+        {
+          "kind": "low",
+          "price": 8.91,
+          "bar_index": 174,
+          "occurred_on": "2026-09-21",
+          "confirmed_on": "2026-09-23",
+          "confirmed_index": 176
+        },
+        {
+          "kind": "high",
+          "price": 9.74,
+          "bar_index": 182,
+          "occurred_on": "2026-10-09",
+          "confirmed_on": "2026-10-13",
+          "confirmed_index": 184
+        },
+        {
+          "kind": "high",
+          "price": 9.86,
+          "bar_index": 189,
+          "occurred_on": "2026-10-20",
+          "confirmed_on": "2026-10-22",
+          "confirmed_index": 191
+        },
+        {
+          "kind": "low",
+          "price": 9.45,
+          "bar_index": 193,
+          "occurred_on": "2026-10-26",
+          "confirmed_on": "2026-10-28",
+          "confirmed_index": 195
+        }
+      ],
+      "levels_known_before": "2026-10-30"
+    },
+    "outlook": {
+      "bias": "undetermined",
+      "evidence_strength": "limited",
+      "stage_hypothesis": "markup",
+      "bullish_evidence": [],
+      "bearish_evidence": [],
+      "pending_evidence": [],
+      "scenarios": {
+        "bullish": {
+          "status": "unavailable",
+          "reason": "previously_confirmed_zone_missing"
+        },
+        "bearish": {
+          "status": "conditional",
+          "price_basis": "qfq_at_declared_anchor",
+          "trigger": {
+            "field": "completed_close",
+            "operator": "<",
+            "price": 9.043214285714287
+          },
+          "minimum_relative_volume": 1.5,
+          "invalidation": {
+            "field": "completed_close",
+            "operator": ">",
+            "price": 9.286785714285713
+          },
+          "requires_subsequent_close_confirmation": true
+        },
+        "range": {
+          "status": "unavailable",
+          "reason": "separated_support_resistance_missing"
+        }
+      },
+      "probability": null,
+      "expected_return": null,
+      "evaluation_horizons": [
+        5,
+        10,
+        20
+      ],
+      "horizon_forecasts": null,
+      "validation_status": "not_market_validated"
+    },
+    "errors": [],
+    "mode": "retrospective_reconstruction",
+    "production_eligible": false,
+    "executable": false,
+    "environment": "dev",
+    "strategy_id": "vpa",
+    "snapshot_id": "63a962c4b4964d0ab0a7247af183df88",
+    "historical_pit_verified": false,
+    "policy_hash": "87a560e0c4a1fd2518bf8a1d1ee2a2717dbac1d1d21ade0ae1beae34cc036ac5",
+    "code_version": "vpa-tree-sha256:2a7ab6517555245a53dbd8808b54a9e5e745a9ba82340fabe9081a9ad2ad2f90",
+    "date_window": [
+      "2026-01-05",
+      "2026-10-30"
+    ],
+    "decision_time": "2026-11-02T10:15:36.111604+08:00",
+    "raw_available_at": "2026-11-01T13:32:00.617564+00:00",
+    "raw_content_hash": "321ea85fe02317e8800e743d5b279441db624c2d5ca5215a0fe645ce57634437",
+    "stored_anchor": "2026-10-30"
+  },
+  "result_hash": "3e380c79b0ada45ae16f68c70e38e2f856daa81ac34e7b8dc828c60a971cd957",
+  "event_count": 59,
+  "finished_at": "2026-11-02T02:15:36.251623+00:00",
+  "readback_verified": true,
+  "trade_count": 0
+}

@@ -1,4 +1,16 @@
+# 当前前端与旧环境退役记录（2026-11-02）
+
+唯一前端工程位于本仓库 `frontend/`，开发 Vite 19091，统一 Nginx 入口 19090。当前命令见 `../run/README.md`。相邻旧社区目录和本机生产快照已移入回收站，旧社区 Windows/WSL 前端以及 WSL prod 服务已经停用。
+
+本目录旧前端路径仅转交 `run/start_portal.py`；configure.py 仅生成 dev 后端和 Jupyter 配置，不再注册旧前端或本机 prod；manage.ps1 同样不再操作旧前端/prod。旧生产快照和 combined smoke 入口显式退役。原脚本与验收记录已在本机 retired-services 清理记录目录保留。
+
+此批没有启动、重启或迁移业务后端；数据库连接继续沿用原认证运行配置，未调整共享数据库。下文包含历史端口、社区路径、快照与服务命令，仅保留为证据，不作为当前前端或本机 prod 操作说明。
+
+## 历史记录（保留原文）
+
 # QUANTAXIS 本地开发与服务部署
+
+当前正式启动入口已整理到 [`run/`](../run/README.md)，Windows/Linux 共用 `run/start_backend.py` 与 `run/start_frontend.py`；35 部署准备见 [`deploy/35/`](../deploy/35/README.md)。下方历史 `local-dev` 入口继续保留，当前 PyCharm 配置使用新的 `run/` 入口。
 
 ## 已部署结构
 
@@ -35,7 +47,7 @@ cd E:\PycharmProjects\QUANTAXIS
 
 | 字段 | 后端 | 前端 |
 |---|---|---|
-| Script path | `E:\PycharmProjects\QUANTAXIS\local-dev\run_backend.py` | `E:\PycharmProjects\QUANTAXIS\local-dev\run_frontend.py` |
+| Script path | `E:\PycharmProjects\QUANTAXIS\run\start_backend.py` | `E:\PycharmProjects\QUANTAXIS\run\start_frontend.py` |
 | Parameters | `--address=127.0.0.1 --port=18089` | 留空 |
 | Working directory | `E:\PycharmProjects\QUANTAXIS` | 同左 |
 | Interpreter | `miniconda3\envs\quantaxis\python.exe` | 同左 |

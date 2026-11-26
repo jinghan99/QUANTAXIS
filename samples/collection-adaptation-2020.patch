@@ -1,0 +1,114 @@
+*** Begin Patch
+*** Update File: E:/PycharmProjects/QUANTAXIS/QUANTAXIS/QAFetch/tdx_daily.py
+@@
+ import math
++import hashlib
++import io
+ import struct
+ import sys
++import zipfile
+@@
+-    if code.startswith('920') and protocol_market in (0, 1):
++    if code.startswith('920') and protocol_market == 2:
+@@
+-    def universe(self):
++    def beijing_universe(self, api):
++        """Read BJ identities from the same TDX server's official config archive."""
++        total = self.call(api, 'get_security_count', 2)
++        if not isinstance(total, int) or not 0 < total <= 10000:
++            raise SourceError('Invalid TDX BJ instrument count.')
++        chunks, offset, finished = [], 0, False
++        for _ in range(256):
++            self.check_cancelled()
++            parameters = {'filename': 'zhb.zip', 'offset': offset, 'endpoint': [api.ip, api.port]}
++            try:
++                response = api.get_report_file('zhb.zip', offset)
++            except Exception as exc:
++                self.record('get_report_file', parameters, error=error_details(exc))
++                raise
++            if not isinstance(response, dict):
++                raise SourceError('Missing TDX configuration chunk.')
++            data = bytes(response.get('chunkdata', b''))
++            size = response.get('chunksize')
++            self.record('get_report_file', parameters, response={'chunksize': size, 'chunk_hex': data.hex()})
++            if not isinstance(size, int) or size != len(data):
++                raise SourceError('TDX configuration chunk length mismatch.')
++            if size == 0:
++                finished = True
++                break
++            chunks.append(data)
++            offset += size
++            if offset > 16 * 1024 * 1024:
++                raise SourceError('TDX configuration archive exceeds 16 MiB.')
++        if not finished:
++            raise SourceError('TDX configuration download did not reach its end.')
++        archive_bytes = b''.join(chunks)
++        with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
++            members = [info for info in archive.infolist() if info.filename.replace('\\', '/').split('/')[-1].lower() == 'tdxbjmore.cfg']
++            if len(members) != 1 or members[0].file_size > 1024 * 1024:
++                raise SourceError('Missing, ambiguous or oversized TDX BJ config member.')
++            config_bytes = archive.read(members[0])
++        text = config_bytes.decode('gbk')
++        securities, excluded = {}, []
++        for number, line in enumerate(text.splitlines(), 1):
++            if not line.strip():
++                continue
++            fields = line.split('|')
++            if len(fields) < 5 or fields[0] != '44' or fields[2] != '2':
++                raise SourceError(f'Unrecognized TDX BJ config record at line {number}.')
++            code, name = fields[1], fields[3]
++            if len(code) != 6 or not code.isdigit() or not name:
++                raise SourceError(f'Invalid TDX BJ identity at line {number}.')
++            if not code.startswith('920'):
++                excluded.append({'code': code, 'name': name, 'reason': 'legacy code requires identity mapping'})
++                continue
++            sid = 'BJ:' + code
++            if sid in securities:
++                raise SourceError('Duplicate TDX BJ config identity: ' + sid)
++            securities[sid] = dict(market='BJ', code=code, security_id=sid, name=name,
++                name_raw_hex=name.encode('gbk').hex(), name_decode_status='decoded',
++                protocol_market=2, volunit=None)
++        if not securities:
++            raise SourceError('TDX config did not supply any BJ:920 identities.')
++        metadata = dict(available=True, protocol_count=total, config_records=len(securities),
++            source='TDX zhb.zip/tdxbjmore.cfg', archive_sha256=hashlib.sha256(archive_bytes).hexdigest(),
++            config_sha256=hashlib.sha256(config_bytes).hexdigest(), excluded=excluded,
++            count_reconciliation='unverified; protocol count includes instrument types not enumerated here')
++        self.record('beijing_universe', {}, response={'securities': list(securities.values()), 'coverage': metadata})
++        return list(securities.values()), metadata
++
++    def universe(self):
+@@
+-                    self.endpoint = endpoint
++                    try:
++                        beijing, beijing_coverage = self.beijing_universe(api)
++                        for security in beijing:
++                            if security['security_id'] in securities:
++                                raise SourceError('TDX BJ identity conflicts with another protocol market.')
++                            securities[security['security_id']] = security
++                        counts['2'] = beijing_coverage['protocol_count']
++                    except CollectionCancelled:
++                        raise
++                    except Exception as exc:
++                        beijing_coverage = dict(available=False, error=error_details(exc))
++                        self.record('beijing_universe_failure', {'endpoint': list(endpoint)}, error=error_details(exc))
++                    self.endpoint = endpoint
+@@
+                         'source': SOURCE, 'endpoint': list(endpoint), 'protocol_counts': counts,
++                        'beijing_inventory': beijing_coverage,
+*** Update File: E:/PycharmProjects/QUANTAXIS/QUANTAXIS/QASU/daily_collection.py
+@@
+-ALGORITHM = 'QUANTAXIS._QA_data_stock_to_fq:qfq:v1'
++ALGORITHM = 'QUANTAXIS._QA_data_stock_to_fq:qfq:v2-datetime-index'
+@@
+     events = events.set_index('date', drop=False)
++    # pandas aligns and sorts a DatetimeIndex union before QA applies shift/cumprod.
++    # String indexes append event-only dates after the last bar, corrupting factors.
++    frame.index = pd.to_datetime(frame.index)
++    events.index = pd.to_datetime(events.index)
+*** Update File: E:/PycharmProjects/QUANTAXIS/tests/test_daily_collection.py
+@@
+-        self.assertEqual(classify_security(0, '920002'), 'BJ')
++        self.assertEqual(classify_security(2, '920002'), 'BJ')
++        self.assertIsNone(classify_security(0, '920002'))
+*** End Patch

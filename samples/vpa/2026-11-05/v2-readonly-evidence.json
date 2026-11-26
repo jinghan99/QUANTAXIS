@@ -1,0 +1,1297 @@
+{
+  "SH:600000": {
+    "bars": 198,
+    "status": "partial",
+    "seconds": 3.96,
+    "events": 181,
+    "kinds": [
+      "absorption_strength",
+      "downtrend_volume_confirmation",
+      "downtrend_volume_divergence",
+      "downward_breakout",
+      "downward_price_volume_confirmation",
+      "effort_without_progress",
+      "failed_supply_test",
+      "false_breakout_down",
+      "false_breakout_up",
+      "hammer",
+      "high_body_low_volume_anomaly",
+      "high_volume_long_legged_doji",
+      "low_volume_long_legged_doji",
+      "lower_wick_rejection",
+      "shooting_star",
+      "upper_wick_rejection",
+      "uptrend_volume_confirmation",
+      "uptrend_volume_divergence",
+      "upward_breakout",
+      "upward_price_volume_confirmation"
+    ],
+    "support": {
+      "low": 8.853214285714285,
+      "high": 9.056785714285715,
+      "center": 8.955,
+      "touches": 2,
+      "known_since": "2026-09-01",
+      "first_known": "2026-08-20",
+      "source": "confirmed_pivot",
+      "provisional": false,
+      "quality": 0.7
+    },
+    "resistance": null,
+    "patterns": [],
+    "weekly": {
+      "status": "available",
+      "timeframe": "W",
+      "weeks": 41,
+      "trend": "range",
+      "relative_volume": 1.0497174135505614,
+      "last_complete_week": "2026-10-23",
+      "note": "completed_weeks_only_partial_current_week_excluded"
+    },
+    "profile_status": "available",
+    "outlook": {
+      "bias": "undetermined",
+      "evidence_strength": "conflicting",
+      "stage_hypothesis": "undetermined",
+      "validation_status": "walk_forward_out_of_sample_validated",
+      "probability": {
+        "horizon": 10,
+        "direction": "up",
+        "up_probability": 0.5013064576334453,
+        "down_probability": 0.4986935423665547,
+        "sample_size": 49,
+        "basis": "event_direction",
+        "model": "frequency",
+        "edge": 0.05449794699514743,
+        "oos_skill": 0.06785269918727932,
+        "predictive_status": "validated_out_of_sample",
+        "validation_status": "walk_forward_out_of_sample"
+      },
+      "horizon_forecasts": {
+        "5": {
+          "status": "available",
+          "sample_size": 193,
+          "raw_up_probability": 0.44559585492227977,
+          "up_probability": 0.44559585492227977,
+          "down_probability": 0.5440414507772021,
+          "flat_probability": 0.010362694300518135,
+          "up_interval_95": [
+            0.3772140210354503,
+            0.5161012131426908
+          ],
+          "base_up_probability": 0.44559585492227977,
+          "shrinkage_weight": 1.0,
+          "mean_return": -0.0028345312186653666,
+          "median_return": -0.005387931034482651,
+          "best_return": 0.0801781737193763,
+          "worst_return": -0.07524932003626472,
+          "horizon": 5,
+          "selected_model": "base_rate",
+          "basis": "base_rate",
+          "edge": 0.0,
+          "predictive_status": "no_validated_edge_base_rate",
+          "validation_status": "walk_forward_out_of_sample",
+          "candidates": [
+            {
+              "model": "base_rate",
+              "basis": "base_rate",
+              "sample_size": 177,
+              "oos": {
+                "status": "reference",
+                "sample_size": 0,
+                "brier_skill_score": 0.0
+              },
+              "selection_score": 0.0,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "event_kind",
+              "sample_size": 12,
+              "oos": {
+                "status": "available",
+                "sample_size": 4,
+                "brier_score": 0.26507624120522444,
+                "brier_baseline": 0.25398629376858184,
+                "brier_skill_score": -0.0436635665338192,
+                "brier_skill_t": -1.7447239151775862,
+                "hac_lags": 2,
+                "log_loss": 0.7237474988158938,
+                "accuracy": 0.5
+              },
+              "selection_score": -0.0636635665338192,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_family",
+              "sample_size": 33,
+              "oos": {
+                "status": "available",
+                "sample_size": 22,
+                "brier_score": 0.2604755342628725,
+                "brier_baseline": 0.25691613878883685,
+                "brier_skill_score": -0.013854308611422672,
+                "brier_skill_t": -0.18804005049028208,
+                "hac_lags": 4,
+                "log_loss": 0.714220348956451,
+                "accuracy": 0.4090909090909091
+              },
+              "selection_score": -0.023854308611422674,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_direction",
+              "sample_size": 50,
+              "oos": {
+                "status": "available",
+                "sample_size": 42,
+                "brier_score": 0.2675913661823359,
+                "brier_baseline": 0.2517776373096478,
+                "brier_skill_score": -0.06280831388229946,
+                "brier_skill_t": -0.7561596750567546,
+                "hac_lags": 4,
+                "log_loss": 0.7288469929843402,
+                "accuracy": 0.42857142857142855
+              },
+              "selection_score": -0.06780831388229946,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "all_directional_events",
+              "sample_size": 115,
+              "oos": {
+                "status": "available",
+                "sample_size": 106,
+                "brier_score": 0.2709926458895432,
+                "brier_baseline": 0.2731496542007254,
+                "brier_skill_score": 0.007896800446238639,
+                "brier_skill_t": 0.11052562108323247,
+                "hac_lags": 4,
+                "log_loss": 0.7357164659014939,
+                "accuracy": 0.4056603773584906
+              },
+              "selection_score": 0.0028968004462386386,
+              "selectable": false
+            },
+            {
+              "model": "logistic",
+              "basis": "regularized_book_features",
+              "sample_size": 177,
+              "oos": {
+                "status": "available",
+                "sample_size": 106,
+                "brier_score": 0.2866091975037122,
+                "brier_baseline": 0.2731496542007254,
+                "brier_skill_score": -0.049275344471408467,
+                "brier_skill_t": -0.41201286326268755,
+                "hac_lags": 4,
+                "log_loss": 0.7727296968503721,
+                "accuracy": 0.46226415094339623
+              },
+              "selection_score": -0.07927534447140847,
+              "selectable": true
+            }
+          ],
+          "oos": {
+            "status": "reference",
+            "sample_size": 0,
+            "brier_skill_score": 0.0
+          }
+        },
+        "10": {
+          "status": "available",
+          "sample_size": 49,
+          "raw_up_probability": 0.5102040816326531,
+          "up_probability": 0.5013064576334453,
+          "down_probability": 0.4986935423665547,
+          "flat_probability": 0.0,
+          "up_interval_95": [
+            0.37467331533409215,
+            0.6442511684059913
+          ],
+          "base_up_probability": 0.44680851063829785,
+          "shrinkage_weight": 0.8596491228070176,
+          "mean_return": 0.00038712823494042956,
+          "median_return": 0.0010152284263957867,
+          "best_return": 0.08111111111111113,
+          "worst_return": -0.08562367864693465,
+          "horizon": 10,
+          "selected_model": "frequency",
+          "basis": "event_direction",
+          "edge": 0.05449794699514743,
+          "predictive_status": "validated_out_of_sample",
+          "validation_status": "walk_forward_out_of_sample",
+          "candidates": [
+            {
+              "model": "base_rate",
+              "basis": "base_rate",
+              "sample_size": 175,
+              "oos": {
+                "status": "reference",
+                "sample_size": 0,
+                "brier_skill_score": 0.0
+              },
+              "selection_score": 0.0,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "event_kind",
+              "sample_size": 11,
+              "oos": {
+                "status": "available",
+                "sample_size": 2,
+                "brier_score": 0.2261643091193483,
+                "brier_baseline": 0.17168468819641666,
+                "brier_skill_score": -0.31732370251098896,
+                "brier_skill_t": -5.145047736940737,
+                "hac_lags": 0,
+                "log_loss": 0.6454147977351463,
+                "accuracy": 1.0
+              },
+              "selection_score": -0.337323702510989,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_family",
+              "sample_size": 32,
+              "oos": {
+                "status": "available",
+                "sample_size": 20,
+                "brier_score": 0.2965413213799329,
+                "brier_baseline": 0.3167757169733976,
+                "brier_skill_score": 0.06387609437614816,
+                "brier_skill_t": 1.3836800679653307,
+                "hac_lags": 9,
+                "log_loss": 0.790522363365164,
+                "accuracy": 0.35
+              },
+              "selection_score": 0.05387609437614816,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_direction",
+              "sample_size": 49,
+              "oos": {
+                "status": "available",
+                "sample_size": 39,
+                "brier_score": 0.27302263764591483,
+                "brier_baseline": 0.2928964525326328,
+                "brier_skill_score": 0.06785269918727932,
+                "brier_skill_t": 1.6460625620433145,
+                "hac_lags": 9,
+                "log_loss": 0.7431874945440183,
+                "accuracy": 0.46153846153846156
+              },
+              "selection_score": 0.06285269918727932,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "all_directional_events",
+              "sample_size": 113,
+              "oos": {
+                "status": "available",
+                "sample_size": 101,
+                "brier_score": 0.28714753808585575,
+                "brier_baseline": 0.2857086682433916,
+                "brier_skill_score": -0.005036143464987264,
+                "brier_skill_t": -0.2443454494535213,
+                "hac_lags": 9,
+                "log_loss": 0.8165515346300131,
+                "accuracy": 0.5148514851485149
+              },
+              "selection_score": -0.010036143464987265,
+              "selectable": false
+            },
+            {
+              "model": "logistic",
+              "basis": "regularized_book_features",
+              "sample_size": 175,
+              "oos": {
+                "status": "available",
+                "sample_size": 101,
+                "brier_score": 0.2977025373508741,
+                "brier_baseline": 0.2857086682433916,
+                "brier_skill_score": -0.04197936723874651,
+                "brier_skill_t": -0.6351322016117136,
+                "hac_lags": 9,
+                "log_loss": 0.8398241206373057,
+                "accuracy": 0.5643564356435643
+              },
+              "selection_score": -0.07197936723874651,
+              "selectable": true
+            }
+          ],
+          "oos": {
+            "status": "available",
+            "sample_size": 39,
+            "brier_score": 0.27302263764591483,
+            "brier_baseline": 0.2928964525326328,
+            "brier_skill_score": 0.06785269918727932,
+            "brier_skill_t": 1.6460625620433145,
+            "hac_lags": 9,
+            "log_loss": 0.7431874945440183,
+            "accuracy": 0.46153846153846156
+          }
+        },
+        "20": {
+          "status": "available",
+          "sample_size": 178,
+          "raw_up_probability": 0.5112359550561798,
+          "up_probability": 0.5112359550561798,
+          "down_probability": 0.48314606741573035,
+          "flat_probability": 0.0056179775280898875,
+          "up_interval_95": [
+            0.43834248255044894,
+            0.5836546842144719
+          ],
+          "base_up_probability": 0.5112359550561798,
+          "shrinkage_weight": 1.0,
+          "mean_return": -0.007434543771337106,
+          "median_return": 0.0021716166636799317,
+          "best_return": 0.16882070524865456,
+          "worst_return": -0.16499999999999992,
+          "horizon": 20,
+          "selected_model": "base_rate",
+          "basis": "base_rate",
+          "edge": 0.0,
+          "predictive_status": "no_validated_edge_base_rate",
+          "validation_status": "walk_forward_out_of_sample",
+          "candidates": [
+            {
+              "model": "base_rate",
+              "basis": "base_rate",
+              "sample_size": 167,
+              "oos": {
+                "status": "reference",
+                "sample_size": 0,
+                "brier_skill_score": 0.0
+              },
+              "selection_score": 0.0,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "event_kind",
+              "sample_size": 10,
+              "oos": {
+                "status": "available",
+                "sample_size": 1,
+                "brier_score": 0.31228373702422146,
+                "brier_baseline": 0.31640625,
+                "brier_skill_score": 0.013029176812337062,
+                "brier_skill_t": 0.0,
+                "hac_lags": 0,
+                "log_loss": 0.8183103235139514,
+                "accuracy": 0.0
+              },
+              "selection_score": -0.006970823187662938,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_family",
+              "sample_size": 30,
+              "oos": {
+                "status": "available",
+                "sample_size": 18,
+                "brier_score": 0.2823579333256164,
+                "brier_baseline": 0.27110951642327796,
+                "brier_skill_score": -0.04149030639255202,
+                "brier_skill_t": -3.63019001870734,
+                "hac_lags": 16,
+                "log_loss": 0.7599295422533061,
+                "accuracy": 0.4444444444444444
+              },
+              "selection_score": -0.051490306392552025,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_direction",
+              "sample_size": 47,
+              "oos": {
+                "status": "available",
+                "sample_size": 31,
+                "brier_score": 0.298838810225663,
+                "brier_baseline": 0.2904819826848518,
+                "brier_skill_score": -0.028768832626282492,
+                "brier_skill_t": -1.4374857740273868,
+                "hac_lags": 19,
+                "log_loss": 0.7948706764748865,
+                "accuracy": 0.3870967741935484
+              },
+              "selection_score": -0.03376883262628249,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "all_directional_events",
+              "sample_size": 106,
+              "oos": {
+                "status": "available",
+                "sample_size": 90,
+                "brier_score": 0.28515247240607633,
+                "brier_baseline": 0.2639405105691595,
+                "brier_skill_score": -0.08036644996698494,
+                "brier_skill_t": -0.675526676358663,
+                "hac_lags": 19,
+                "log_loss": 0.7642249870151022,
+                "accuracy": 0.3333333333333333
+              },
+              "selection_score": -0.08536644996698495,
+              "selectable": false
+            },
+            {
+              "model": "logistic",
+              "basis": "regularized_book_features",
+              "sample_size": 167,
+              "oos": {
+                "status": "available",
+                "sample_size": 90,
+                "brier_score": 0.3408935922605895,
+                "brier_baseline": 0.2639405105691595,
+                "brier_skill_score": -0.2915546443609165,
+                "brier_skill_t": -1.3810938091256522,
+                "hac_lags": 19,
+                "log_loss": 0.8986001404212673,
+                "accuracy": 0.37777777777777777
+              },
+              "selection_score": -0.3215546443609165,
+              "selectable": true
+            }
+          ],
+          "oos": {
+            "status": "reference",
+            "sample_size": 0,
+            "brier_skill_score": 0.0
+          }
+        }
+      },
+      "alerts": {
+        "generated_on": "2026-10-30",
+        "items": [
+          {
+            "alert_id": "alert:SH:600000:2026-10-21:uptrend_volume_divergence",
+            "event_id": "SH:600000:2026-10-21:uptrend_volume_divergence",
+            "kind": "uptrend_volume_divergence",
+            "severity": "warning",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-21",
+            "confirmed_on": null,
+            "message": "价格上行但成交量收缩，投入与产出背离；上涨持续性存疑。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 0.6887616608471006,
+            "reference": "ch04.anomaly",
+            "probability": null
+          },
+          {
+            "alert_id": "alert:SH:600000:2026-10-29:false_breakout_up",
+            "event_id": "SH:600000:2026-10-29:false_breakout_up",
+            "kind": "false_breakout_up",
+            "severity": "warning",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-29",
+            "confirmed_on": null,
+            "message": "向上突破缺少成交量确认，区间 9.76–9.96；按书中规则视为潜在伪突破。 成交量未达到高量门槛。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": {
+              "above": 9.957857142857142
+            },
+            "relative_volume": 1.103852618386685,
+            "reference": "ch07.breakout",
+            "probability": null
+          },
+          {
+            "alert_id": "alert:SH:600000:2026-10-30:uptrend_volume_divergence",
+            "event_id": "SH:600000:2026-10-30:uptrend_volume_divergence",
+            "kind": "uptrend_volume_divergence",
+            "severity": "warning",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-30",
+            "confirmed_on": null,
+            "message": "价格上行但成交量收缩，投入与产出背离；上涨持续性存疑。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 0.9013934240055679,
+            "reference": "ch04.anomaly",
+            "probability": null
+          },
+          {
+            "alert_id": "alert:SH:600000:2026-10-19:uptrend_volume_confirmation",
+            "event_id": "SH:600000:2026-10-19:uptrend_volume_confirmation",
+            "kind": "uptrend_volume_confirmation",
+            "severity": "info",
+            "direction": "bullish",
+            "status": "observed",
+            "observed_on": "2026-10-19",
+            "confirmed_on": null,
+            "message": "多根K线价格上行且成交量放大，趋势得到量价确认。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 0.7917047331248462,
+            "reference": "ch04.confirmation",
+            "probability": {
+              "horizon": 10,
+              "direction": "up",
+              "up_probability": 0.5013064576334453,
+              "down_probability": 0.4986935423665547,
+              "sample_size": 49,
+              "basis": "event_direction",
+              "model": "frequency",
+              "edge": 0.05449794699514743,
+              "oos_skill": 0.06785269918727932,
+              "predictive_status": "validated_out_of_sample",
+              "validation_status": "walk_forward_out_of_sample"
+            }
+          },
+          {
+            "alert_id": "alert:SH:600000:2026-10-26:downtrend_volume_confirmation",
+            "event_id": "SH:600000:2026-10-26:downtrend_volume_confirmation",
+            "kind": "downtrend_volume_confirmation",
+            "severity": "info",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-26",
+            "confirmed_on": null,
+            "message": "多根K线价格下行且成交量放大，趋势得到量价确认。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 1.200899888194792,
+            "reference": "ch04.confirmation",
+            "probability": null
+          },
+          {
+            "alert_id": "alert:SH:600000:2026-10-27:uptrend_volume_confirmation",
+            "event_id": "SH:600000:2026-10-27:uptrend_volume_confirmation",
+            "kind": "uptrend_volume_confirmation",
+            "severity": "info",
+            "direction": "bullish",
+            "status": "observed",
+            "observed_on": "2026-10-27",
+            "confirmed_on": null,
+            "message": "多根K线价格上行且成交量放大，趋势得到量价确认。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 1.2024241160835933,
+            "reference": "ch04.confirmation",
+            "probability": {
+              "horizon": 10,
+              "direction": "up",
+              "up_probability": 0.5013064576334453,
+              "down_probability": 0.4986935423665547,
+              "sample_size": 49,
+              "basis": "event_direction",
+              "model": "frequency",
+              "edge": 0.05449794699514743,
+              "oos_skill": 0.06785269918727932,
+              "predictive_status": "validated_out_of_sample",
+              "validation_status": "walk_forward_out_of_sample"
+            }
+          }
+        ],
+        "summary": {
+          "critical": 0,
+          "warning": 3,
+          "info": 3,
+          "total": 6
+        },
+        "validation_status": "research_alerts_not_trade_instructions"
+      }
+    }
+  },
+  "SZ:000001": {
+    "bars": 198,
+    "status": "completed",
+    "seconds": 4.28,
+    "events": 157,
+    "kinds": [
+      "absorption_strength",
+      "distribution_warning",
+      "downtrend_volume_confirmation",
+      "downtrend_volume_divergence",
+      "downward_breakout",
+      "downward_price_volume_confirmation",
+      "effort_without_progress",
+      "failed_supply_test",
+      "false_breakout_down",
+      "false_breakout_up",
+      "hammer",
+      "high_body_low_volume_anomaly",
+      "low_volume_long_legged_doji",
+      "lower_wick_rejection",
+      "selling_climax_sequence",
+      "shooting_star",
+      "upper_wick_rejection",
+      "uptrend_volume_confirmation",
+      "uptrend_volume_divergence",
+      "upward_breakout",
+      "upward_price_volume_confirmation"
+    ],
+    "support": {
+      "low": 11.011428571428572,
+      "high": 11.352147289696587,
+      "center": 11.18178793056258,
+      "touches": 2,
+      "known_since": "2026-10-28",
+      "first_known": "2026-09-01",
+      "source": "confirmed_pivot",
+      "provisional": false,
+      "quality": 0.7
+    },
+    "resistance": {
+      "low": 11.524411781306926,
+      "high": 11.57011030864356,
+      "center": 11.547261044975244,
+      "touches": 1,
+      "known_since": "2026-10-30",
+      "first_known": "2026-10-30",
+      "source": "volume_profile_hvn",
+      "provisional": true,
+      "quality": 0.5
+    },
+    "patterns": [
+      {
+        "name": "triple_bottom",
+        "direction": "bullish",
+        "touches": 3,
+        "status": "candidate"
+      },
+      {
+        "name": "descending_triangle",
+        "direction": "bearish",
+        "touches": 3,
+        "status": "candidate"
+      }
+    ],
+    "weekly": {
+      "status": "available",
+      "timeframe": "W",
+      "weeks": 41,
+      "trend": "down",
+      "relative_volume": 1.9952481746968507,
+      "last_complete_week": "2026-10-23",
+      "note": "completed_weeks_only_partial_current_week_excluded"
+    },
+    "profile_status": "available",
+    "outlook": {
+      "bias": "undetermined",
+      "evidence_strength": "conflicting",
+      "stage_hypothesis": "undetermined",
+      "validation_status": "no_validated_edge_base_rate",
+      "probability": {
+        "horizon": 5,
+        "direction": "down",
+        "up_probability": 0.44559585492227977,
+        "down_probability": 0.5440414507772021,
+        "sample_size": 193,
+        "basis": "base_rate",
+        "model": "base_rate",
+        "edge": 0.0,
+        "oos_skill": 0.0,
+        "predictive_status": "no_validated_edge_base_rate",
+        "validation_status": "walk_forward_out_of_sample"
+      },
+      "horizon_forecasts": {
+        "5": {
+          "status": "available",
+          "sample_size": 193,
+          "raw_up_probability": 0.44559585492227977,
+          "up_probability": 0.44559585492227977,
+          "down_probability": 0.5440414507772021,
+          "flat_probability": 0.010362694300518135,
+          "up_interval_95": [
+            0.3772140210354503,
+            0.5161012131426908
+          ],
+          "base_up_probability": 0.44559585492227977,
+          "shrinkage_weight": 1.0,
+          "mean_return": 0.0014408267980528127,
+          "median_return": -0.0017746228926351915,
+          "best_return": 0.05736539336336666,
+          "worst_return": -0.06162464985994409,
+          "horizon": 5,
+          "selected_model": "base_rate",
+          "basis": "base_rate",
+          "edge": 0.0,
+          "predictive_status": "no_validated_edge_base_rate",
+          "validation_status": "walk_forward_out_of_sample",
+          "candidates": [
+            {
+              "model": "base_rate",
+              "basis": "base_rate",
+              "sample_size": 148,
+              "oos": {
+                "status": "reference",
+                "sample_size": 0,
+                "brier_skill_score": 0.0
+              },
+              "selection_score": 0.0,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "event_family",
+              "sample_size": 23,
+              "oos": {
+                "status": "available",
+                "sample_size": 12,
+                "brier_score": 0.26021722438845046,
+                "brier_baseline": 0.2485445452337989,
+                "brier_skill_score": -0.046964133305244626,
+                "brier_skill_t": -1.5647160580852064,
+                "hac_lags": 4,
+                "log_loss": 0.7138466005494397,
+                "accuracy": 0.4166666666666667
+              },
+              "selection_score": -0.05696413330524463,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_direction",
+              "sample_size": 51,
+              "oos": {
+                "status": "available",
+                "sample_size": 42,
+                "brier_score": 0.2697944247874027,
+                "brier_baseline": 0.27438796811716454,
+                "brier_skill_score": 0.016741052318301364,
+                "brier_skill_t": 0.32839755252415703,
+                "hac_lags": 4,
+                "log_loss": 0.7339990956748867,
+                "accuracy": 0.47619047619047616
+              },
+              "selection_score": 0.011741052318301363,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "all_directional_events",
+              "sample_size": 98,
+              "oos": {
+                "status": "available",
+                "sample_size": 87,
+                "brier_score": 0.27910927078804393,
+                "brier_baseline": 0.2906595067609878,
+                "brier_skill_score": 0.03973802922070502,
+                "brier_skill_t": 0.3726306694662407,
+                "hac_lags": 4,
+                "log_loss": 0.7521202505600829,
+                "accuracy": 0.3103448275862069
+              },
+              "selection_score": 0.03473802922070502,
+              "selectable": false
+            },
+            {
+              "model": "logistic",
+              "basis": "regularized_book_features",
+              "sample_size": 148,
+              "oos": {
+                "status": "available",
+                "sample_size": 87,
+                "brier_score": 0.2650085959490727,
+                "brier_baseline": 0.2906595067609878,
+                "brier_skill_score": 0.08825072022505032,
+                "brier_skill_t": 0.6396011328852795,
+                "hac_lags": 4,
+                "log_loss": 0.7280781150177882,
+                "accuracy": 0.5402298850574713
+              },
+              "selection_score": 0.05825072022505032,
+              "selectable": true
+            }
+          ],
+          "oos": {
+            "status": "reference",
+            "sample_size": 0,
+            "brier_skill_score": 0.0
+          }
+        },
+        "10": {
+          "status": "available",
+          "sample_size": 188,
+          "raw_up_probability": 0.601063829787234,
+          "up_probability": 0.601063829787234,
+          "down_probability": 0.3882978723404255,
+          "flat_probability": 0.010638297872340425,
+          "up_interval_95": [
+            0.529716327022195,
+            0.668363755712728
+          ],
+          "base_up_probability": 0.601063829787234,
+          "shrinkage_weight": 1.0,
+          "mean_return": 0.0032731401055792835,
+          "median_return": 0.0059348825272392824,
+          "best_return": 0.07884972170686466,
+          "worst_return": -0.09132007233273065,
+          "horizon": 10,
+          "selected_model": "base_rate",
+          "basis": "base_rate",
+          "edge": 0.0,
+          "predictive_status": "no_validated_edge_base_rate",
+          "validation_status": "walk_forward_out_of_sample",
+          "candidates": [
+            {
+              "model": "base_rate",
+              "basis": "base_rate",
+              "sample_size": 147,
+              "oos": {
+                "status": "reference",
+                "sample_size": 0,
+                "brier_skill_score": 0.0
+              },
+              "selection_score": 0.0,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "event_family",
+              "sample_size": 23,
+              "oos": {
+                "status": "available",
+                "sample_size": 11,
+                "brier_score": 0.27288083521953077,
+                "brier_baseline": 0.30087385136546424,
+                "brier_skill_score": 0.09303904616134628,
+                "brier_skill_t": 2.090294453894816,
+                "hac_lags": 9,
+                "log_loss": 0.7392357377649087,
+                "accuracy": 0.36363636363636365
+              },
+              "selection_score": 0.08303904616134629,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_direction",
+              "sample_size": 51,
+              "oos": {
+                "status": "available",
+                "sample_size": 40,
+                "brier_score": 0.27330456451105367,
+                "brier_baseline": 0.25914834127924913,
+                "brier_skill_score": -0.054625945749543936,
+                "brier_skill_t": -1.0510102426978472,
+                "hac_lags": 9,
+                "log_loss": 0.7432944285466062,
+                "accuracy": 0.55
+              },
+              "selection_score": -0.059625945749543934,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "all_directional_events",
+              "sample_size": 97,
+              "oos": {
+                "status": "available",
+                "sample_size": 84,
+                "brier_score": 0.27068706091856737,
+                "brier_baseline": 0.2678651904187357,
+                "brier_skill_score": -0.010534666693422956,
+                "brier_skill_t": -0.1035318238968709,
+                "hac_lags": 9,
+                "log_loss": 0.7408995400266426,
+                "accuracy": 0.5952380952380952
+              },
+              "selection_score": -0.015534666693422957,
+              "selectable": false
+            },
+            {
+              "model": "logistic",
+              "basis": "regularized_book_features",
+              "sample_size": 147,
+              "oos": {
+                "status": "available",
+                "sample_size": 84,
+                "brier_score": 0.25040048521928704,
+                "brier_baseline": 0.2678651904187357,
+                "brier_skill_score": 0.0651996072059503,
+                "brier_skill_t": 0.4371116040694501,
+                "hac_lags": 9,
+                "log_loss": 0.7017401753662875,
+                "accuracy": 0.6785714285714286
+              },
+              "selection_score": 0.035199607205950306,
+              "selectable": true
+            }
+          ],
+          "oos": {
+            "status": "reference",
+            "sample_size": 0,
+            "brier_skill_score": 0.0
+          }
+        },
+        "20": {
+          "status": "available",
+          "sample_size": 178,
+          "raw_up_probability": 0.5449438202247191,
+          "up_probability": 0.5449438202247191,
+          "down_probability": 0.4550561797752809,
+          "flat_probability": 0.0,
+          "up_interval_95": [
+            0.47160823192241363,
+            0.6163804351372691
+          ],
+          "base_up_probability": 0.5449438202247191,
+          "shrinkage_weight": 1.0,
+          "mean_return": 0.009317486782331826,
+          "median_return": 0.006271311517676903,
+          "best_return": 0.1302235179786202,
+          "worst_return": -0.07112253641816624,
+          "horizon": 20,
+          "selected_model": "base_rate",
+          "basis": "base_rate",
+          "edge": 0.0,
+          "predictive_status": "no_validated_edge_base_rate",
+          "validation_status": "walk_forward_out_of_sample",
+          "candidates": [
+            {
+              "model": "base_rate",
+              "basis": "base_rate",
+              "sample_size": 136,
+              "oos": {
+                "status": "reference",
+                "sample_size": 0,
+                "brier_skill_score": 0.0
+              },
+              "selection_score": 0.0,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "event_family",
+              "sample_size": 21,
+              "oos": {
+                "status": "available",
+                "sample_size": 9,
+                "brier_score": 0.27218915227345564,
+                "brier_baseline": 0.27580582762774797,
+                "brier_skill_score": 0.013113121595000221,
+                "brier_skill_t": 0.0,
+                "hac_lags": 7,
+                "log_loss": 0.7388982546914648,
+                "accuracy": 0.4444444444444444
+              },
+              "selection_score": 0.003113121595000221,
+              "selectable": false
+            },
+            {
+              "model": "frequency",
+              "basis": "event_direction",
+              "sample_size": 48,
+              "oos": {
+                "status": "available",
+                "sample_size": 36,
+                "brier_score": 0.28346925709490073,
+                "brier_baseline": 0.25680173006364654,
+                "brier_skill_score": -0.10384481064300011,
+                "brier_skill_t": -0.9411858699429053,
+                "hac_lags": 19,
+                "log_loss": 0.7625518940875513,
+                "accuracy": 0.3888888888888889
+              },
+              "selection_score": -0.10884481064300011,
+              "selectable": true
+            },
+            {
+              "model": "frequency",
+              "basis": "all_directional_events",
+              "sample_size": 89,
+              "oos": {
+                "status": "available",
+                "sample_size": 68,
+                "brier_score": 0.2633519277284629,
+                "brier_baseline": 0.26882111183977603,
+                "brier_skill_score": 0.020345069157265083,
+                "brier_skill_t": 0.24292852166823525,
+                "hac_lags": 19,
+                "log_loss": 0.7216371430672366,
+                "accuracy": 0.47058823529411764
+              },
+              "selection_score": 0.015345069157265082,
+              "selectable": false
+            },
+            {
+              "model": "logistic",
+              "basis": "regularized_book_features",
+              "sample_size": 136,
+              "oos": {
+                "status": "available",
+                "sample_size": 68,
+                "brier_score": 0.2837613778764538,
+                "brier_baseline": 0.26882111183977603,
+                "brier_skill_score": -0.05557698178699044,
+                "brier_skill_t": -0.44770525670574474,
+                "hac_lags": 19,
+                "log_loss": 0.7705253664314485,
+                "accuracy": 0.5441176470588235
+              },
+              "selection_score": -0.08557698178699044,
+              "selectable": true
+            }
+          ],
+          "oos": {
+            "status": "reference",
+            "sample_size": 0,
+            "brier_skill_score": 0.0
+          }
+        }
+      },
+      "alerts": {
+        "generated_on": "2026-10-30",
+        "items": [
+          {
+            "alert_id": "alert:SZ:000001:2026-10-19:false_breakout_up",
+            "event_id": "SZ:000001:2026-10-19:false_breakout_up",
+            "kind": "false_breakout_up",
+            "severity": "warning",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-19",
+            "confirmed_on": null,
+            "message": "向上突破缺少成交量确认，区间 11.49–11.54；按书中规则视为潜在伪突破。 成交量未达到高量门槛。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": {
+              "above": 11.544865085986155
+            },
+            "relative_volume": 1.365896858945318,
+            "reference": "ch07.breakout",
+            "probability": {
+              "horizon": 5,
+              "direction": "down",
+              "up_probability": 0.44559585492227977,
+              "down_probability": 0.5440414507772021,
+              "sample_size": 193,
+              "basis": "base_rate",
+              "model": "base_rate",
+              "edge": 0.0,
+              "oos_skill": 0.0,
+              "predictive_status": "no_validated_edge_base_rate",
+              "validation_status": "walk_forward_out_of_sample"
+            }
+          },
+          {
+            "alert_id": "alert:SZ:000001:2026-10-27:false_breakout_up",
+            "event_id": "SZ:000001:2026-10-27:false_breakout_up",
+            "kind": "false_breakout_up",
+            "severity": "warning",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-27",
+            "confirmed_on": null,
+            "message": "向上突破缺少成交量确认，区间 11.30–11.34；按书中规则视为潜在伪突破。 成交量未达到高量门槛。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": {
+              "above": 11.341617671960387
+            },
+            "relative_volume": 1.4537048875209067,
+            "reference": "ch07.breakout",
+            "probability": {
+              "horizon": 5,
+              "direction": "down",
+              "up_probability": 0.44559585492227977,
+              "down_probability": 0.5440414507772021,
+              "sample_size": 193,
+              "basis": "base_rate",
+              "model": "base_rate",
+              "edge": 0.0,
+              "oos_skill": 0.0,
+              "predictive_status": "no_validated_edge_base_rate",
+              "validation_status": "walk_forward_out_of_sample"
+            }
+          },
+          {
+            "alert_id": "alert:SZ:000001:2026-10-28:absorption_strength",
+            "event_id": "SZ:000001:2026-10-28:absorption_strength",
+            "kind": "absorption_strength",
+            "severity": "warning",
+            "direction": "bullish",
+            "status": "observed",
+            "observed_on": "2026-10-28",
+            "confirmed_on": null,
+            "message": "放量低实体阴线（趋势低位）：低位有承接，关注吸筹。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 1.5790501320002115,
+            "reference": "ch04.anomaly",
+            "probability": null
+          },
+          {
+            "alert_id": "alert:SZ:000001:2026-10-29:upward_breakout",
+            "event_id": "SZ:000001:2026-10-29:upward_breakout",
+            "kind": "upward_breakout",
+            "severity": "warning",
+            "direction": "bullish",
+            "status": "confirmed",
+            "observed_on": "2026-10-29",
+            "confirmed_on": "2026-10-30",
+            "message": "向上突破区间 11.30–11.34并被成交量确认，等待后续收盘站稳。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": {
+              "above": 11.341617671960387
+            },
+            "invalidation": {
+              "below": 11.295919144623753
+            },
+            "relative_volume": 1.8205890075366846,
+            "reference": "ch07.breakout",
+            "probability": null
+          },
+          {
+            "alert_id": "alert:SZ:000001:2026-10-30:distribution_warning",
+            "event_id": "SZ:000001:2026-10-30:distribution_warning",
+            "kind": "distribution_warning",
+            "severity": "warning",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-30",
+            "confirmed_on": null,
+            "message": "放量低实体阳线（趋势高位）：高位换手但价格无进展，警惕派发。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 1.5819157502972065,
+            "reference": "ch04.anomaly",
+            "probability": {
+              "horizon": 5,
+              "direction": "down",
+              "up_probability": 0.44559585492227977,
+              "down_probability": 0.5440414507772021,
+              "sample_size": 193,
+              "basis": "base_rate",
+              "model": "base_rate",
+              "edge": 0.0,
+              "oos_skill": 0.0,
+              "predictive_status": "no_validated_edge_base_rate",
+              "validation_status": "walk_forward_out_of_sample"
+            }
+          },
+          {
+            "alert_id": "alert:SZ:000001:2026-10-30:upward_breakout",
+            "event_id": "SZ:000001:2026-10-30:upward_breakout",
+            "kind": "upward_breakout",
+            "severity": "warning",
+            "direction": "bullish",
+            "status": "pending",
+            "observed_on": "2026-10-30",
+            "confirmed_on": null,
+            "message": "向上突破区间 11.52–11.57并被成交量确认，等待后续收盘站稳。",
+            "action": "等待后续收盘确认",
+            "trigger": {
+              "above": 11.57011030864356
+            },
+            "invalidation": {
+              "below": 11.524411781306926
+            },
+            "relative_volume": 1.5819157502972065,
+            "reference": "ch07.breakout",
+            "probability": null
+          },
+          {
+            "alert_id": "alert:SZ:000001:2026-10-16:downtrend_volume_confirmation",
+            "event_id": "SZ:000001:2026-10-16:downtrend_volume_confirmation",
+            "kind": "downtrend_volume_confirmation",
+            "severity": "info",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-16",
+            "confirmed_on": null,
+            "message": "多根K线价格下行且成交量放大，趋势得到量价确认。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 1.2532427239839559,
+            "reference": "ch04.confirmation",
+            "probability": {
+              "horizon": 5,
+              "direction": "down",
+              "up_probability": 0.44559585492227977,
+              "down_probability": 0.5440414507772021,
+              "sample_size": 193,
+              "basis": "base_rate",
+              "model": "base_rate",
+              "edge": 0.0,
+              "oos_skill": 0.0,
+              "predictive_status": "no_validated_edge_base_rate",
+              "validation_status": "walk_forward_out_of_sample"
+            }
+          },
+          {
+            "alert_id": "alert:SZ:000001:2026-10-26:downtrend_volume_confirmation",
+            "event_id": "SZ:000001:2026-10-26:downtrend_volume_confirmation",
+            "kind": "downtrend_volume_confirmation",
+            "severity": "info",
+            "direction": "bearish",
+            "status": "observed",
+            "observed_on": "2026-10-26",
+            "confirmed_on": null,
+            "message": "多根K线价格下行且成交量放大，趋势得到量价确认。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 1.2666368303277609,
+            "reference": "ch04.confirmation",
+            "probability": {
+              "horizon": 5,
+              "direction": "down",
+              "up_probability": 0.44559585492227977,
+              "down_probability": 0.5440414507772021,
+              "sample_size": 193,
+              "basis": "base_rate",
+              "model": "base_rate",
+              "edge": 0.0,
+              "oos_skill": 0.0,
+              "predictive_status": "no_validated_edge_base_rate",
+              "validation_status": "walk_forward_out_of_sample"
+            }
+          },
+          {
+            "alert_id": "alert:SZ:000001:2026-10-27:uptrend_volume_confirmation",
+            "event_id": "SZ:000001:2026-10-27:uptrend_volume_confirmation",
+            "kind": "uptrend_volume_confirmation",
+            "severity": "info",
+            "direction": "bullish",
+            "status": "observed",
+            "observed_on": "2026-10-27",
+            "confirmed_on": null,
+            "message": "多根K线价格上行且成交量放大，趋势得到量价确认。",
+            "action": "观察价格与成交量是否延续",
+            "trigger": null,
+            "invalidation": null,
+            "relative_volume": 1.4537048875209067,
+            "reference": "ch04.confirmation",
+            "probability": null
+          }
+        ],
+        "summary": {
+          "critical": 0,
+          "warning": 6,
+          "info": 3,
+          "total": 9
+        },
+        "validation_status": "research_alerts_not_trade_instructions"
+      }
+    }
+  }
+}

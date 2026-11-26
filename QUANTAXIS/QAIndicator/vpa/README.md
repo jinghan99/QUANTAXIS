@@ -2,7 +2,10 @@
 
 ## 职责、组件和执行链
 
-纯数值相对量、振幅、影线和滞后ATR，不放策略权重门槛。实际组件/入口：`features.py；calculate_features`。
+纯数值相对量、振幅、影线、滞后ATR、日线OHLCV近似的价量分布（VAP）及周线聚合上下文，不放策略权重门槛。实际组件/入口：`features.py；calculate_features / volume_at_price / higher_timeframe_context`。
+
+- `volume_at_price`：把每根日线的成交量在当根 high-low 区间内均匀分配，输出 POC、70% 价值区和高量节点。它是**显式近似**，不能替代逐笔成交价量分布。
+- `higher_timeframe_context`：由已完成日线聚合周线，丢弃当前可能未完成的周，输出周线趋势和相对量。不是日内 5/15/30 分钟三角定位。
 
 由QAStrategy/vpa明确装配，输入经既定契约进入本包，输出交给下游。[主README](../../QAStrategy/vpa/README.md)索引完整调用链、参数、API与运行命令；[PROGRESS](../../QAStrategy/vpa/PROGRESS.md)记录实际状态、失败及证据。
 
@@ -22,4 +25,4 @@
 
 对应测试覆盖正常、异常、空数据及边界契约；全链路与真实运行核验见主README。验收须检查本职责输出和下游真实读回/页面，不能用构造样本证明真实行情或收益。
 
-2026-11-02：8项通过。原文见本地samples/vpa/2026-11-02/unit-tests-fixes-01.log；真实输入、浏览器和持久化原文见PROGRESS。VPA套件72项通过、真实分析保存读回通过；完整目标未完成项见PROGRESS，生产部署/实盘/完整项目回归未验证。
+2026-11-05：本包10项通过（含 VAP 近似和周线聚合）。VPA 套件82项通过；真实 SH:600000/SZ:000001 只读分析输出了事件、VAP、周线上下文和走样本外概率。完整目标未完成项见 [PROGRESS](../../QAStrategy/vpa/PROGRESS.md)，生产部署/实盘/完整项目回归未验证。

@@ -26,10 +26,17 @@ from .scoring import (
 class FunnelScanner:
     """No order/account effects. An evidence-complete scan is still research-only."""
 
-    def __init__(self, parameters: FunnelParameters | None = None, *, indicators: Any = None):
+    def __init__(self, parameters: FunnelParameters | None = None, *, indicators: Any = None,
+                 technical_window: int | None = None, technical_minimum_bars: int = 200,
+                 profile_mode: str = 'computed'):
         self.parameters = parameters if parameters is not None else FunnelParameters.load()
         self.rules = RuleCore(self.parameters)
         self.indicators = indicators
+        self.technical_window = technical_window
+        self.technical_minimum_bars = int(technical_minimum_bars)
+        if profile_mode not in ('computed', 'neutral'):
+            raise ValueError('profile_mode must be computed or neutral')
+        self.profile_mode = profile_mode
 
     def _validate_market(self, market: MarketInput, context: RunContext) -> None:
         market.evidence.validate(context, "market")
@@ -72,7 +79,11 @@ class FunnelScanner:
             raise InputUnavailable("sector flow/membership evidence unavailable")
         sector = stock.sector_input
         sector.evidence.validate(context, "sector_flow")
-        sector.membership_evidence.validate(context, "sector_membership")
+        # Membership snapshots may lag one session; the observed date is retained
+        # in evidence and a bounded staleness window prevents reusing old membership.
+        sector.membership_evidence.validate(context, "sector_membership", current=False)
+        if (context.as_of_date - sector.membership_evidence.observed_date).days > 7:
+            raise InputUnavailable("sector membership older than 7 days")
         if "proxy" in sector.evidence.source.lower():
             raise InputUnavailable("sector: proxy flow is unsupported by this snapshot")
         for label in ("stock_flow_score", "board_flow_score"):
@@ -118,7 +129,8 @@ class FunnelScanner:
 
     def run(self, context: RunContext, market: MarketInput | None, stocks: Sequence[StockInput],
             *, cancelled: Callable[[], bool] | None = None,
-            progress: Callable[[int, int, CandidateResult], None] | None = None) -> ScanResult:
+            progress: Callable[[int, int, CandidateResult], None] | None = None,
+            amount_floor_yi: float | None = None) -> ScanResult:
         result = ScanResult(
             "failed", context.run_id, context.strategy_id, context.environment, str(context.as_of_date),
             context.decision_time.isoformat(), context.universe_version,
@@ -134,10 +146,13 @@ class FunnelScanner:
                 raise InputUnavailable("duplicate securities in input universe")
             if not stocks:
                 raise InputUnavailable("empty stock universe")
-            amount_floor = max(self.rules.liq_min_amount_yi, float(np.quantile(
-                [number(stock.amount_yuan, "amount_yuan", 0) / 1e8 for stock in stocks],
-                self.rules.liq_amount_quantile,
-            )))
+            if amount_floor_yi is None:
+                amount_floor = max(self.rules.liq_min_amount_yi, float(np.quantile(
+                    [number(stock.amount_yuan, "amount_yuan", 0) / 1e8 for stock in stocks],
+                    self.rules.liq_amount_quantile,
+                )))
+            else:
+                amount_floor = number(amount_floor_yi, "amount_floor_yi", 0)
         except InputUnavailable as exc:
             result.status = "unavailable"
             result.errors.append(str(exc))
@@ -182,15 +197,24 @@ class FunnelScanner:
         if stock.raw_close <= stock.raw_low_limit:
             result.reasons.append("execution_constraint: at lower price limit")
             return result
+        technical_frame = (frame if self.technical_window is None
+                           else frame.tail(int(self.technical_window)))
         with np.errstate(divide="ignore", invalid="ignore"):
-            profile = profile_from_bars(frame, self.indicators)
-            technical, technical_reason, details = technical_score(frame, profile, self.indicators)
+            if self.profile_mode == 'neutral':
+                profile = {'type': 'mixed', 'profile_type': 'mixed',
+                           'w_trend': 0.5, 'w_reversion': 0.5, 'trend_score': 0.5}
+            else:
+                profile = profile_from_bars(technical_frame, self.indicators)
+            technical, technical_reason, details = technical_score(
+                technical_frame, profile, self.indicators,
+                minimum_bars=self.technical_minimum_bars)
         try:
             json.dumps(details, allow_nan=False)
         except ValueError as exc:
             raise InputUnavailable("technical: nonfinite indicator result") from exc
         result.profile_type = profile["type"]
-        macro, macro_reason = macro_score(stock.sector, market, self.parameters.rules)
+        macro, macro_reason = macro_score(stock.cycle_sector, market, self.parameters.rules,
+                                          industry=stock.industry)
         sector, sector_reason = sector_score(stock.sector_input)
         fundamental, fundamental_reason = fundamental_score(stock.fundamental, amount)
         bucket = core._derive_profile_bucket(profile["type"], stock.sector,
@@ -295,6 +319,7 @@ class FunnelScanner:
                                             special_overlay=stock.overlay.evidence).items()},
             model_version=stock.probability.model_version, calibration_version=stock.probability.calibration_version,
             crowding_tags=list(stock.crowding_tags),
+            market_phase=market.phase, industry=stock.industry, cycle_sector=stock.cycle_sector,
         )
         return result
 

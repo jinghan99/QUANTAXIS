@@ -117,3 +117,46 @@ class MongoFunnelInputs:
         window = self.normalizer(adjusted, raw, security_id=security_id,
                                  snapshot_id=receipt['task_id'], anchor=day)
         return window, receipt
+
+
+class MongoSnapshotInputs:
+    """Formal MongoDB input snapshot loader.
+
+    The repository is a ``QASU.funnel.input_snapshot.InputSnapshotRepository``
+    (or a compatible object). The snapshot stores already-validated contracts,
+    so this loader does not re-read market/board/financial collections.
+    """
+
+    def __init__(self, repository: Any, *, snapshot_id: str | None = None,
+                 as_of_date: str | None = None):
+        self.repository = repository
+        self.snapshot_id = snapshot_id
+        self.as_of_date = as_of_date
+
+    def preflight(self, as_of_date: str | None = None) -> dict[str, Any]:
+        report = dict(self.repository.preflight(self.snapshot_id, as_of_date or self.as_of_date))
+        meta = self.repository.meta(self.snapshot_id, as_of_date or self.as_of_date)
+        if meta is not None and meta.get('parameter_hash'):
+            report['parameter_hash'] = meta['parameter_hash']
+            report['parameter_version'] = meta.get('parameter_version')
+        if meta is None:
+            report.setdefault('blocking_reasons', []).append('snapshot metadata missing')
+        return report
+
+    def load(self, request: dict[str, Any], run_id: str, parameters: Any):
+        from dataclasses import replace
+        from decimal import Decimal
+
+        as_of = request.get('as_of_date') or self.as_of_date
+        context, market, stocks, meta = self.repository.load(self.snapshot_id, as_of)
+        if as_of and context.as_of_date.isoformat() != as_of:
+            raise ValueError('snapshot as_of_date mismatch')
+        expected_hash = meta.get('parameter_hash')
+        if expected_hash and expected_hash != getattr(parameters, 'hash', None):
+            raise ValueError('snapshot parameter hash differs from active parameters')
+        budget = request.get('budget_yuan')
+        if budget is not None:
+            context = replace(context, run_id=run_id, budget_yuan=Decimal(str(budget)))
+        else:
+            context = replace(context, run_id=run_id)
+        return context, market, stocks

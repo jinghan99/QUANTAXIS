@@ -1,0 +1,17 @@
+.git
+**/.git
+.idea
+.run
+.venv
+venv
+env
+**/__pycache__
+**/node_modules
+frontend/dist
+frontend/.vite
+**/*.pyc
+**/*.log
+**/.env
+samples
+tests
+deploy/35/.receipts

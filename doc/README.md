@@ -31,6 +31,13 @@
 - [Docker部署](deployment/docker.md)
 - [Kubernetes部署](deployment/kubernetes.md)
 
+### 📈 趋势榜设计 (Trend Ranking)
+- [文档索引与状态](trend/README.md)
+- [指标与系统规格 v1](trend/01-spec-v1.md)
+- [实施清单](trend/02-implementation.md)
+- [验收方案](trend/03-acceptance.md)
+- [决策记录](trend/04-decisions.md)
+
 ### 👨‍💻 开发指南 (Development)
 - [贡献指南](development/contributing.md)
 - [最佳实践](development/best-practices.md)

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-11-02",
+  "source_snapshot": "parameters_source_v1.json",
+  "source_commit": "a17904498738c8aa7d27d1ffed7a1f5ce432e642",
+  "current_snapshot": "parameters_v1.json",
+  "decision": "A: source-parity baseline adopted",
+  "source_absent_domains": [],
+  "differences": [],
+  "source_only_domains": [
+    "scan_preparation",
+    "factor_graph"
+  ],
+  "current_only_domains": [
+    "money_factor",
+    "production_web_scan",
+    "research_replay"
+  ],
+  "notes": [
+    "P0-A switched the runtime parameters_v1.json to the source funnel_params.json values.",
+    "All compared parameter domains now match the source snapshot.",
+    "The previous 20-item diff is retained in git history and in REQUIREMENTS_DIAGNOSIS.md.",
+    "Effective scoring weights use rules.risk_weights; the base weights now also match the source config."
+  ],
+  "domains_with_differences": [],
+  "matching_domains": [
+    "capacity_budget",
+    "funnel_thresholds",
+    "layer_gate",
+    "limit_up",
+    "liquidity_gate",
+    "potential_score",
+    "qfq_quality",
+    "risk_penalty",
+    "sector_gate",
+    "valuation_factor",
+    "weights"
+  ],
+  "runtime_switch": "performed",
+  "previous_difference_count": 20
+}

@@ -1,0 +1,182 @@
+{
+  "generated": "2026-11-15T20:57:28",
+  "environment": "dev",
+  "collections": [
+    "chan_paper_orders",
+    "chan_paper_fills",
+    "chan_paper_accounts"
+  ],
+  "indexes": {
+    "chan_paper_orders": [
+      {
+        "name": "_id_",
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ],
+        "unique": false
+      },
+      {
+        "name": "environment_1_run_id_1_as_of_1",
+        "key": [
+          [
+            "environment",
+            1
+          ],
+          [
+            "run_id",
+            1
+          ],
+          [
+            "as_of",
+            1
+          ]
+        ],
+        "unique": true
+      }
+    ],
+    "chan_paper_fills": [
+      {
+        "name": "_id_",
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ],
+        "unique": false
+      },
+      {
+        "name": "environment_1_run_id_1_as_of_1",
+        "key": [
+          [
+            "environment",
+            1
+          ],
+          [
+            "run_id",
+            1
+          ],
+          [
+            "as_of",
+            1
+          ]
+        ],
+        "unique": true
+      },
+      {
+        "name": "environment_1_as_of_-1",
+        "key": [
+          [
+            "environment",
+            1
+          ],
+          [
+            "as_of",
+            -1
+          ]
+        ],
+        "unique": false
+      }
+    ],
+    "chan_paper_accounts": [
+      {
+        "name": "_id_",
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ],
+        "unique": false
+      },
+      {
+        "name": "environment_1_run_id_1_as_of_1",
+        "key": [
+          [
+            "environment",
+            1
+          ],
+          [
+            "run_id",
+            1
+          ],
+          [
+            "as_of",
+            1
+          ]
+        ],
+        "unique": true
+      },
+      {
+        "name": "environment_1_as_of_-1",
+        "key": [
+          [
+            "environment",
+            1
+          ],
+          [
+            "as_of",
+            -1
+          ]
+        ],
+        "unique": false
+      }
+    ]
+  },
+  "before": {
+    "orders": 0,
+    "fills": 0,
+    "accounts": 0
+  },
+  "smoke": {
+    "run_id": "PAPER-SMOKE-20261115205728",
+    "as_of": "2026-11-15",
+    "written": {
+      "orders": 1,
+      "fills": 1,
+      "accounts": 1
+    },
+    "read_back": {
+      "orders": {
+        "environment": "dev",
+        "run_id": "PAPER-SMOKE-20261115205728",
+        "as_of": "2026-11-15",
+        "status": null,
+        "count": 1,
+        "cash": null,
+        "holdings_count": null
+      },
+      "account": {
+        "environment": "dev",
+        "run_id": "PAPER-SMOKE-20261115205728",
+        "as_of": "2026-11-15",
+        "status": "available",
+        "count": null,
+        "cash": 100000.0,
+        "holdings_count": 0
+      },
+      "fills": {
+        "environment": "dev",
+        "run_id": "PAPER-SMOKE-20261115205728",
+        "as_of": "2026-11-15",
+        "status": "pass",
+        "count": null,
+        "cash": null,
+        "holdings_count": null
+      }
+    },
+    "removed": {
+      "chan_paper_orders": 1,
+      "chan_paper_fills": 1,
+      "chan_paper_accounts": 1
+    }
+  },
+  "after": {
+    "orders": 0,
+    "fills": 0,
+    "accounts": 0
+  }
+}

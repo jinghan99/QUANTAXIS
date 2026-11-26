@@ -17,6 +17,22 @@ class ModelSourceUnavailable(ValueError):
     pass
 
 
+def verify_runtime(expected_version: str) -> str:
+    """Accept one official CPU/full distribution, with the frozen version."""
+    installed = {}
+    for name in ('xgboost', 'xgboost-cpu'):
+        try:
+            installed[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+    if len(installed) != 1:
+        raise ModelSourceUnavailable('Exactly one official XGBoost distribution is required')
+    name, version = next(iter(installed.items()))
+    if version != expected_version:
+        raise ModelSourceUnavailable('XGBoost runtime differs from verified source runtime')
+    return name
+
+
 class ModelArtifactSource:
     def __init__(self, manifest_path: str | Path = MANIFEST_PATH):
         self.path = Path(manifest_path)
@@ -57,14 +73,22 @@ class ModelArtifactSource:
     def manifest(self) -> dict[str, Any]:
         return deepcopy(self._read_metadata())
 
+    def reload(self) -> dict[str, Any]:
+        """Discard cached metadata/booster and re-validate the same manifest path."""
+        with self._lock:
+            self._metadata = None
+            self._booster = None
+        return self.describe()
+
     def load(self):
         with self._lock:
             if self._booster is None:
                 metadata = self._read_metadata()
-                if importlib.metadata.version('xgboost') != metadata['runtime_version']:
-                    raise ModelSourceUnavailable('XGBoost runtime differs from verified source runtime')
+                verify_runtime(metadata['runtime_version'])
                 import xgboost as xgb
-                booster = xgb.Booster(params={'nthread': 1})
+                if xgb.__version__ != metadata['runtime_version']:
+                    raise ModelSourceUnavailable('Imported XGBoost differs from its distribution metadata')
+                booster = xgb.Booster(params={'nthread': 1, 'device': 'cpu'})
                 booster.load_model(self.path.parent / metadata['artifact_file'])
                 if booster.num_features() != len(metadata['feature_names']):
                     raise ModelSourceUnavailable('loaded model feature count mismatch')

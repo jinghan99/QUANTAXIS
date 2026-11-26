@@ -9,6 +9,7 @@ import pandas as pd
 
 from .contracts import AnalysisResult, InputUnavailable, RunContext, StockInput
 from .features import calculate_features, prepare_bars
+from .forecast import build_alerts, forecast_horizons
 from .parameters import VPAParameters
 from .rules import advance_events, confirmed_pivots, observe_events, structure_at, summarize_outlook
 
@@ -42,10 +43,19 @@ class VPAStrategy:
                 if not all(pd.notna(row[key]) and np.isfinite(float(row[key])) for key in required):
                     continue
                 structure = structure_at(features, pivots, index, p)
-                result.events.extend(observe_events(row, structure, index, p, result.events))
-            result.structure = structure_at(features, pivots, len(features) - 1, p)
+                result.events.extend(observe_events(row, structure, index, p, result.events, features))
+            final_index = len(features) - 1
+            result.structure = structure_at(features, pivots, final_index, p,
+                                            include_weekly=True, include_profile=True)
             start = features.iloc[max(0, len(features) - p.event_lookback)]["date"]
             result.outlook = summarize_outlook(result.events, result.structure, last, start, p)
+            forecast = forecast_horizons(features, result.events, p, final_index)
+            result.outlook["horizon_forecasts"] = forecast["horizons"]
+            result.outlook["probability"] = forecast["probability"]
+            result.outlook["forecast"] = forecast
+            result.outlook["alerts"] = build_alerts(result.events, result.structure, forecast,
+                                                    last, final_index, p)
+            result.outlook["validation_status"] = forecast["validation_status"]
             result.features = {key: (value if pd.notna(value) else None) for key, value in last.items()}
             result.metadata = {
                 "environment": context.environment, "strategy_id": context.strategy_id,
@@ -58,9 +68,13 @@ class VPAStrategy:
                 "feature_volume_unit": "shares", "price_unit": "CNY", "amount_unit": "CNY",
                 "benchmark": None, "fees": None, "slippage": None,
                 "execution_constraints": "not_modeled_no_orders_or_position_sizing",
-                "unsupported": ["volume_at_price", "aggressor_delta", "order_flow", "institutional_identity"],
+                "unsupported": ["tick_volume_at_price", "aggressor_delta", "order_flow",
+                                "institutional_identity", "intraday_multi_timeframe"],
+                "approximations": ["volume_at_price_uniform_within_daily_ohlc_range",
+                                   "weekly_timeframe_aggregated_from_completed_daily_bars"],
                 "risk_flags": ["single_price_bar"] if bool(last["single_price_bar"]) else [],
-                "market_validation": "not_performed", "evaluation_only_no_backtest": True,
+                "market_validation": "retrospective_empirical_only_not_out_of_sample_calibrated",
+                "evaluation_only_no_backtest": True,
             }
             missing_zones = [name for name in ("support", "resistance") if result.structure[name] is None]
             result.status = "partial" if missing_zones else "completed"

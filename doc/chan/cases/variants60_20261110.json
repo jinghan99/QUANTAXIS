@@ -1,0 +1,97 @@
+{
+  "generated": "2026-11-10",
+  "data": {
+    "range": [
+      "2026-09-01",
+      "2026-11-10"
+    ],
+    "symbols": 240,
+    "failed": 0
+  },
+  "benchmark": {
+    "total_return": 0.080214,
+    "max_drawdown": 0.04772
+  },
+  "variants": {
+    "base": {
+      "initial_equity": 1000000.0,
+      "final_equity": 1005676.3,
+      "total_return": 0.005676,
+      "max_drawdown": 0.035362,
+      "calmar": 0.161,
+      "round_trips": 9,
+      "win_rate": 0.1111,
+      "profit_factor": 0.475,
+      "avg_positions": 3.77,
+      "exposure_ratio": 0.4773,
+      "trades": 28,
+      "rejections": 150,
+      "open_positions": 10,
+      "excess": -0.074538
+    },
+    "H1_B2B3": {
+      "initial_equity": 1000000.0,
+      "final_equity": 982998.74,
+      "total_return": -0.017001,
+      "max_drawdown": 0.075665,
+      "calmar": -0.225,
+      "round_trips": 5,
+      "win_rate": 0.2,
+      "profit_factor": 0.007,
+      "avg_positions": 2.41,
+      "exposure_ratio": 0.3409,
+      "trades": 19,
+      "rejections": 35,
+      "open_positions": 9,
+      "excess": -0.097215
+    },
+    "H2_daily2": {
+      "initial_equity": 1000000.0,
+      "final_equity": 1016719.77,
+      "total_return": 0.01672,
+      "max_drawdown": 0.02946,
+      "calmar": 0.568,
+      "round_trips": 8,
+      "win_rate": 0.125,
+      "profit_factor": 0.582,
+      "avg_positions": 3.61,
+      "exposure_ratio": 0.4773,
+      "trades": 26,
+      "rejections": 151,
+      "open_positions": 10,
+      "excess": -0.063494
+    },
+    "H3_stop_low": {
+      "initial_equity": 1000000.0,
+      "final_equity": 1005676.3,
+      "total_return": 0.005676,
+      "max_drawdown": 0.035362,
+      "calmar": 0.161,
+      "round_trips": 9,
+      "win_rate": 0.1111,
+      "profit_factor": 0.475,
+      "avg_positions": 3.77,
+      "exposure_ratio": 0.4773,
+      "trades": 28,
+      "rejections": 150,
+      "open_positions": 10,
+      "excess": -0.074538
+    },
+    "H1H2H3": {
+      "initial_equity": 1000000.0,
+      "final_equity": 984072.64,
+      "total_return": -0.015927,
+      "max_drawdown": 0.048975,
+      "calmar": -0.325,
+      "round_trips": 4,
+      "win_rate": 0.25,
+      "profit_factor": 0.009,
+      "avg_positions": 1.93,
+      "exposure_ratio": 0.3409,
+      "trades": 17,
+      "rejections": 36,
+      "open_positions": 9,
+      "excess": -0.096141
+    }
+  }
+}

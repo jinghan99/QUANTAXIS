@@ -6,17 +6,15 @@ import subprocess
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--profile', choices=['dev', 'prod'], default='dev')
+parser.add_argument('--profile', choices=['dev'], default='dev')
 PROFILE = parser.parse_args().profile
 DEV_ROOT = Path(__file__).resolve().parents[1]
-ROOT = DEV_ROOT if PROFILE == 'dev' else DEV_ROOT.parent / 'QUANTAXIS-prod'
+ROOT = DEV_ROOT
 RUNTIME = Path.home() / ".local/share/quantaxis-local"
-VENV = RUNTIME / 'venv' if PROFILE == 'dev' else RUNTIME / 'prod/venv'
+VENV = RUNTIME / 'venv'
 LOGS = RUNTIME / PROFILE / 'logs'
 LOGS.mkdir(parents=True, exist_ok=True)
 BACKEND_PORT = 18089
-FRONTEND_PORT = 8080 if PROFILE == 'dev' else 8081
-FRONTEND_SOURCE = ROOT.parent / ('qamazing_community' if PROFILE == 'dev' else 'qamazing_community-prod')
 UNITS = Path.home() / ".config/systemd/user"
 RUNTIME.mkdir(parents=True, exist_ok=True)
 UNITS.mkdir(parents=True, exist_ok=True)
@@ -47,7 +45,6 @@ if not jupyter_config.exists():
 
 services = {
     "backend": (f"{VENV}/bin/qawebserver --address=127.0.0.1 --port={BACKEND_PORT}", ""),
-    "frontend": (f"{VENV}/bin/python {ROOT}/local-dev/frontend.py", "backend"),
 }
 if PROFILE == 'dev':
     services['jupyter'] = (f"{VENV}/bin/jupyter lab --config={jupyter_config}", '')
@@ -59,8 +56,7 @@ for name, (command, dependency) in services.items():
         f"[Service]\nType=simple\nWorkingDirectory={ROOT}\nExecStart={command}\n"
         "Environment=PYTHONUNBUFFERED=1\n"
         f"Environment=QUANTAXIS_ENV={PROFILE}\nEnvironment=QA_SCHEDULER_COLLECTION=jobs_{PROFILE}\n"
-        f"Environment=QA_FRONTEND_PORT={FRONTEND_PORT}\nEnvironment=QA_BACKEND_PORT={BACKEND_PORT}\n"
-        f"Environment=QA_FRONTEND_SOURCE={FRONTEND_SOURCE}\n"
+        f"Environment=QA_BACKEND_PORT={BACKEND_PORT}\n"
         "Environment=TZ=Asia/Shanghai\nRestart=on-failure\nRestartSec=5\n"
         f"StandardOutput=append:{LOGS}/{name}.service.log\n"
         f"StandardError=append:{LOGS}/{name}.service.log\nTimeoutStopSec=30\n"

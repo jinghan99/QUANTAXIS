@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-11-02T01:37:12.084Z",
+  "url": "http://127.0.0.1:18092/strategies/vpa",
+  "overview": "198 real bars rendered for SH:600000",
+  "replay": "previous-session control rendered 197 bars through 2026-10-29",
+  "notice": "失败 / 失效：RuntimeError: reference write/readback mismatch",
+  "run": "83cc776f-b43f-4c8c-8b16-6f36adbef133",
+  "backtest_disabled": true,
+  "backtest_panel": "单股资金回测\n只做多 · 下一交易日开盘尝试成交\n交易起点\n初始资金（元）\n最大仓位（%）\n最长持有（交易日）\n显式研究费率假设\n佣金费率\n最低佣金（元）\n过户费率\n卖出印花税率\n滑点（基点）\n\n费率需与券商及回测日期核对。日线撮合属于研究近似，不还原历史排队成交。\n\n运行资金回测\n\n需要完整分析输入、研究保存能力和有来源的每日上市/ST/停牌/涨跌停/交易单位证据；当前不能生成回测收益。\n\n导入有来源的每日执行证据\n资金与风险\n基准：不计息现金；期末未强制平仓\n尚未运行\n总收益\n-\n最大回撤\n-\n完成交易\n-\n累计费用\n-\n↗\n资金曲线等待真实结果\n\n输入或执行证据不足时，不生成收益。\n\n逐笔交易与未成交原因\n导出运行记录 ↗\n交易日期\t信号日期\t方向\t数量\t价格\t费用\t状态 / 原因\n当前证券尚无回测结果"
+}

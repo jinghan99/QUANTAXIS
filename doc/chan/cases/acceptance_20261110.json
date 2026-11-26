@@ -1,0 +1,102 @@
+{
+  "generated": "2026-11-10",
+  "verdict": "不可用（研究态）",
+  "structure_ready": true,
+  "gates": [
+    {
+      "layer": "structure",
+      "id": "S1",
+      "title": "结构不变量（分型/笔/线段/中枢/B3）",
+      "verdict": "pass",
+      "evidence": "本脚本实时计算",
+      "detail": "202 只标的、3925 个信号、违规 0"
+    },
+    {
+      "layer": "structure",
+      "id": "S2",
+      "title": "口径唯一化（8 项参数 + 16 条待决裁定）",
+      "verdict": "pass",
+      "evidence": "doc/chan/03-decisions.md",
+      "detail": "参数哈希固定为 a29b862681c7e4a5，spec.py 与文档由单测绑定"
+    },
+    {
+      "layer": "structure",
+      "id": "S3",
+      "title": "无前视（confirm_mode=breakout）",
+      "verdict": "pass",
+      "evidence": "doc/chan/STRATEGY-SPEC-v1.md §1",
+      "detail": "只认 dt_confirm；dt_confirm 之前不下单"
+    },
+    {
+      "layer": "strategy",
+      "id": "P1",
+      "title": "样本外跑赢等权买入持有（10 单元 ≥8）",
+      "verdict": "pass",
+      "evidence": "robustness_20261110.json",
+      "detail": "跑赢 10/10，最小超额 0.873383"
+    },
+    {
+      "layer": "strategy",
+      "id": "P2",
+      "title": "逐年 walk-forward ≥4/5 年",
+      "verdict": "pass",
+      "evidence": "walkforward_20261110.json",
+      "detail": "跑赢 4/5，链式 2.86593 vs 基准 -0.012159"
+    },
+    {
+      "layer": "strategy",
+      "id": "P3",
+      "title": "剔除前 5% 交易后仍跑赢",
+      "verdict": "pass",
+      "evidence": "distribution_matrix_20261110.json",
+      "detail": "10/10，最小超额 0.281638"
+    },
+    {
+      "layer": "strategy",
+      "id": "P4",
+      "title": "去偏（加入已退市代码）后超额仍为正",
+      "verdict": "pass",
+      "evidence": "bias_audit_20261110.json",
+      "detail": "基线超额 0.534049 → 扩展 0.749704；绝对收益差 -0.095772（退市损失未结算，仍偏乐观）"
+    },
+    {
+      "layer": "strategy",
+      "id": "P5",
+      "title": "独立频率（60min）同样有效",
+      "verdict": "fail",
+      "evidence": "forward60_20261110.json",
+      "detail": "60min 0.004792 vs 基准 0.080214，胜率 0.1111"
+    },
+    {
+      "layer": "strategy",
+      "id": "P6",
+      "title": "第二套行情源独立复现",
+      "verdict": "blocked",
+      "evidence": "无",
+      "detail": "需用户提供第二套日线（不同源，含退市标的），当前仅有 stock_day 单库 raw 价"
+    },
+    {
+      "layer": "strategy",
+      "id": "P7",
+      "title": "书中 7 个案例可复核",
+      "verdict": "blocked",
+      "evidence": "无",
+      "detail": "需 2007—2016 日线；当前 stock_day 自 2020-01-02 起"
+    },
+    {
+      "layer": "strategy",
+      "id": "P8",
+      "title": "模拟盘 ≥3 个月",
+      "verdict": "blocked",
+      "evidence": "无",
+      "detail": "尚未进行；需明确账户、资金、标的范围与监控口径"
+    }
+  ],
+  "counts": {
+    "pass": 7,
+    "fail": 1,
+    "blocked": 3,
+    "no_evidence": 0
+  },
+  "rule": "可用 = 结构层全通过 且 策略层无 fail/blocked/no_evidence"
+}

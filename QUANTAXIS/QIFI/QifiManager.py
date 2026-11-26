@@ -54,7 +54,12 @@ class QA_QIFIMANAGER():
         return f"{self.account_cookie}- start: {self.assets_start} - end: {self.assets_end}- benchmark: {self.benchmark_code}"
 
     def get_benchmark_assets(self, code, start, end):
-        return QA.QA_fetch_index_day_adv(code, start, end).data.reset_index(1).close
+        data = QA.QA_fetch_index_day_adv(code, start, end)
+        frame = getattr(data, 'data', None)
+        if frame is None or frame.empty:
+            # Index history may be absent; keep the account readable without a fake benchmark.
+            return pd.Series(dtype=float, name=code)
+        return frame.reset_index(1).close
 
     def set_benchmark_assets(self, assets):
         self.benchmark_assets = assets.loc[self.assets_start, self.assets_end]
@@ -116,6 +121,10 @@ class QA_QIFIMANAGER():
         i = []
         for ix in b:
             i.extend(list(ix))
+        if not i:
+            return pd.DataFrame(columns=['user_id', 'instrument_id', 'trade_date_time', 'commission',
+                                         'direction', 'offset', 'price', 'volume', 'code',
+                                         'tradetime', 'account_cookie']).set_index(['tradetime', 'code'])
         res = pd.DataFrame(i)
         # print(res)
         res = res.assign(account_cookie=res['user_id'], code=res['instrument_id'], tradetime=res['trade_date_time'].apply(
@@ -215,6 +224,10 @@ class QA_QIFISMANAGER():
         i = []
         for ix in b:
             i.extend(list(ix))
+        if not i:
+            return pd.DataFrame(columns=['user_id', 'instrument_id', 'trade_date_time', 'commission',
+                                         'direction', 'offset', 'price', 'volume', 'code',
+                                         'tradetime', 'account_cookie']).set_index(['tradetime', 'code'])
         res = pd.DataFrame(i)
         # print(res)
         res = res.assign(account_cookie=res['user_id'], code=res['instrument_id'], tradetime=res['trade_date_time'].apply(
@@ -269,8 +282,12 @@ class QA_QIFISMANAGER():
         # print(self.database)
         # print(account_cookie)
         # print(trading_day)
-        b = list(self.database.find_one(
-            {'account_cookie': account_cookie, 'trading_day': trading_day}, {'_id': 0, 'positions': 1})['positions'].values())
+        document = self.database.find_one(
+            {'account_cookie': account_cookie, 'trading_day': trading_day}, {'_id': 0, 'positions': 1})
+        b = list((document or {}).get('positions', {}).values())
+        if not b:
+            return pd.DataFrame(columns=['instrument_id', 'quantity', 'average_price', 'last_price',
+                                         'market_value', 'float_profit', 'code'])
         res = pd.DataFrame(b)
         res.name = account_cookie
         return res.assign(code=res.instrument_id).set_index('code')

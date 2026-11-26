@@ -1,0 +1,72 @@
+{
+  "generated": "2026-11-15T16:01:57",
+  "spec": {
+    "spec_version": "w4-2026-11-15",
+    "frozen_at": "2026-11-15",
+    "strategy_id": "chan",
+    "params": "trading_params()（zs_basis=bi，b1_mode 由 QA_B1_MODE 决定，本次记录实际值）",
+    "portfolio": "tuned_portfolio()",
+    "persistence": "incremental（流式信号簿）",
+    "sealed_start": "2025-11-14",
+    "universe": "当前样本 30 只 + 有行情的归档代码",
+    "benchmark": "同池等权买入持有",
+    "primary_hypothesis": "封存窗口组合日超额均值 > 0",
+    "gates": {
+      "G1": "封存窗口日超额均值 > 0",
+      "G2": "月份块 bootstrap 95% 区间下界 > 0",
+      "G3": "封存窗口回合数 >= 20",
+      "G4": "Holm-Bonferroni 校正后 p < 0.05"
+    },
+    "notes": [
+      "封存窗口 2025-11-14 起曾在旧（事后结构）口径下查看一次，本报告为口径修正后的重跑，已非纯净留出",
+      "任何门禁失败即视为未通过，不得回头调参后再报同一窗口"
+    ]
+  },
+  "spec_hash": "b5d74fe130740370",
+  "params_hash": "99f582d1913702d6",
+  "b1_mode": "loose",
+  "persistence": {
+    "mode": "incremental",
+    "superseded_signals": 1418
+  },
+  "scope": {
+    "start": "2020-01-02",
+    "end": "2026-11-13",
+    "sealed_start": "2025-11-14",
+    "symbols_requested": 261,
+    "symbols_analyzed": 232,
+    "skipped": 29,
+    "limit": 0
+  },
+  "sealed": {
+    "trading_days": 242,
+    "trade_count": 30,
+    "mean_daily_excess": -0.00014274,
+    "annualized_excess": -0.035969,
+    "information_ratio": -0.3691,
+    "bootstrap": {
+      "status": "available",
+      "samples": 242,
+      "months": 13,
+      "mean": -0.00014274,
+      "p_one_sided": 0.658171,
+      "ci_low": -0.00090355,
+      "ci_high": 0.00059768,
+      "annualized": -0.035969,
+      "annualized_ci": [
+        -0.227694,
+        0.150616
+      ],
+      "method": "monthly_block_bootstrap"
+    },
+    "win_rate": 0.1333
+  },
+  "gates": {
+    "G1": false,
+    "G2": false,
+    "G3": true,
+    "G4": false
+  },
+  "passed": false,
+  "verdict": "fail"
+}

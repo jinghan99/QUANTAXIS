@@ -1,0 +1,2013 @@
+{
+  "generated": "2026-11-15T14:24:52",
+  "scope": {
+    "start": "2021-01-01",
+    "end": "2026-11-14",
+    "symbols": 30,
+    "step": 20,
+    "min_history": 250
+  },
+  "summary": {
+    "checked_points": 1769,
+    "diff_points": 130,
+    "clean": false
+  },
+  "symbols": [
+    {
+      "symbol": "SH600000",
+      "checked_points": 59,
+      "signal_instances": 940,
+      "diff_points": 7,
+      "diff_rate": 0.1186,
+      "samples": [
+        {
+          "as_of": "2023-12-07",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2023-11-29",
+              "2023-11-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-03-11",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2024-03-05",
+              "2024-03-06"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-05-13",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2024-05-06",
+              "2024-05-07"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-07-07",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-07-02",
+              "2025-07-03"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-12-02",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2025-12-01",
+              "2025-12-02"
+            ],
+            [
+              "B2",
+              "2025-12-01",
+              "2025-12-02"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        },
+        {
+          "as_of": "2026-04-03",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-03-30",
+              "2026-03-31"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-05-07",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2026-04-28",
+              "2026-04-29"
+            ],
+            [
+              "B2",
+              "2026-04-28",
+              "2026-04-29"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        }
+      ]
+    },
+    {
+      "symbol": "SH600036",
+      "checked_points": 59,
+      "signal_instances": 427,
+      "diff_points": 6,
+      "diff_rate": 0.1017,
+      "samples": [
+        {
+          "as_of": "2022-10-17",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2022-10-13",
+              "2022-10-14"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-10-12",
+          "lost": [],
+          "gained": [
+            [
+              "S3",
+              "2023-10-10",
+              "2023-10-11"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-02-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-01-27",
+              "2025-02-05"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-03-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-03-07",
+              "2025-03-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-12-02",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-11-26",
+              "2025-11-27"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-12-30",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2025-12-25",
+              "2025-12-26"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH600519",
+      "checked_points": 59,
+      "signal_instances": 482,
+      "diff_points": 0,
+      "diff_rate": 0.0,
+      "samples": []
+    },
+    {
+      "symbol": "SH601318",
+      "checked_points": 59,
+      "signal_instances": 1143,
+      "diff_points": 4,
+      "diff_rate": 0.0678,
+      "samples": [
+        {
+          "as_of": "2023-01-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2023-01-09",
+              "2023-01-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-12-07",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-12-01",
+              "2023-12-04"
+            ],
+            [
+              "B2",
+              "2023-12-01",
+              "2023-12-04"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        },
+        {
+          "as_of": "2024-01-05",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-12-27",
+              "2023-12-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-12-05",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2024-12-04",
+              "2024-12-05"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH600030",
+      "checked_points": 59,
+      "signal_instances": 778,
+      "diff_points": 3,
+      "diff_rate": 0.0508,
+      "samples": [
+        {
+          "as_of": "2023-01-18",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2023-01-09",
+              "2023-01-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-09-14",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2023-09-08",
+              "2023-09-11"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-11-12",
+          "lost": [],
+          "gained": [
+            [
+              "B3",
+              "2025-11-05",
+              "2025-11-06"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH600887",
+      "checked_points": 59,
+      "signal_instances": 1125,
+      "diff_points": 5,
+      "diff_rate": 0.0847,
+      "samples": [
+        {
+          "as_of": "2022-08-12",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2022-08-11",
+              "2022-08-12"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-09-06",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-09-01",
+              "2023-09-04"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-11-09",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2023-11-08",
+              "2023-11-09"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-08-06",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2024-07-30",
+              "2024-07-31"
+            ],
+            [
+              "B2",
+              "2024-07-30",
+              "2024-07-31"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        },
+        {
+          "as_of": "2024-09-03",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2024-08-15",
+              "2024-08-19"
+            ],
+            [
+              "B2",
+              "2024-08-15",
+              "2024-08-19"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        }
+      ]
+    },
+    {
+      "symbol": "SH601166",
+      "checked_points": 59,
+      "signal_instances": 1051,
+      "diff_points": 11,
+      "diff_rate": 0.1864,
+      "samples": [
+        {
+          "as_of": "2022-02-17",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2022-02-11",
+              "2022-02-14"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2022-07-15",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2022-07-08",
+              "2022-07-11"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2022-10-17",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2022-10-13",
+              "2022-10-14"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-01-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2023-01-05",
+              "2023-01-06"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-08-06",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2024-07-29",
+              "2024-07-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-03-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-03-07",
+              "2025-03-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-07-07",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2025-06-26",
+              "2025-06-27"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-09-29",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2025-09-23",
+              "2025-09-24"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-04-03",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-03-30",
+              "2026-03-31"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-05-07",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-04-24",
+              "2026-04-27"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH601288",
+      "checked_points": 59,
+      "signal_instances": 897,
+      "diff_points": 2,
+      "diff_rate": 0.0339,
+      "samples": [
+        {
+          "as_of": "2023-03-14",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2023-03-09",
+              "2023-03-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-12-05",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2024-11-29",
+              "2024-12-02"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH600276",
+      "checked_points": 59,
+      "signal_instances": 986,
+      "diff_points": 3,
+      "diff_rate": 0.0508,
+      "samples": [
+        {
+          "as_of": "2023-04-12",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2023-03-29",
+              "2023-03-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-04-10",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2024-04-09",
+              "2024-04-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-09-01",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-08-26",
+              "2025-08-27"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH600309",
+      "checked_points": 59,
+      "signal_instances": 516,
+      "diff_points": 5,
+      "diff_rate": 0.0847,
+      "samples": [
+        {
+          "as_of": "2023-12-07",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-11-23",
+              "2023-11-24"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-04-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2024-04-02",
+              "2024-04-03"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-05-13",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2024-05-10",
+              "2024-05-13"
+            ],
+            [
+              "S2",
+              "2024-05-10",
+              "2024-05-13"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        },
+        {
+          "as_of": "2025-04-08",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2025-03-25",
+              "2025-03-27"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-03-06",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2026-03-03",
+              "2026-03-04"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH600585",
+      "checked_points": 59,
+      "signal_instances": 462,
+      "diff_points": 3,
+      "diff_rate": 0.0508,
+      "samples": [
+        {
+          "as_of": "2022-09-09",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2022-09-08",
+              "2022-09-09"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-05-15",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-04-27",
+              "2023-04-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-07-03",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2026-07-02",
+              "2026-07-03"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH601088",
+      "checked_points": 58,
+      "signal_instances": 595,
+      "diff_points": 3,
+      "diff_rate": 0.0517,
+      "samples": [
+        {
+          "as_of": "2022-02-17",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2022-02-16",
+              "2022-02-17"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-01-05",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2023-12-26",
+              "2023-12-27"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-06-11",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2024-06-07",
+              "2024-06-11"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ000001",
+      "checked_points": 59,
+      "signal_instances": 655,
+      "diff_points": 6,
+      "diff_rate": 0.1017,
+      "samples": [
+        {
+          "as_of": "2023-10-12",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-10-11",
+              "2023-10-12"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-12-07",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-11-20",
+              "2023-11-21"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-06-11",
+          "lost": [],
+          "gained": [
+            [
+              "B3",
+              "2024-06-06",
+              "2024-06-07"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-03-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-03-07",
+              "2025-03-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-07-07",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-06-27",
+              "2025-06-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-08-28",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2026-08-26",
+              "2026-08-27"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ000002",
+      "checked_points": 59,
+      "signal_instances": 912,
+      "diff_points": 6,
+      "diff_rate": 0.1017,
+      "samples": [
+        {
+          "as_of": "2022-06-17",
+          "lost": [],
+          "gained": [
+            [
+              "S3",
+              "2022-06-16",
+              "2022-06-17"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-12-07",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-12-06",
+              "2023-12-07"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-01-05",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-12-27",
+              "2023-12-28"
+            ],
+            [
+              "B2",
+              "2023-12-27",
+              "2023-12-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        },
+        {
+          "as_of": "2026-04-03",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-03-30",
+              "2026-03-31"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-06-04",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-05-28",
+              "2026-05-29"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-09-28",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2026-09-23",
+              "2026-09-24"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ000333",
+      "checked_points": 59,
+      "signal_instances": 913,
+      "diff_points": 4,
+      "diff_rate": 0.0678,
+      "samples": [
+        {
+          "as_of": "2024-02-02",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2024-01-30",
+              "2024-01-31"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-04-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2024-04-03",
+              "2024-04-08"
+            ],
+            [
+              "S2",
+              "2024-04-03",
+              "2024-04-08"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        },
+        {
+          "as_of": "2024-05-13",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2024-05-07",
+              "2024-05-08"
+            ],
+            [
+              "S2",
+              "2024-05-07",
+              "2024-05-08"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        },
+        {
+          "as_of": "2025-09-01",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2025-08-27",
+              "2025-08-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ000651",
+      "checked_points": 59,
+      "signal_instances": 1152,
+      "diff_points": 2,
+      "diff_rate": 0.0339,
+      "samples": [
+        {
+          "as_of": "2025-07-07",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2025-06-27",
+              "2025-06-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-06-04",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-05-28",
+              "2026-05-29"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ000858",
+      "checked_points": 59,
+      "signal_instances": 1016,
+      "diff_points": 9,
+      "diff_rate": 0.1525,
+      "samples": [
+        {
+          "as_of": "2022-03-17",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2022-03-16",
+              "2022-03-17"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2022-10-17",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2022-10-13",
+              "2022-10-14"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-10-12",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-10-09",
+              "2023-10-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-12-07",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2023-11-29",
+              "2023-11-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-06-09",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2025-06-04",
+              "2025-06-05"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-12-02",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2025-11-25",
+              "2025-11-26"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-12-30",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2025-12-24",
+              "2025-12-25"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-05-07",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-04-22",
+              "2026-04-23"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-07-03",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-07-01",
+              "2026-07-02"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ002415",
+      "checked_points": 59,
+      "signal_instances": 823,
+      "diff_points": 4,
+      "diff_rate": 0.0678,
+      "samples": [
+        {
+          "as_of": "2023-03-14",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2023-03-07",
+              "2023-03-08"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-09-06",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2023-08-25",
+              "2023-08-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-08-06",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2024-07-30",
+              "2024-07-31"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-07-31",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2026-07-27",
+              "2026-07-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ002594",
+      "checked_points": 59,
+      "signal_instances": 747,
+      "diff_points": 1,
+      "diff_rate": 0.0169,
+      "samples": [
+        {
+          "as_of": "2023-04-12",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2023-04-10",
+              "2023-04-11"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ002714",
+      "checked_points": 59,
+      "signal_instances": 629,
+      "diff_points": 3,
+      "diff_rate": 0.0508,
+      "samples": [
+        {
+          "as_of": "2022-06-17",
+          "lost": [],
+          "gained": [
+            [
+              "S3",
+              "2022-06-01",
+              "2022-06-02"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-10-12",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-10-10",
+              "2023-10-11"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-05-13",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2024-04-26",
+              "2024-04-29"
+            ],
+            [
+              "S2",
+              "2024-04-26",
+              "2024-04-29"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 2
+        }
+      ]
+    },
+    {
+      "symbol": "SZ300750",
+      "checked_points": 59,
+      "signal_instances": 1259,
+      "diff_points": 4,
+      "diff_rate": 0.0678,
+      "samples": [
+        {
+          "as_of": "2022-04-18",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2022-04-12",
+              "2022-04-13"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-08-06",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2024-07-30",
+              "2024-07-31"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-09-01",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-08-25",
+              "2025-08-26"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-09-29",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-09-22",
+              "2025-09-23"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ300059",
+      "checked_points": 59,
+      "signal_instances": 721,
+      "diff_points": 5,
+      "diff_rate": 0.0847,
+      "samples": [
+        {
+          "as_of": "2023-12-07",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2023-12-01",
+              "2023-12-04"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-01-05",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2023-12-27",
+              "2023-12-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-02-02",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2024-01-22",
+              "2024-01-23"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-07-09",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2024-06-11",
+              "2024-06-12"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-07-03",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-06-30",
+              "2026-07-01"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ300124",
+      "checked_points": 59,
+      "signal_instances": 984,
+      "diff_points": 3,
+      "diff_rate": 0.0508,
+      "samples": [
+        {
+          "as_of": "2024-06-11",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2024-06-04",
+              "2024-06-05"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-07-09",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2024-07-01",
+              "2024-07-02"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-09-29",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-09-25",
+              "2025-09-26"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SZ300760",
+      "checked_points": 59,
+      "signal_instances": 745,
+      "diff_points": 2,
+      "diff_rate": 0.0339,
+      "samples": [
+        {
+          "as_of": "2025-01-03",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2024-12-27",
+              "2024-12-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-06-04",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2026-05-28",
+              "2026-05-29"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH601012",
+      "checked_points": 59,
+      "signal_instances": 441,
+      "diff_points": 4,
+      "diff_rate": 0.0678,
+      "samples": [
+        {
+          "as_of": "2023-12-07",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2023-12-01",
+              "2023-12-04"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-06-04",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-06-02",
+              "2026-06-03"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-08-28",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-08-27",
+              "2026-08-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-09-28",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-09-17",
+              "2026-09-18"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH601398",
+      "checked_points": 59,
+      "signal_instances": 492,
+      "diff_points": 5,
+      "diff_rate": 0.0847,
+      "samples": [
+        {
+          "as_of": "2022-12-12",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2022-12-08",
+              "2022-12-09"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-12-05",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2024-11-29",
+              "2024-12-02"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-05-07",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2026-05-06",
+              "2026-05-07"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-09-28",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2026-09-18",
+              "2026-09-21"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-11-02",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2026-10-27",
+              "2026-10-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH601857",
+      "checked_points": 59,
+      "signal_instances": 290,
+      "diff_points": 2,
+      "diff_rate": 0.0339,
+      "samples": [
+        {
+          "as_of": "2024-04-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2024-04-08",
+              "2024-04-09"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-09-01",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-08-29",
+              "2025-09-01"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH601988",
+      "checked_points": 59,
+      "signal_instances": 659,
+      "diff_points": 5,
+      "diff_rate": 0.0847,
+      "samples": [
+        {
+          "as_of": "2023-03-14",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2023-03-09",
+              "2023-03-10"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-01-05",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2023-12-26",
+              "2023-12-27"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-02-02",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2024-01-29",
+              "2024-01-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-12-05",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2024-11-29",
+              "2024-12-02"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2026-06-04",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2026-06-02",
+              "2026-06-03"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH603259",
+      "checked_points": 59,
+      "signal_instances": 899,
+      "diff_points": 9,
+      "diff_rate": 0.1525,
+      "samples": [
+        {
+          "as_of": "2022-07-15",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2022-07-13",
+              "2022-07-14"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2022-08-12",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2022-08-10",
+              "2022-08-11"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2022-09-09",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2022-09-07",
+              "2022-09-08"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2023-10-12",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2023-09-28",
+              "2023-10-09"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-03-11",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2024-03-08",
+              "2024-03-11"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-12-05",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2024-12-04",
+              "2024-12-05"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-05-09",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2025-04-29",
+              "2025-04-30"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-06-09",
+          "lost": [],
+          "gained": [
+            [
+              "S2",
+              "2025-06-04",
+              "2025-06-05"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-07-07",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-07-04",
+              "2025-07-07"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    },
+    {
+      "symbol": "SH688981",
+      "checked_points": 59,
+      "signal_instances": 328,
+      "diff_points": 4,
+      "diff_rate": 0.0678,
+      "samples": [
+        {
+          "as_of": "2024-04-10",
+          "lost": [],
+          "gained": [
+            [
+              "B2",
+              "2024-03-29",
+              "2024-04-01"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2024-09-03",
+          "lost": [],
+          "gained": [
+            [
+              "B1",
+              "2024-08-27",
+              "2024-08-28"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-02-10",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-01-21",
+              "2025-01-22"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        },
+        {
+          "as_of": "2025-09-09",
+          "lost": [],
+          "gained": [
+            [
+              "S1",
+              "2025-08-29",
+              "2025-09-09"
+            ]
+          ],
+          "lost_count": 0,
+          "gained_count": 1
+        }
+      ]
+    }
+  ]
+}

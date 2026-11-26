@@ -1,0 +1,141 @@
+{
+  "generated": "2026-11-10",
+  "level_pair": [
+    "D",
+    "60m"
+  ],
+  "data": {
+    "min_range": [
+      "2026-09-01",
+      "2026-11-10"
+    ],
+    "source": "quantaxis.stock_min"
+  },
+  "daily_signals": 2196,
+  "eligible": 96,
+  "confirmed": 4,
+  "confirm_rate": 0.0417,
+  "symbols_without_min_data": 0,
+  "samples": [
+    {
+      "symbol": "SH600000",
+      "type": "B1",
+      "dt": "2026-09-24",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600027",
+      "type": "S1",
+      "dt": "2026-10-12",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600118",
+      "type": "B1",
+      "dt": "2026-10-28",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600150",
+      "type": "S1",
+      "dt": "2026-10-08",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600202",
+      "type": "S1",
+      "dt": "2026-09-01",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内仅 0 根，低于 20"
+    },
+    {
+      "symbol": "SH600202",
+      "type": "S1",
+      "dt": "2026-10-14",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600483",
+      "type": "S1",
+      "dt": "2026-10-12",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600562",
+      "type": "S1",
+      "dt": "2026-10-19",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600587",
+      "type": "B1",
+      "dt": "2026-09-17",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600611",
+      "type": "S1",
+      "dt": "2026-09-04",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内仅 0 根，低于 20"
+    },
+    {
+      "symbol": "SH600664",
+      "type": "S1",
+      "dt": "2026-09-23",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 S1"
+    },
+    {
+      "symbol": "SH600717",
+      "type": "B1",
+      "dt": "2026-10-23",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600741",
+      "type": "B1",
+      "dt": "2026-09-28",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600845",
+      "type": "B1",
+      "dt": "2026-09-17",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 B1"
+    },
+    {
+      "symbol": "SH600893",
+      "type": "B1",
+      "dt": "2026-11-02",
+      "confirmed": false,
+      "confidence": 0.0,
+      "note": "60m: 区间内无同向 B1"
+    }
+  ]
+}

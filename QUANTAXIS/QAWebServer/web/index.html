@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QUANTAXIS · 策略导航</title>
+  <style>
+    :root{color-scheme:light;--ink:#1c2d43;--muted:#61738b;--line:#dfe7f0;--blue:#2868d7}
+    *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
+    header{background:#14253e;color:#fff;padding:46px max(24px,calc((100vw - 1120px)/2)) 70px}
+    .brand{font-size:12px;letter-spacing:3px;color:#9bb4d9}h1{font-size:36px;letter-spacing:1px;margin:18px 0 10px}header p{color:#bdcce0;margin:0}
+    main{max-width:1168px;margin:-28px auto 0;padding:0 24px 44px}.intro{display:flex;justify-content:space-between;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:30px}
+    .intro strong{display:block;font-size:15px}.intro span{color:var(--muted);font-size:13px}.local{white-space:nowrap;color:var(--blue)!important;background:#edf3ff;padding:5px 12px;border-radius:5px}
+    h2{font-size:18px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:27px;display:flex;flex-direction:column}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.symbol{color:var(--blue);background:#edf3ff;border-radius:10px;width:48px;height:48px;display:grid;place-items:center;font-size:20px;font-weight:650}
+    .tag{color:#92631c;background:#fff4dd;border-radius:5px;padding:4px 10px;font-size:12px}.card h3{font-size:23px;margin:20px 0 8px}.card p{color:var(--muted);margin:0 0 20px;min-height:52px}.address{font:12px/1.7 Consolas,monospace;color:#566b86;overflow-wrap:anywhere;background:#f7f9fc;padding:12px;border-radius:6px;margin-top:auto}
+    a{color:var(--blue);text-decoration:none}a:focus-visible{outline:3px solid #83a9f1;outline-offset:4px}a:hover{text-decoration:underline}.open{display:block;margin-top:20px;padding:11px 16px;border-radius:7px;background:var(--blue);color:#fff;text-align:center;font-weight:600}.open:hover{background:#205ab9;text-decoration:none}
+    .community{margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:24px;background:#fff;border:1px solid var(--line);padding:23px 27px;border-radius:12px}.community h2{margin:0 0 5px}.community p{margin:0;color:var(--muted);font-size:13px}.community a{white-space:nowrap}.notice{margin-top:24px;color:var(--muted);font-size:13px;line-height:1.9}.notice strong{color:#435a77}footer{margin-top:28px;color:#8997aa;font-size:12px}
+    @media(max-width:680px){header{padding:30px 22px 60px}h1{font-size:29px}main{padding:0 18px 28px}.grid{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column;padding:18px}.card{padding:23px}.community{align-items:flex-start;flex-direction:column;gap:15px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">QUANTAXIS / LOCAL WORKSPACE</div>
+    <h1>策略导航</h1>
+    <p>一个入口，打开你的策略研究工作台。</p>
+  </header>
+  <main>
+    <div class="intro"><div><strong>把这一页加入书签</strong><span>从这里进入各策略页面，查看输入、运行过程与研究结果。</span></div><span class="local">本机 · 开发环境</span></div>
+    <h2>策略工作台</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="top"><span class="symbol" aria-hidden="true">F</span><span class="tag">研究阶段</span></div>
+        <h3>漏斗选股</h3>
+        <p>查看参数与输入预检，发起研究扫描，追踪候选及筛选结果。</p>
+        <div class="address">http://127.0.0.1:18091/strategies/funnel</div>
+        <a class="open" href="http://127.0.0.1:18091/strategies/funnel" target="_blank" rel="noopener">打开漏斗工作台 ↗</a>
+      </article>
+      <article class="card">
+        <div class="top"><span class="symbol" aria-hidden="true">V</span><span class="tag">研究阶段</span></div>
+        <h3>VPA 量价研究</h3>
+        <p>查看量价图表、事件与逐日回放，核对输入质量及研究假设。</p>
+        <div class="address">http://127.0.0.1:18092/strategies/vpa</div>
+        <a class="open" href="http://127.0.0.1:18092/strategies/vpa" target="_blank" rel="noopener">打开 VPA 工作台 ↗</a>
+      </article>
+    </div>
+    <section class="community" aria-label="社区入口"><div><h2>QUANTAXIS 社区页面</h2><p>原有社区客户端 · http://127.0.0.1:8080/</p></div><a href="http://127.0.0.1:8080/" target="_blank" rel="noopener">打开社区页面 ↗</a></section>
+    <div class="notice"><strong>服务状态：未检测。</strong>本页只提供导航；目标服务未启动时，链接会无法访问，请检查对应服务。<br>策略处于研究阶段，页面可访问不代表数据完整、研究有效或已获生产及交易准入。各工作台展示的实际状态为准。</div>
+    <footer>QUANTAXIS · 静态导航 · 不执行采集、策略任务或交易</footer>
+  </main>
+</body>
+</html>

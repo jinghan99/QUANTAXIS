@@ -1,0 +1,117 @@
+{
+  "run_id": "funnel-source-pg-2026-11-02-20261102225048",
+  "as_of_date": "2026-11-02",
+  "decision_time": "2026-11-02T20:00:00+08:00",
+  "status": "unavailable",
+  "mode": "research",
+  "production_eligible": false,
+  "parameter_version": "qa_funnel_source_parity_v1",
+  "parameter_hash": "1e165b7218c2586e167ccb88937300a35774babf62da641f2d3de36bda18d005",
+  "source": "source PostgreSQL research snapshot",
+  "input_report": {
+    "preflight": {
+      "status": "ready",
+      "ready": true,
+      "as_of_date": "2026-11-02",
+      "membership_date": "2026-10-30",
+      "source": "source PostgreSQL research snapshot",
+      "components": [
+        {
+          "component": "raw_bars",
+          "status": "stored",
+          "count": 5217
+        },
+        {
+          "component": "qfq_bars",
+          "status": "stored",
+          "count": 5101
+        },
+        {
+          "component": "board_membership",
+          "status": "stored",
+          "count": 47573
+        },
+        {
+          "component": "board_scores",
+          "status": "derived",
+          "reason": "no board score row; adapter derives member aggregate"
+        },
+        {
+          "component": "benchmark",
+          "status": "stored",
+          "count": 93
+        },
+        {
+          "component": "financial_reports",
+          "status": "stored",
+          "count": 12
+        },
+        {
+          "component": "xgb_model_runtime",
+          "status": "available",
+          "scope": "research inference component only",
+          "model_version": "xgb_20260901_2128_8c27a955",
+          "artifact_sha256": "77c67a7ac7d260e2731f2a0ec93c09b8cb1023851eea1a7d27a96ec158d60590",
+          "runtime_version": "3.2.0",
+          "feature_names": [
+            "ma5_ma20_diff",
+            "rsi",
+            "vol_short_term",
+            "volume_ratio",
+            "adx"
+          ],
+          "feature_shift_bars": 1,
+          "availability_date": "2026-09-01",
+          "label_horizon_trading_days": 10,
+          "reason": "Model artifact/runtime verified; full input readiness remains separate."
+        }
+      ],
+      "blocking_reasons": [],
+      "parameter_version": "qa_funnel_source_parity_v1",
+      "parameter_hash": "1e165b7218c2586e167ccb88937300a35774babf62da641f2d3de36bda18d005",
+      "universe_limit": 500,
+      "mode": "research"
+    },
+    "selected": 490,
+    "loaded": 490,
+    "skipped": [],
+    "calendar_first": "2025-12-12",
+    "calendar_last": "2026-11-02",
+    "phase": "late_cycle",
+    "allowed_sectors": [
+      "券商概念",
+      "金融地产风格",
+      "汽车零部件",
+      "互联网金融",
+      "参股保险",
+      "小金属",
+      "贵金属",
+      "退税商店",
+      "粮食概念",
+      "AI语料",
+      "短剧游戏",
+      "网络游戏"
+    ],
+    "coverage": 0.044897959183673466,
+    "board_count": 105,
+    "membership_date": "2026-10-30"
+  },
+  "result": {
+    "status": "unavailable",
+    "run_id": "funnel-source-pg-2026-11-02-20261102225048",
+    "strategy_id": "funnel",
+    "environment": "dev",
+    "as_of_date": "2026-11-02",
+    "decision_time": "2026-11-02T20:00:00+08:00",
+    "universe_version": "source_pg:2026-11-02:top_amount:500",
+    "parameter_version": "qa_funnel_source_parity_v1",
+    "parameter_hash": "1e165b7218c2586e167ccb88937300a35774babf62da641f2d3de36bda18d005",
+    "source_commit": "a17904498738c8aa7d27d1ffed7a1f5ce432e642",
+    "candidates": [],
+    "errors": [
+      "sector gate: insufficient universe coverage or allowed sectors"
+    ],
+    "mode": "research",
+    "production_eligible": false
+  }
+}

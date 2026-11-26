@@ -87,6 +87,37 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(result.candidates[0].signal, 'skip')
             self.assertEqual(result.status, 'unavailable')
 
+    def test_membership_snapshot_has_bounded_staleness(self):
+        base = stock()
+        recent = replace(base, sector_input=replace(
+            base.sector_input, membership_evidence=evidence(DAY - timedelta(days=3))))
+        result = self.scanner.run(context(), market(), [recent])
+        self.assertNotEqual(result.status, 'unavailable')
+        old = replace(base, sector_input=replace(
+            base.sector_input, membership_evidence=evidence(DAY - timedelta(days=8))))
+        result = self.scanner.run(context(), market(), [old])
+        self.assertEqual(result.status, 'unavailable')
+        self.assertEqual(result.candidates[0].signal, 'skip')
+
+    def test_source_technical_window_100_is_explicit_parity_mode(self):
+        scanner = FunnelScanner(PARAMETERS, indicators=INDICATORS,
+                                technical_window=100, technical_minimum_bars=30)
+        result = scanner.run(context(), market(), [stock()])
+        self.assertIn(result.status, ('completed', 'partial'))
+        self.assertTrue(result.candidates[0].scores)
+        details = result.candidates[0].details['technical']
+        self.assertNotIn('price_to_ma200', details)
+
+    def test_neutral_profile_matches_source_mixed_mode(self):
+        scanner = FunnelScanner(PARAMETERS, indicators=INDICATORS,
+                                technical_window=100, technical_minimum_bars=30,
+                                profile_mode='neutral')
+        result = scanner.run(context(), market(), [stock()])
+        self.assertIn(result.status, ('completed', 'partial'))
+        candidate = result.candidates[0]
+        self.assertEqual(candidate.profile_type, 'mixed')
+        self.assertEqual(candidate.details['profile']['w_trend'], 0.5)
+
     def test_duplicates_fail_before_scoring(self):
         self.assertEqual(self.scanner.run(context(), market(), [stock(), stock()]).status, 'unavailable')
 
@@ -122,7 +153,10 @@ class ContractTests(unittest.TestCase):
         pd.testing.assert_frame_equal(item.qfq_bars, original)
 
     def test_offline_import_does_not_load_parent_application_or_drivers(self):
-        packages = str(Path(sys.executable).parent / 'Lib/site-packages')
+        executable = Path(sys.executable)
+        packages = str(executable.parent / 'Lib/site-packages' if sys.platform == 'win32'
+                       else executable.parent.parent / 'lib' /
+                       f'python{sys.version_info.major}.{sys.version_info.minor}/site-packages')
         code = "import sys;sys.path[:0]=" + repr([str(ROOT), packages]) + ";from run._funnel_packages import load_funnel_packages;load_funnel_packages(('QAStrategy','QAIndicator'));print([x for x in ('QUANTAXIS','pymongo','motor','requests','qaenv') if x in sys.modules])"
         child = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', code], capture_output=True, text=True, timeout=30)
         self.assertEqual(child.returncode, 0, child.stderr)

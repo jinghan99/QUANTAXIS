@@ -22,10 +22,10 @@ def run_backtest(bars: pd.DataFrame, parameters: Any, policy: dict[str, Any],
     trading_days = [day for index, day in enumerate(bars["date"])
                     if index + 1 >= parameters.minimum_bars and day >= trade_start]
     if not trading_days:
-        return {"status": "unavailable", "errors": ["No sessions remain after the 120-bar warmup"], "events": [], "trades": []}
+        return {"status": "unavailable", "errors": ["120 根预热后没有剩余交易日"], "events": [], "trades": []}
     if execution is None:
         return {"status": "unavailable", "errors": [
-            "Historical listing/ST/suspension/limit/lot evidence is unavailable; no returns were generated"],
+            "历史上市/ST/停牌/涨跌停/整手证据不可用，未生成收益结果"],
             "required_dates": [day.isoformat() for day in trading_days], "events": [], "trades": []}
     by_day = market.validate_reference(execution, request["security_id"], trading_days, decision_time, request["mode"])
     corporate = [row["date"] for row in actions
@@ -33,7 +33,7 @@ def run_backtest(bars: pd.DataFrame, parameters: Any, policy: dict[str, Any],
                  and row.get("category") == 1
                  and any(float(row.get(key, 0) or 0) != 0 for key in ("fenhong", "peigu", "songzhuangu", "suogu"))]
     if corporate:
-        return {"status": "unsupported", "errors": ["Corporate-action account settlement not implemented for: " + ",".join(corporate)],
+        return {"status": "unsupported", "errors": ["尚未实现公司行为（分红/配股/送转/缩股）的账户结算：" + ",".join(corporate)],
                 "events": [], "trades": []}
     costs = market.Costs.from_mapping(request["costs"])
     initial = market.decimal_value(request["initial_cash"], "initial_cash", Decimal("0.01"))

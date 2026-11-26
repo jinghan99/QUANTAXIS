@@ -32,6 +32,10 @@ class InputUnavailable(ValueError):
     """Missing, stale, inconsistent or not-yet-known business evidence."""
 
 
+class InputCancelled(RuntimeError):
+    """The operator cancelled the run before it produced research results."""
+
+
 def number(value: Any, label: str, minimum: float | None = None,
            maximum: float | None = None) -> float:
     if isinstance(value, (bool, str)) or not isinstance(value, (int, float, np.number)):
@@ -197,6 +201,10 @@ class StockInput:
     probability: ProbabilityInput | None
     overlay: SpecialOverlay | None
     crowding_tags: tuple[str, ...] = ()
+    # Industry board (CSRC/Sina) and its explicit cycle mapping.  The flow
+    # ``sector`` above may be a concept board and must not drive macro scoring.
+    industry: str | None = None
+    cycle_sector: str | None = None
 
     def validate_bars(self, context: RunContext, max_close_ratio: float) -> pd.DataFrame:
         self.qfq_evidence.validate(context, "qfq")

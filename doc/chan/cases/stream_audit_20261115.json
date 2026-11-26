@@ -1,0 +1,69 @@
+{
+  "generated": "2026-11-15T14:30:24",
+  "scope": {
+    "symbols": 5,
+    "start": "2021-01-01",
+    "end": "2026-11-14",
+    "config": "tuned_portfolio()"
+  },
+  "final": {
+    "metrics": {
+      "total_return": 0.107116,
+      "max_drawdown": 0.061889,
+      "calmar": 1.731,
+      "round_trips": 50,
+      "win_rate": 0.42
+    },
+    "exit_reasons": {
+      "signal_S1": 4,
+      "signal_S3": 1,
+      "trailing_stop": 45
+    }
+  },
+  "stream": {
+    "metrics": {
+      "total_return": -0.00412,
+      "max_drawdown": 0.115768,
+      "calmar": -0.036,
+      "round_trips": 64,
+      "win_rate": 0.3438
+    },
+    "exit_reasons": {
+      "signal_S1": 5,
+      "signal_S3": 2,
+      "trailing_stop": 57
+    }
+  },
+  "per_symbol": [
+    {
+      "symbol": "SH600000",
+      "final_signals": 33,
+      "stream_signals": 56,
+      "superseded": 23
+    },
+    {
+      "symbol": "SH600036",
+      "final_signals": 16,
+      "stream_signals": 32,
+      "superseded": 16
+    },
+    {
+      "symbol": "SZ000001",
+      "final_signals": 16,
+      "stream_signals": 35,
+      "superseded": 19
+    },
+    {
+      "symbol": "SZ000002",
+      "final_signals": 25,
+      "stream_signals": 44,
+      "superseded": 19
+    },
+    {
+      "symbol": "SZ300750",
+      "final_signals": 31,
+      "stream_signals": 44,
+      "superseded": 13
+    }
+  ]
+}

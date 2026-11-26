@@ -1,0 +1,66 @@
+{
+  "generated": "2026-11-10",
+  "universe": {
+    "symbols": 210,
+    "window": [
+      "2024-01-01",
+      "2026-11-09"
+    ]
+  },
+  "benchmark_return": 0.077889,
+  "concentration": {
+    "round_trips": 216,
+    "baseline": 1.337053,
+    "baseline_mdd": 0.136423,
+    "benchmark": 0.077889,
+    "top1": {
+      "k": 2,
+      "pnl_share": 0.2039,
+      "return": 1.284751,
+      "mdd": 0.136423,
+      "calmar": 9.417
+    },
+    "top5": {
+      "k": 11,
+      "pnl_share": 0.7226,
+      "return": 0.680569,
+      "mdd": 0.134372,
+      "calmar": 5.065
+    },
+    "top10": {
+      "k": 22,
+      "pnl_share": 1.0059,
+      "return": 0.652335,
+      "mdd": 0.134372,
+      "calmar": 4.855
+    }
+  },
+  "trade_bootstrap": {
+    "trades": 216,
+    "mean_return": 1.083939,
+    "p05": 0.529224,
+    "p25": 0.79299,
+    "median": 1.025314,
+    "p75": 1.320517,
+    "p95": 1.831197,
+    "p_beat_benchmark": 1.0
+  },
+  "symbol_bootstrap": {
+    "draws": 100,
+    "subset": 150,
+    "return_median": 1.103026,
+    "return_p05": 0.837382,
+    "return_p95": 1.588067,
+    "p_beat_benchmark": 1.0
+  },
+  "yearly": {
+    "2024": 0.384079,
+    "2025": 0.340569,
+    "2026": 0.25956
+  },
+  "baseline": {
+    "return": 1.337053,
+    "mdd": 0.136423,
+    "calmar": 9.801
+  }
+}
