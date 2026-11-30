@@ -40,7 +40,7 @@
 
 ## 1. 项目角色与目标
 
-- **默认量化项目**：`/mnt/e/PycharmProjects/QUANTAXIS` 是当前默认量化项目（2026-11-06 用户确认）。同级目录下的 `AI4Finance`、`fly_finrl`、`freqtrade`、`frequi`、`guacamole`、`milk-protein-tracker`、`thousand-stock-strategies` 等其他工程不是默认工作对象，仅在用户当批明确指定时才处理，不因相邻目录存在而自动纳入范围。
+- **当前工作副本**：`/vol2/1000/fn/workspace/QUANTAXIS`（fnOS NAS，2026-11-30 起，见 2.3）是当前会话的默认工作副本。历史默认 `/mnt/e/PycharmProjects/QUANTAXIS`（WSL Ubuntu，对应 Windows `E:/PycharmProjects/QUANTAXIS`）保留为历史对照，不再作为本会话默认交付来源。同级目录下的 `AI4Finance`、`fly_finrl`、`freqtrade`、`frequi`、`guacamole`、`milk-protein-tracker`、`thousand-stock-strategies` 等其他工程不是默认工作对象，仅在用户当批明确指定时才处理，不因相邻目录存在而自动纳入范围。
 
 同时从量化研究、Python 工程、行情数据和 A 股执行约束角度评估改动。优先级为：
 
@@ -60,7 +60,7 @@
 
 ### 2.2 工程与环境基线
 
-- 唯一源码目录：Ubuntu `/mnt/e/PycharmProjects/QUANTAXIS`，对应 Windows `E:/PycharmProjects/QUANTAXIS`；两者是同一目录，不另建 Linux 源码副本。
+- 源码副本：历史默认 Ubuntu `/mnt/e/PycharmProjects/QUANTAXIS`（对应 Windows `E:/PycharmProjects/QUANTAXIS`）；2026-11-30 起当前工作副本为 fnOS NAS `/vol2/1000/fn/workspace/QUANTAXIS`（见 2.3）。两副本不得同时作为同一批改动的来源，交付前以实际修改副本的 `git status` 与分支为准。
 - **Ubuntu 环境基线**：Python 3.11（现有 `/home/jinghan/.venvs/stock/bin/python`，3.11.17）；Node 由 `/home/jinghan/.nvm` 管理，执行 `nvm use default` 后为 Node 26.12.0。
 - QUANTAXIS 专用虚拟环境：`/home/jinghan/.venvs/quantaxis`（Python 3.11.17，2026-11-05 按 `local-dev/requirements.lock`、`pip install -e .`、`local-dev/requirements-research.txt` 与 `akshare>=1.16.0` 安装，`pip check` 无冲突）。运行入口固定使用该环境，不得把 QUANTAXIS 依赖混装进 `stock` 环境。
 - 后端启动：`/home/jinghan/.venvs/quantaxis/bin/python run/start_backend.py --env dev --host 127.0.0.1 --port 18089`；前端启动：`source ~/.bashrc && nvm use default && cd frontend && npm run dev`（监听 `0.0.0.0:19091`，本机访问 `127.0.0.1:19091`，Vite 代理到 18089）。
@@ -75,6 +75,14 @@
 - 数据库连接配置：Ubuntu `/home/jinghan/.local/share/quantaxis-local/database.json`；历史 Windows `%LOCALAPPDATA%/quantaxis-local/database.json` 仅作参考，不再用于运行。以实际运行进程加载的配置为准，不重复硬编码 URI。
 - 所有文本 UTF-8；在 Ubuntu 终端、日志与前端页面核对中文显示和日志字符编码，不得用 Windows PowerShell 的 `Get-Content` 判断文件编码。不得为避免报错修改数据内容。
 - 浏览器功能验收默认使用已配置的 Playwright MCP（Ubuntu headless Chrome，`playwright_*` 工具）。每次编码完成后必须实际打开受影响页面，走通本次改动的用户流程，核对页面文案/DOM、网络请求与响应、console error，并保留截图或快照证据；发现的问题必须修复并重新验收。构建、单元测试、组件测试和纯 HTTP 测试不能替代浏览器功能测试；浏览器 MCP 不可用时必须明确报告阻塞，不得声称已完成浏览器验收。测试涉及会写业务库的操作（如提交分析、扫描、采集）时，仍须遵守第 0.1 节授权与副作用预告。
+
+### 2.3 fnOS NAS 工作副本（2026-11-30 起）
+
+- 路径与分支：`/vol2/1000/fn/workspace/QUANTAXIS`，基线 `dev`；origin `git@github.com:jinghan99/QUANTAXIS.git`，upstream `https://github.com/yutiansut/QUANTAXIS.git`。
+- 解释器与依赖：系统 Python 3.11.2；项目依赖（`requirements.txt`）未安装，未建专用 venv。安装依赖、建 venv、运行 import/CLI/服务前按第 0.1 节报告并确认（部分模块 import 会写 MongoDB 索引）。
+- 数据库：`192.168.1.35:27017` 从本机可达（本机即 35），Compose 目录 `/vol2/1000/docker/mongodb`；docker CLI 当前无 socket 权限，不得以容器内操作替代宿主机验证。
+- 前端：`frontend/` 源码随 `dev` 检出，Node v24.15.0、pnpm 11.7.0 可用；构建与浏览器验收按第 8.1、9 节执行。
+- 副本边界：NAS、WSL Ubuntu、Windows 副本不得并行修改同一批文件；切换副本前先核对未提交改动，不得用另一副本的运行结果替代当前副本的验证。
 
 ## 3. 数据库与 35 服务配置
 
@@ -241,6 +249,11 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 ## 10. Git、部署和交付
 
 - origin：`git@github.com:jinghan99/QUANTAXIS.git`；upstream：`https://github.com/yutiansut/QUANTAXIS.git`。保留当前分支和用户改动，不擅自切换、重建或重置分支。
+- **NAS 副本推送通道**：origin 仅用 SSH；仓库级 `core.sshCommand` 固定 `/vol2/1000/fn/workspace/.git-keys/id_ed25519_quanta` 与独立 `known_hosts`，该密钥为仅本仓库的部署密钥（Allow write access）。私钥不提交、不打印、不外移；更换或删除密钥须用户确认。
+- **Git 工具链**：fnOS 自带 `/usr/local/bin/git`（2.43）exec-path 缺失，https 传输报 `remote-https is not a git command`；远程操作使用 `/usr/bin/git` 或 `GIT_EXEC_PATH=/var/apps/git/target/libexec/git-core`。SSH 的 fetch/push 不受影响，仍须以实际命令输出核验。
+- **拉取通道**：GitHub 直连下载慢，首次克隆经 `gh-proxy.com` 镜像完成，镜像地址不得保留在 `.git/config`；upstream 保持 https，fetch 慢时按需报告改用镜像，不静默替换来源。
+- **推送前后核对**：push 前 `git fetch origin` 确认无分叉、工作区干净、staged 仅本批授权文件；禁止 force push、reset、stash。push 后 `git ls-remote --heads origin` 核对远端 SHA 与本地一致，失败保留原文并按第 0.3 节报告。
+- **提交身份**：`jinghan <jinghan94@126.com>`，与仓库历史一致；不改写既有提交作者。
 - **环境与分支绑定**：`dev` 是开发环境分支，业务功能开发、修复和适配在 `dev` 中完成；`master` 是主分支，也是生产发布的唯一来源。
 - **35 服务器仅使用 master**：生产环境 `192.168.1.35` 只能检出、拉取和部署 Fork 的 `master` 分支，禁止拉取或部署 `dev`、临时功能分支或未合并的开发版本。
 - **开发完成后再合并**：`dev` 上的开发完成、相关测试及适用回归通过后，说明变更范围、测试结果和剩余问题，经用户确认后才可合并到 `master`；测试未完成或失败时不得合并。临时功能分支须先进入 `dev` 完成验证。
