@@ -50,31 +50,29 @@
 
 ## 2. 当前工程与环境约定
 
-### 2.1 执行环境铁律（Ubuntu Only）
+### 2.1 执行环境铁律（fnOS NAS 唯一开发环境）
 
-- **所有命令、脚本、测试、构建、启动和调试一律在 Ubuntu（WSL2 Ubuntu-24.04）内执行，统一使用 Bash**；禁止在 Windows 侧用 PowerShell、CMD、`python.exe`、`pip.exe`、`conda.exe`、`node.exe`、`npm.cmd`、`npx.cmd`、`pytest.exe` 或任何 `.exe` 启动本项目。
-- **禁止从 Ubuntu 反向调用 Windows 程序**：不得执行 `/mnt/c/...` 下的 `python.exe`、`powershell.exe`、`cmd.exe`、`wsl.exe`、`code.exe` 或 Windows 版 Node/Conda，不得在 `/mnt/c/Windows`、`%APPDATA%`、注册表或 Windows 用户目录写入；只允许读写 `/mnt/e/PycharmProjects/QUANTAXIS` 等源码目录。目的是避免 Windows 进程、文件锁、权限和编码差异污染 Windows 操作系统。
-- 需要从 Windows 进入时，只用 `wsl -d Ubuntu-24.04` 打开 Ubuntu 终端，之后所有操作都在 Ubuntu 内完成；不得把「在 Windows 终端里能跑」当作验证通过。
-- 文档中的命令示例统一写 Bash 形式（`source ~/.bashrc`、`nvm use default`、`/home/jinghan/.venvs/<env>/bin/python`），不写 PowerShell 的 `$env:`、`Start-Process`、`Get-Content` 等写法。
+- **所有命令、脚本、测试、构建、启动和调试一律在 fnOS NAS（Linux）内执行，统一使用 Bash**；禁止使用 Windows、WSL、PowerShell、CMD、`python.exe`、`pip.exe`、`node.exe`、`npm.cmd`、`npx.cmd`、`pytest.exe` 或任何 `.exe` 启动本项目。
+- **禁止读写 Windows 路径**：不得执行或写入 `/mnt/c/...`、`/mnt/e/...`、`%APPDATA%`、注册表及 Windows 用户目录；历史 WSL/Windows 副本仅作归档，不得在其中修改、运行或验证本项目。
+- 文档中的命令示例统一写 Bash 形式（`python3`、`npm run build`、`bash scripts/...`），不写 PowerShell 的 `$env:`、`Start-Process`、`Get-Content` 等写法。
 - 只有用户在当批明确授权时才可例外；例外必须说明原因、范围和风险。
 
 ### 2.2 工程与环境基线
 
-- 源码副本：历史默认 Ubuntu `/mnt/e/PycharmProjects/QUANTAXIS`（对应 Windows `E:/PycharmProjects/QUANTAXIS`）；2026-11-30 起当前工作副本为 fnOS NAS `/vol2/1000/fn/workspace/QUANTAXIS`（见 2.3）。两副本不得同时作为同一批改动的来源，交付前以实际修改副本的 `git status` 与分支为准。
-- **Ubuntu 环境基线**：Python 3.11（现有 `/home/jinghan/.venvs/stock/bin/python`，3.11.17）；Node 由 `/home/jinghan/.nvm` 管理，执行 `nvm use default` 后为 Node 26.12.0。
-- QUANTAXIS 专用虚拟环境：`/home/jinghan/.venvs/quantaxis`（Python 3.11.17，2026-11-05 按 `local-dev/requirements.lock`、`pip install -e .`、`local-dev/requirements-research.txt` 与 `akshare>=1.16.0` 安装，`pip check` 无冲突）。运行入口固定使用该环境，不得把 QUANTAXIS 依赖混装进 `stock` 环境。
-- 后端启动：`/home/jinghan/.venvs/quantaxis/bin/python run/start_backend.py --env dev --host 127.0.0.1 --port 18089`；前端启动：`source ~/.bashrc && nvm use default && cd frontend && npm run dev`（监听 `0.0.0.0:19091`，本机访问 `127.0.0.1:19091`，Vite 代理到 18089）。
-- 历史 Windows Miniconda 环境 `C:/Users/jinghan/miniconda3/envs/quantaxis/python.exe` 仅作迁移参考，**不得再用于运行、测试或调试本项目**。
+- 源码副本：唯一开发副本为 fnOS NAS `/vol2/1000/fn/workspace/QUANTAXIS`；历史 Ubuntu `/mnt/e/PycharmProjects/QUANTAXIS`（Windows `E:/PycharmProjects/QUANTAXIS`）仅作归档参考，不得修改或作为交付来源。
+- **NAS 环境基线**：系统 Python 3.11.2；Node v24.15.0；pnpm 11.7.0。项目依赖未安装、未建专用 venv；安装依赖、建 venv、运行 import/CLI/服务前按第 0.1 节报告并确认。
+- 历史 WSL 虚拟环境 `/home/jinghan/.venvs/quantaxis`（Python 3.11.17）与 `/home/jinghan/.venvs/stock` 仅作迁移参考，不得作为当前运行入口；历史 Windows Miniconda 环境 `C:/Users/jinghan/miniconda3/envs/quantaxis/python.exe` 同样禁止使用。
+- 后端启动（依赖就绪并获授权后）：`python3 run/start_backend.py --env dev --host 127.0.0.1 --port 18089`；前端启动：`cd frontend && npm run dev`（监听 `0.0.0.0:19091`，本机访问 `127.0.0.1:19091`，Vite 代理到 18089）。依赖未安装时不得宣称已启动。
 - 上游核心版本为 `2.1.0.alpha2`。当前技术栈是 QUANTAXIS、Tornado、pandas/NumPy、PyMongo/Motor、QIFI；不是千股千策的 FastAPI/SQLAlchemy/PostgreSQL 工程。
-- 后端入口 `local-dev/run_backend.py`；前端入口 `local-dev/run_frontend.py`。`QUANTAXIS/__main__.py` 是交互 CLI，不是 Web 后端入口。
-- 前端目录：Ubuntu `/mnt/e/PycharmProjects/qamazing_community`（对应 Windows `E:/PycharmProjects/qamazing_community`，当前工作区未检出该目录）。当前公开仓库只有编译后的 HTML/JS/CSS，没有可编译的原始 Vue 工程；不得假称支持 Vue 源码热更新或对其执行不存在的 npm 构建。
+- 后端入口 `local-dev/run_backend.py`；前端入口 `local-dev/run_frontend.py`；Web 启动脚本 `run/start_backend.py`、`run/start_frontend.py`。`QUANTAXIS/__main__.py` 是交互 CLI，不是 Web 后端入口。
+- 前端目录：唯一前端工程为仓库 `frontend/`（Vue 3 + TypeScript + Vite + Element Plus，脚本 `npm run dev/build/test`，端口 19091）；不存在外部 `qamazing_community` 工程，不得另建前端工程或修改 `frontend/dist` 打包产物。
 - dev 后端目标 `127.0.0.1:18089`，dev 前端监听 `0.0.0.0:19091`（本机访问 `127.0.0.1:19091`）。
-- prod **将来部署在** `192.168.1.35:18089`，不是本次自动部署目标。端口一致，主机不同；不能未经确认把 prod 拉到本机 Ubuntu 或切换运行方式。
-- 历史 WSL dev/prod 用户服务和本机生产快照仍可能存在。不得因本次环境调整自动停用、重启、迁移或删除；更不能把历史探测结果视为当前 Ubuntu 验收。
-- 历史 Windows PyCharm 曾出现默认连接 `127.0.0.1:27017` 的失败；该入口不再使用。如需 IDE 调试，必须让 IDE 使用 Ubuntu 内解释器并在 Ubuntu 内运行，Windows 侧 PyCharm 不得直接调用 Windows 解释器运行本项目；调试器场景仍需单独验证。
-- 数据库连接配置：Ubuntu `/home/jinghan/.local/share/quantaxis-local/database.json`；历史 Windows `%LOCALAPPDATA%/quantaxis-local/database.json` 仅作参考，不再用于运行。以实际运行进程加载的配置为准，不重复硬编码 URI。
-- 所有文本 UTF-8；在 Ubuntu 终端、日志与前端页面核对中文显示和日志字符编码，不得用 Windows PowerShell 的 `Get-Content` 判断文件编码。不得为避免报错修改数据内容。
-- 浏览器功能验收默认使用已配置的 Playwright MCP（Ubuntu headless Chrome，`playwright_*` 工具）。每次编码完成后必须实际打开受影响页面，走通本次改动的用户流程，核对页面文案/DOM、网络请求与响应、console error，并保留截图或快照证据；发现的问题必须修复并重新验收。构建、单元测试、组件测试和纯 HTTP 测试不能替代浏览器功能测试；浏览器 MCP 不可用时必须明确报告阻塞，不得声称已完成浏览器验收。测试涉及会写业务库的操作（如提交分析、扫描、采集）时，仍须遵守第 0.1 节授权与副作用预告。
+- prod **将来部署在** `192.168.1.35:18089`，不是本次自动部署目标。端口一致，主机不同；不能未经确认把 prod 拉到本机 NAS 或切换运行方式。
+- 历史 WSL dev/prod 用户服务和本机生产快照仅作历史证据，不得因本次环境收敛启动、重启、迁移或删除；如需处置另行报告。
+- Windows/PyCharm 入口禁止使用；IDE 调试须在 NAS 内使用 NAS 解释器运行本项目，调试器场景仍需单独验证。
+- 数据库连接配置：NAS 上尚未创建 `quantaxis-local/database.json`；连接以实际进程加载的 `MONGODB_URI` 或配置文件为准，创建配置、写入凭据前按第 0.1 节报告。历史 WSL `/home/jinghan/.local/share/quantaxis-local/database.json` 与 Windows 路径仅作参考。
+- 所有文本 UTF-8；在 NAS 终端、日志与前端页面核对中文显示和日志字符编码。不得为避免报错修改数据内容。
+- 浏览器功能验收默认使用已配置的 Playwright MCP（NAS headless Chrome，`playwright_*` 工具）。每次编码完成后必须实际打开受影响页面，走通本次改动的用户流程，核对页面文案/DOM、网络请求与响应、console error，并保留截图或快照证据；发现的问题必须修复并重新验收。构建、单元测试、组件测试和纯 HTTP 测试不能替代浏览器功能测试；浏览器 MCP 不可用时必须明确报告阻塞，不得声称已完成浏览器验收。测试涉及会写业务库的操作（如提交分析、扫描、采集）时，仍须遵守第 0.1 节授权与副作用预告。
 
 ### 2.3 fnOS NAS 工作副本（2026-11-30 起）
 
@@ -82,7 +80,7 @@
 - 解释器与依赖：系统 Python 3.11.2；项目依赖（`requirements.txt`）未安装，未建专用 venv。安装依赖、建 venv、运行 import/CLI/服务前按第 0.1 节报告并确认（部分模块 import 会写 MongoDB 索引）。
 - 数据库：`192.168.1.35:27017` 从本机可达（本机即 35），Compose 目录 `/vol2/1000/docker/mongodb`；docker CLI 当前无 socket 权限，不得以容器内操作替代宿主机验证。
 - 前端：`frontend/` 源码随 `dev` 检出，Node v24.15.0、pnpm 11.7.0 可用；构建与浏览器验收按第 8.1、9 节执行。
-- 副本边界：NAS、WSL Ubuntu、Windows 副本不得并行修改同一批文件；切换副本前先核对未提交改动，不得用另一副本的运行结果替代当前副本的验证。
+- 副本边界：NAS 为唯一开发环境；WSL Ubuntu、Windows 副本仅作只读归档，不得并行修改同一批文件，也不得用归档副本的运行结果替代当前 NAS 验证。
 
 ## 3. 数据库与 35 服务配置
 
@@ -90,7 +88,7 @@
 - 35 的 Compose 目录：`/vol2/1000/docker/mongodb`；文件 `docker-compose.yml`；容器 `common-mongodb`；数据 `./data`，配置数据 `./configdb`；镜像 `mongo:7.0.45`。
 - 密码认证必须启用。管理员账号 `mongo_admin`；应用账号 `quantaxis`，认证库 `admin`。密码以现有配置为准，不写占位密码假装连接成功。
 - `qascheduler` 和 `QAREALTIME` 是既有辅助数据库，使用前核对用途和权限；调度集合区分 `jobs_dev` / `jobs_prod`，避免同一任务重复执行。
-- 本机 Ubuntu 不再启动第二份本地 MongoDB，也不能遇到远端失败就回退 `localhost`、SQLite、内存数据或千股千策 PostgreSQL。
+- NAS 上不再启动第二份本地 MongoDB，也不能遇到远端失败就回退 `localhost`、SQLite、内存数据或千股千策 PostgreSQL。
 - MongoDB 操作复用既有设置与数据访问边界。新增业务 Handler 不直接堆放数据库操作；复杂读取、写入与幂等规则放进职责明确的服务或数据访问模块，不机械重构所有上游代码。
 - 新集合须报告字段、证券身份、时间语义、唯一键和查询索引；新索引和初始化 DDL 同样属于写入，不能在未授权导入或启动时隐式执行。
 - 批量读取、投影、有限批量写入和稳定排序优先，禁止无界加载和逐行 I/O。并发写入应使用有唯一索引支撑的原子 upsert / 条件更新，不能先查再插伪装幂等。
@@ -137,7 +135,7 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 - 公开函数和复杂边界使用准确类型，遵循 PEP 8、单一职责和明确配置；不新增通配导入、可变默认参数、魔法字符串或循环导入。
 - 禁止空 `except`、吞异常、用默认值伪造业务状态。保留错误链和来源上下文。
 - 业务日志复用项目设施，包含环境、任务/运行 ID、证券身份和日期。长任务有进度和失败计数，大循环避免逐行 INFO 刷屏。
-- 文件、连接、线程池、子进程和锁要释放。多进程入口必须使用 `if __name__ == '__main__'`（Ubuntu 默认 fork/spawn 下同样适用），并限制工作进程数量；不得因导入启动子进程或采集任务。
+- 文件、连接、线程池、子进程和锁要释放。多进程入口必须使用 `if __name__ == '__main__'`（Linux 默认 fork/spawn 下同样适用），并限制工作进程数量；不得因导入启动子进程或采集任务。
 - 资金、费用和精确比较须明确 Decimal/舍入与 BSON 序列化口径；不得未经报告改变既有浮点字段语义。
 - 交易日、行情时间与抓取时间分开；时区使用明确的 Asia/Shanghai/UTC 转换，时间戳必须可与日期读回核对。
 - 性能优化前先有测量。缓存键包含环境、来源、证券、周期、复权、锚点/日期和参数版本；配置或数据变动后明确失效。不存在的 Redis、缓存装饰器和统一设施不得宣称已有或顺手引入。
@@ -211,7 +209,7 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 - pandas、源请求、文件批量读写和回测等重任务不得阻塞 Tornado IOLoop；使用受控的后台执行和可查询的任务状态。
 - 长任务记录进度、日志、成功/失败/跳过/写入计数及最终回执，支持取消或可终止；提交成功不能充当执行成功。
 - 当前已有 APScheduler/MongoDB 调度。不得照搬千股千策“废除 APScheduler、强制 XXL-JOB”的架构；新增/变更调度前报告实际能力、环境隔离和去重措施。
-- 同一采集/策略任务不得由本机 Ubuntu 与 prod 重复运行。启停、默认自动运行、恢复或计划注册均需要明确确认。
+- 同一采集/策略任务不得由本机 NAS 与 prod 重复运行。启停、默认自动运行、恢复或计划注册均需要明确确认。
 
 ### 8.1 前端工程规范（frontend/）
 
@@ -237,13 +235,13 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 ## 9. 测试最低要求与防回归铁律
 
 - **浏览器功能测试（每次编码完成必做）**：使用 Playwright MCP 打开受影响页面，按本次改动逐项操作；核对页面文案/DOM、网络请求与响应、console error，并保存截图或快照证据。发现问题先修复，再重新走一遍相同流程。纯后端或纯文档改动若确实没有可操作的页面流程，须在交付说明中写明原因，并用实际 HTTP 链路或命令输出补充证据，不能静默跳过浏览器测试。浏览器 MCP 不可用时明确报告“未做浏览器验收”，不得用构建、单测或交互测试冒充浏览器验收。
-- 每个新增业务功能/接口须有真实契约的独立测试，覆盖正常、异常、空数据、边界、幂等、日期/单位及 Ubuntu 编码/多进程差异；不 mock 不存在的属性或用假行情证明真实业务有效。
+- 每个新增业务功能/接口须有真实契约的独立测试，覆盖正常、异常、空数据、边界、幂等、日期/单位及 Linux 编码/多进程差异；不 mock 不存在的属性或用假行情证明真实业务有效。
 - 提交业务代码前执行受影响测试及当前项目完整适用回归。完整套件不存在、依赖不足或有失败时如实报告，不把局部通过说成全量通过。
 - 保留当前项目测试根目录；新增策略专属测试在该根目录下按职责模块与 `<strategy_id>` 建立对应结构，覆盖各组件和完整调用链。已有测试迁移、发现/运行命令调整和新增目录须在对应批次报告确认；不宣称存在 `backend/tests`、`init_all_databases()` 或千股千策测试运行器。
 - 策略 README 中的测试命令、输入前提、验收标准、证据位置和实际验证状态须与代码及结果一致；各职责子包测试通过不能替代完整策略链路通过。
 - 数据库、初始化、索引、配置和生命周期改动须验证真实启动与连接，但先报告副作用并确认，再执行烟测。
 - API 改动通过实际 HTTP 链路核对字段、错误、状态、持久化及读回；纯函数测试不能替代整条链路。浏览器验证只能证明观察到的页面行为。
-- Ubuntu 命令行、Ubuntu 内 IDE/调试器是不同运行场景，分别验证，不相互替代；禁止用 Windows 侧启动结果替代 Ubuntu 验证。历史调试器 MongoDB 配置问题不得被其他入口通过掩盖。
+- NAS 命令行、NAS 内 IDE/调试器是不同运行场景，分别验证，不相互替代；禁止用归档副本或 Windows 侧启动结果替代 NAS 验证。历史调试器 MongoDB 配置问题不得被其他入口通过掩盖。
 - 规则/文档批次只核对文义、路径、UTF-8、diff 和提交范围，不借机运行会写库的业务测试。
 
 ## 10. Git、部署和交付
