@@ -20,6 +20,22 @@ cd frontend && PATH=/var/apps/nodejs_v24/target/bin:$PATH npm run dev
 
 就绪判据：`GET /readiness` 返回 `status=ready`、`environment=dev`、`mongodb_server=[192.168.1.35,27017]`。
 
+### 验收三件套（代码更新后必做）
+
+```bash
+# 1) 接口测试：后端直连 + Vite 代理两条链路
+curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:18089/readiness"
+curl -s -H "Accept: application/json" "http://127.0.0.1:19091/dragon/api/history?limit=3"
+
+# 2) 浏览器测试：Playwright MCP（playwright_* 工具），截图存 .local/evidence/
+
+# 3) CPU / 负载验收（只读；退出码 0 达标）
+.venv/bin/python run/check_cpu.py --seconds 10 --watch-quantaxis
+```
+
+阈值：1 分钟负载 / 核数 ≤ 1.5；本项目进程 CPU ≤ 200%；`--strict-system` 时系统 CPU ≤ 85%。
+规则见仓库根 `AGENTS.md` 第 9.0 节。
+
 ### 本批修复
 
 | # | 缺陷 | 位置 | 处理 |

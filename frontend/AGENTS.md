@@ -65,5 +65,10 @@ npm --prefix frontend run build   # vue-tsc + Vite 构建
 ```
 
 - 新增组件/工具/API 映射必须有测试；纯展示改动至少覆盖状态分支。
+- 每次前端改动交付前必须完成根 `AGENTS.md` 第 9.0 节的三件套：
+  1. **接口测试**：真实请求 `127.0.0.1:19091`（经 Vite 代理）与 `127.0.0.1:18089`（直连），核对状态码与字段；
+  2. **浏览器测试**：用 Playwright MCP（`playwright_*`）操作受影响页面，核对文案/DOM、网络请求、console 无 error，截图存 `.local/evidence/`；
+  3. **CPU 验收**：`.venv/bin/python run/check_cpu.py --seconds 10 --watch-quantaxis` 退出码为 0。
+  三项的命令与原文输出须写进交付说明，缺一按未完成处理。
 - 浏览器验收记录实际路由、接口返回与截图；不以构建通过替代业务验证。
 - 依赖变更必须更新 `package-lock.json`；Node 版本以 `package.json` 的 `engines` 为准。

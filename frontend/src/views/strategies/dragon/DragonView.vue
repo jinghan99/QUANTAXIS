@@ -352,7 +352,7 @@ onBeforeUnmount(stopPolling)
     </PanelCard>
 
     <el-drawer v-model="historyDrawer" size="640px"
-               :title="historyDay ? `${historyDay.as_of} 推荐（${historyDay.top.length} 只）` : '历史推荐'">
+               :title="historyDay ? `${historyDay.as_of} 推荐（明细 ${historyItems.length} 行）` : '历史推荐'">
       <p v-if="historyDay" class="muted">
         运行 {{ historyDay.run_id.slice(0, 8) }} · 板块口径 {{ historyDay.board_pit ? 'PIT' : '快照' }}
         · 候选 {{ historyDay.candidate_count ?? historyItems.length }} 行（同一证券可属多个板块）

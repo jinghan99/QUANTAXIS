@@ -166,5 +166,6 @@ describe('DragonView', () => {
     await flushPromises()
     expect(api.getCandidates).toHaveBeenCalledWith('r1')
     expect(wrapper.text()).toContain('推荐')
+    expect(api.getCandidates).toHaveBeenCalledWith('r1')
   })
 })

@@ -72,7 +72,7 @@
 - Windows/PyCharm 入口禁止使用；IDE 调试须在 NAS 内使用 NAS 解释器运行本项目，调试器场景仍需单独验证。
 - 数据库连接配置：实际使用 `/vol2/1000/docker/mongodb/client.json`（`--database-config`）。`run/_bootstrap.load_database_uri` 强制校验 `192.168.1.35:27017`、`authSource=admin` 与用户名口令。**注意**：`QASetting` 在无 `MONGODB_URI` 时会读取 `~/.quantaxis/setting/config.ini`（可能指向 localhost），因此任何独立 CLI 必须先 `configure_backend` 再导入业务模块（`run/collect_funnel_bars.py` 已据此修复）。
 - 所有文本 UTF-8；在 NAS 终端、日志与前端页面核对中文显示和日志字符编码。不得为避免报错修改数据内容。
-- 浏览器功能验收默认使用已配置的 Playwright MCP（NAS headless Chrome，`playwright_*` 工具）。每次编码完成后必须实际打开受影响页面，走通本次改动的用户流程，核对页面文案/DOM、网络请求与响应、console error，并保留截图或快照证据；发现的问题必须修复并重新验收。构建、单元测试、组件测试和纯 HTTP 测试不能替代浏览器功能测试；浏览器 MCP 不可用时必须明确报告阻塞，不得声称已完成浏览器验收。测试涉及会写业务库的操作（如提交分析、扫描、采集）时，仍须遵守第 0.1 节授权与副作用预告。
+- 浏览器功能验收默认使用已配置的 Playwright MCP（无头 Chromium，`playwright_*` 工具）。MCP 服务器名 `playwright`，配置在全局 `~/.config/opencode/opencode.json`，命令为 `/var/apps/nodejs_v24/target/bin/node .local/npm/lib/node_modules/@playwright/mcp/cli.js --headless --browser chromium --isolated`，浏览器二进制在 `~/.cache/ms-playwright`；重装：`PATH=/var/apps/nodejs_v24/target/bin:$PATH npm install -g --prefix .local/npm @playwright/mcp@<version>`，再执行 `node .local/npm/lib/node_modules/@playwright/mcp/node_modules/playwright/cli.js install chromium`。CPU/负载验收脚本为 `.venv/bin/python run/check_cpu.py`（阈值见第 9.0 节）。每次编码完成后必须实际打开受影响页面，走通本次改动的用户流程，核对页面文案/DOM、网络请求与响应、console error，并保留截图或快照证据；发现的问题必须修复并重新验收。构建、单元测试、组件测试和纯 HTTP 测试不能替代浏览器功能测试；浏览器 MCP 不可用时必须明确报告阻塞，不得声称已完成浏览器验收。测试涉及会写业务库的操作（如提交分析、扫描、采集）时，仍须遵守第 0.1 节授权与副作用预告。
 
 ### 2.3 fnOS NAS 工作副本（2026-11-30 起）
 
@@ -287,6 +287,35 @@ CLI、启动脚本和调度入口只承担入口适配、配置装配、调用�
 - **端口**：dev 前端监听 `0.0.0.0:19091`（本机访问 `127.0.0.1:19091`），dev 后端 `127.0.0.1:18089`；代理目标写死为后端端口，不在页面里硬编码。
 
 ## 9. 测试最低要求与防回归铁律
+
+### 9.0 每次代码更新的强制三件套（缺一不可交付）
+
+任何代码改动（含只改一处配置、一行逻辑、一个接口字段）在交付前必须完成下面三项，并把**命令与原文输出**写进交付说明。任一项未执行或超标，都按"未完成"处理，不得用其它项替代。
+
+**（1）接口测试（真实 HTTP 链路）**
+- 对本次改动涉及的每个端点执行真实请求，核对：HTTP 状态码、业务 `status`/`error` 字段、`environment`、单位与日期语义、错误分支、持久化后读回一致。
+- 后端直连 `127.0.0.1:18089`，页面用 `127.0.0.1:19091` 走 Vite 代理，两条链路都要验证；只测其中一条视为未完成。
+- 示例：
+  ```bash
+  curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:18089/<path>"
+  curl -s -H "Accept: application/json" "http://127.0.0.1:19091/<path>"
+  ```
+- 纯函数单测、组件测试、构建通过都不能替代接口测试。
+
+**（2）浏览器测试（Playwright MCP）**
+- 使用已配置的 Playwright MCP（`playwright_*` 工具，无头 Chromium），打开受影响页面，按本次改动的用户流程逐项操作。
+- 必须核对：页面文案与 DOM、关键网络请求与响应、`console` 无 error、`loading/empty/error/partial/degraded` 状态正确显示。
+- 截图保存到 `.local/evidence/`（已被 git 忽略），文件名体现页面与场景，例如 `dragon-history-drawer.png`；交付说明给出路径。
+- 浏览器 MCP 不可用时明确报告"未做浏览器验收"，不得用 curl、单测或构建冒充。
+
+**（3）CPU / 负载验收**
+- 每次代码更新后执行：
+  ```bash
+  .venv/bin/python run/check_cpu.py --seconds 10 --watch-quantaxis
+  ```
+- 默认阈值：1 分钟负载 / 核数 ≤ 1.5；本项目进程单进程 CPU ≤ 200%；系统 CPU ≤ 85% 仅在 `--strict-system` 时判定。
+- 退出码 0 视为达标；非 0 必须在交付说明中贴出原文输出、定位到具体进程与任务，并说明是否为本批改动引入、是否已修复或回退。
+- 采集、扫描、回测等重任务并行执行时须单独测量并记录；不得用"机器上还有别的服务"作为不测的理由，也不得用 `top` 单次快照冒充采样结论。
 
 - **浏览器功能测试（每次编码完成必做）**：使用 Playwright MCP 打开受影响页面，按本次改动逐项操作；核对页面文案/DOM、网络请求与响应、console error，并保存截图或快照证据。发现问题先修复，再重新走一遍相同流程。纯后端或纯文档改动若确实没有可操作的页面流程，须在交付说明中写明原因，并用实际 HTTP 链路或命令输出补充证据，不能静默跳过浏览器测试。浏览器 MCP 不可用时明确报告“未做浏览器验收”，不得用构建、单测或交互测试冒充浏览器验收。
 - 每个新增业务功能/接口须有真实契约的独立测试，覆盖正常、异常、空数据、边界、幂等、日期/单位及 Linux 编码/多进程差异；不 mock 不存在的属性或用假行情证明真实业务有效。
