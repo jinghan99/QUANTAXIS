@@ -157,7 +157,18 @@ class DragonRepository:
             if not as_of or as_of in seen:
                 continue
             seen.add(as_of)
-            items = self.candidates_by_date(as_of, limit=top)
+            # 当日口径取该日最新一次运行；同一证券可能属于多个板块（55 行/45 只），
+            # 摘要按证券去重保留最好名次，完整板块明细由 run_id 的候选接口提供。
+            raw = self.candidates_by_date(as_of, limit=max(top * 4, top), run_id=run.get("run_id"))
+            items, seen_ids = [], set()
+            for item in raw:
+                security_id = str(item.get("security_id") or "")
+                if security_id in seen_ids:
+                    continue
+                seen_ids.add(security_id)
+                items.append(item)
+                if len(items) >= top:
+                    break
             days.append({
                 "as_of": as_of,
                 "run_id": run.get("run_id"),
@@ -174,11 +185,19 @@ class DragonRepository:
                 break
         return days
 
-    def candidates_by_date(self, as_of: str, *, limit: int = 500) -> list[dict[str, Any]]:
-        """某交易日的候选（依赖候选文档上的 as_of 字段）。"""
+    def candidates_by_date(self, as_of: str, *, limit: int = 500,
+                           run_id: Optional[str] = None) -> list[dict[str, Any]]:
+        """某交易日的候选（依赖候选文档上的 as_of 字段）。
+
+        传 ``run_id`` 时只取该次运行，这是"当日推荐"的正确口径：同一天多次扫描
+        不会把同一证券重复列出。不传则返回该日全部运行并集的候选。
+        """
         limit = max(1, min(int(limit), 2000))
+        query: dict[str, Any] = {"environment": self.environment, "as_of": str(as_of)}
+        if run_id:
+            query["run_id"] = str(run_id)
         rows = self.db[CANDIDATES].find(
-            {"environment": self.environment, "as_of": str(as_of)},
+            query,
             {"_id": 0, "evidence": 0, "metrics": 0, "top_risk": 0, "second_wave": 0},
             max_time_ms=self.timeout_ms).sort("rank", 1).limit(limit)
         return list(rows)

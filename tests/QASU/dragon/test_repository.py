@@ -203,10 +203,10 @@ class HistoryTests(unittest.TestCase):
         self.repo = DragonRepository(self.db, environment='dev')
         self.repo.initialize()
 
-    def _seed(self, run_id, as_of, status='completed', ranks=(1, 2)):
+    def _seed(self, run_id, as_of, status='completed', ranks=(1, 2), created=None):
         self.repo.create_run({'run_id': run_id, 'status': status, 'as_of': as_of,
                               'candidate_count': len(ranks), 'event_count': 0,
-                              'created_at': f'{as_of}T10:00:00+00:00'})
+                              'created_at': created or f'{as_of}T10:00:00+00:00'})
         self.repo.save_candidates(run_id, [
             {'security_id': f'SH:60000{rank}', 'board_id': 'b1', 'rank': rank,
              'stage': 'candidate', 'score': 1.0 - rank / 10} for rank in ranks
@@ -236,6 +236,32 @@ class HistoryTests(unittest.TestCase):
         days = self.repo.history(limit=0, top=999)
         self.assertEqual(len(days), 1)
         self.assertLessEqual(len(days[0]['top']), 50)
+
+    def test_history_top_has_no_duplicates_across_runs_on_same_day(self):
+        # 同一天跑两次：两条运行的 rank 1 是同一只证券，历史里只能出现一次
+        self._seed('r1', '2026-12-10', ranks=(1, 2), created='2026-12-10T10:00:00+00:00')
+        self._seed('r2', '2026-12-10', ranks=(1, 2, 3), created='2026-12-10T11:00:00+00:00')
+        days = self.repo.history(limit=10, top=10)
+        self.assertEqual(len(days), 1)
+        ids = [item['security_id'] for item in days[0]['top']]
+        self.assertEqual(days[0]['run_id'], 'r2')
+        self.assertEqual(len(ids), 3)
+
+    def test_history_top_dedupes_security_across_boards(self):
+        # 同一证券属于两个板块时，摘要只保留一次（完整板块明细走 run 候选接口）
+        self.repo.create_run({'run_id': 'r1', 'status': 'completed', 'as_of': '2026-12-10',
+                              'candidate_count': 3, 'event_count': 0,
+                              'created_at': '2026-12-10T10:00:00+00:00'})
+        self.repo.save_candidates('r1', [
+            {'security_id': 'SH:600206', 'board_id': 'b1', 'rank': 1, 'stage': 'leader'},
+            {'security_id': 'SH:600176', 'board_id': 'b2', 'rank': 2, 'stage': 'candidate'},
+            {'security_id': 'SH:600206', 'board_id': 'b3', 'rank': 3, 'stage': 'candidate'},
+        ], as_of='2026-12-10')
+        days = self.repo.history(limit=10, top=10)
+        self.assertEqual([item['security_id'] for item in days[0]['top']],
+                         ['SH:600206', 'SH:600176'])
+        # 完整候选仍是板块维度
+        self.assertEqual(len(self.repo.candidates_by_date('2026-12-10', run_id='r1')), 3)
 
     def test_history_dedupes_same_as_of_keeping_single_entry(self):
         self._seed('r1', '2026-12-10')

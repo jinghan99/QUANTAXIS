@@ -32,6 +32,9 @@ const historyLoading = ref(false)
 const historyError = ref<string | null>(null)
 const historyDrawer = ref(false)
 const historyDay = ref<DragonHistoryDay | null>(null)
+const historyItems = ref<DragonCandidate[]>([])
+const historyItemsLoading = ref(false)
+const historyItemsError = ref<string | null>(null)
 let timer: number | null = null
 
 const stageLabels: Record<string, string> = {
@@ -107,9 +110,21 @@ async function loadHistory(): Promise<void> {
   }
 }
 
-function openHistory(day: DragonHistoryDay): void {
+/** 抽屉展示该次运行的完整候选（板块维度），摘要里是去重后的前列。 */
+async function openHistory(day: DragonHistoryDay): Promise<void> {
   historyDay.value = day
+  historyItems.value = day.top ?? []
+  historyItemsError.value = null
   historyDrawer.value = true
+  historyItemsLoading.value = true
+  try {
+    const response = await getCandidates(day.run_id)
+    historyItems.value = response.items ?? []
+  } catch (err) {
+    historyItemsError.value = errorMessage(err)
+  } finally {
+    historyItemsLoading.value = false
+  }
 }
 
 async function startScan(): Promise<void> {
@@ -340,9 +355,12 @@ onBeforeUnmount(stopPolling)
                :title="historyDay ? `${historyDay.as_of} 推荐（${historyDay.top.length} 只）` : '历史推荐'">
       <p v-if="historyDay" class="muted">
         运行 {{ historyDay.run_id.slice(0, 8) }} · 板块口径 {{ historyDay.board_pit ? 'PIT' : '快照' }}
-        · 候选 {{ historyDay.candidate_count ?? historyDay.top.length }} 只
+        · 候选 {{ historyDay.candidate_count ?? historyItems.length }} 行（同一证券可属多个板块）
       </p>
-      <el-table v-if="historyDay" :data="historyDay.top" size="small" max-height="560">
+      <el-alert v-if="historyItemsError" type="error" :closable="false" show-icon
+                :title="historyItemsError" />
+      <el-table v-if="historyDay" v-loading="historyItemsLoading" :data="historyItems"
+                size="small" max-height="560">
         <el-table-column prop="rank" label="#" width="52" />
         <el-table-column label="证券" min-width="170">
           <template #default="{ row }">

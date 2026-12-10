@@ -138,4 +138,33 @@ describe('DragonView', () => {
     expect(wrapper.text()).toContain('1 个交易日')
     expect(wrapper.text()).toContain('已完成')
   })
+
+  it('clicking a history row loads that run candidates into the drawer', async () => {
+    api.listRuns.mockResolvedValue({
+      status: 'available', items: [{ ...run, run_id: 'r0' }],
+    })
+    api.getHistory.mockResolvedValue({
+      status: 'available',
+      items: [{
+        as_of: '2026-01-29', run_id: 'r1', status: 'completed',
+        candidate_count: 1, event_count: 0, filtered_count: 0,
+        board_basis: 'funnel_board_memberships', board_pit: true,
+        created_at: '2026-01-29T10:00:00+08:00',
+        top: [{ ...candidate, security_id: 'SH:600519', name: '乙' }],
+      }],
+    })
+    const wrapper = mount(DragonView, {
+      global: {
+        plugins: [ElementPlus],
+        stubs: { SecurityTag: true, DragonInsightPanels: true },
+      },
+    })
+    await flushPromises()
+    const row = wrapper.findAll('tr').find(node => node.text().includes('2026-01-29'))
+    expect(row).toBeTruthy()
+    await row!.trigger('click')
+    await flushPromises()
+    expect(api.getCandidates).toHaveBeenCalledWith('r1')
+    expect(wrapper.text()).toContain('推荐')
+  })
 })
