@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   getRun: vi.fn(),
   getCandidates: vi.fn(),
   getInsight: vi.fn(),
+  listRuns: vi.fn(),
 }))
 vi.mock('../../frontend/src/api/strategies/dragon', () => api)
 
@@ -41,6 +42,7 @@ beforeEach(() => {
     status: 'completed', run, items: [candidate], events: [], filtered: [],
   })
   api.getInsight.mockResolvedValue({ signal_basis: 'dragon_events' })
+  api.listRuns.mockResolvedValue({ status: 'available', items: [] })
 })
 
 describe('DragonView', () => {
@@ -69,6 +71,42 @@ describe('DragonView', () => {
       expect(api.getCandidates).toHaveBeenCalledWith('r1')
       expect(wrapper.text()).toContain('SH:600000')
       expect(wrapper.text()).toContain('龙头')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('auto-loads the latest completed run on mount', async () => {
+    api.listRuns.mockResolvedValue({ status: 'available', items: [run] })
+    const wrapper = mount(DragonView, {
+      global: {
+        plugins: [ElementPlus],
+        stubs: { SecurityTag: true, DragonInsightPanels: true },
+      },
+    })
+    await flushPromises()
+    expect(api.listRuns).toHaveBeenCalled()
+    expect(api.getCandidates).toHaveBeenCalledWith('r1')
+    expect(wrapper.text()).toContain('SH:600000')
+    expect(wrapper.text()).not.toContain('未运行')
+  })
+
+  it('polls when the latest run is still queued', async () => {
+    vi.useFakeTimers()
+    try {
+      api.listRuns.mockResolvedValue({
+        status: 'available', items: [{ ...run, status: 'queued' }],
+      })
+      mount(DragonView, {
+        global: {
+          plugins: [ElementPlus],
+          stubs: { SecurityTag: true, DragonInsightPanels: true },
+        },
+      })
+      await flushPromises()
+      await vi.advanceTimersByTimeAsync(1600)
+      await flushPromises()
+      expect(api.getRun).toHaveBeenCalled()
     } finally {
       vi.useRealTimers()
     }

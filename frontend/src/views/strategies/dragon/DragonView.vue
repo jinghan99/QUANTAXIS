@@ -6,7 +6,7 @@ import StatusTag from '../../../shared/components/StatusTag.vue'
 import SecurityTag from '../../../shared/components/SecurityTag.vue'
 import DragonInsightPanels from '../../../components/strategies/dragon/DragonInsightPanels.vue'
 import {
-  getCandidates, getDefaults, getInsight, getRun, submitScan,
+  getCandidates, getDefaults, getInsight, getRun, listRuns, submitScan,
   type DragonCandidate, type DragonDefaults, type DragonEvent, type DragonFiltered,
   type DragonInsight, type DragonRun,
 } from '../../../api/strategies/dragon'
@@ -64,6 +64,27 @@ async function loadDefaults(): Promise<void> {
     error.value = errorMessage(err)
   } finally {
     loading.value = false
+  }
+}
+
+/** 首次进入加载最近一次运行：调度或上次扫描的结果不必等用户再点一次。 */
+async function loadLatestRun(): Promise<void> {
+  try {
+    const response = await listRuns(1)
+    const latest = response.items?.[0]
+    if (!latest) return
+    runId.value = latest.run_id
+    run.value = latest
+    if (!asOf.value) asOf.value = latest.as_of ?? ''
+    if (['completed', 'partial'].includes(latest.status)) {
+      await loadCandidates()
+    } else if (['queued', 'running'].includes(latest.status)) {
+      scanning.value = true
+      schedulePoll()
+    }
+  } catch (err) {
+    // 历史运行读取失败不影响默认参数展示，但必须可见
+    error.value = errorMessage(err)
   }
 }
 
@@ -142,7 +163,10 @@ async function select(row: DragonCandidate): Promise<void> {
   }
 }
 
-onMounted(() => { void loadDefaults() })
+onMounted(async () => {
+  await loadDefaults()
+  await loadLatestRun()
+})
 onBeforeUnmount(stopPolling)
 </script>
 
