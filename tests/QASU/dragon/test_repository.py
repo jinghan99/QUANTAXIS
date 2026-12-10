@@ -17,6 +17,12 @@ def _match(row, query):
         if isinstance(expected, dict):
             if "$ne" in expected and row.get(field) == expected["$ne"]:
                 return False
+            if "$in" in expected and row.get(field) not in expected["$in"]:
+                return False
+            if "$exists" in expected:
+                present = field in row and row.get(field) is not None
+                if present != bool(expected["$exists"]):
+                    return False
         elif row.get(field) != expected:
             return False
     return True
@@ -189,3 +195,51 @@ class WriteTimeoutKwargTests(unittest.TestCase):
         saved = repo.save_events('r1', [{'event_id': 'e1', 'security_id': 'SH:600000',
                                          'event_date': '2026-12-10', 'event_type': 'limit_up'}])
         self.assertEqual(saved, 1)
+
+
+class HistoryTests(unittest.TestCase):
+    def setUp(self):
+        self.db = FakeDB()
+        self.repo = DragonRepository(self.db, environment='dev')
+        self.repo.initialize()
+
+    def _seed(self, run_id, as_of, status='completed', ranks=(1, 2)):
+        self.repo.create_run({'run_id': run_id, 'status': status, 'as_of': as_of,
+                              'candidate_count': len(ranks), 'event_count': 0,
+                              'created_at': f'{as_of}T10:00:00+00:00'})
+        self.repo.save_candidates(run_id, [
+            {'security_id': f'SH:60000{rank}', 'board_id': 'b1', 'rank': rank,
+             'stage': 'candidate', 'score': 1.0 - rank / 10} for rank in ranks
+        ], as_of=as_of)
+
+    def test_candidates_carry_as_of(self):
+        self._seed('r1', '2026-12-10')
+        rows = self.repo.candidates_by_date('2026-12-10')
+        self.assertEqual([row['security_id'] for row in rows], ['SH:600001', 'SH:600002'])
+        self.assertTrue(all(row['as_of'] == '2026-12-10' for row in rows))
+
+    def test_history_returns_one_entry_per_as_of_newest_first(self):
+        self._seed('r1', '2026-12-09')
+        self._seed('r2', '2026-12-10')
+        days = self.repo.history(limit=10, top=2)
+        self.assertEqual([day['as_of'] for day in days], ['2026-12-10', '2026-12-09'])
+        self.assertEqual(days[0]['candidate_count'], 2)
+        self.assertEqual([item['rank'] for item in days[0]['top']], [1, 2])
+
+    def test_history_ignores_failed_and_interrupted_runs(self):
+        self._seed('r1', '2026-12-09', status='failed')
+        self._seed('r2', '2026-12-10', status='interrupted')
+        self.assertEqual(self.repo.history(limit=10), [])
+
+    def test_history_limit_and_top_are_bounded(self):
+        self._seed('r1', '2026-12-10', ranks=tuple(range(1, 4)))
+        days = self.repo.history(limit=0, top=999)
+        self.assertEqual(len(days), 1)
+        self.assertLessEqual(len(days[0]['top']), 50)
+
+    def test_history_dedupes_same_as_of_keeping_single_entry(self):
+        self._seed('r1', '2026-12-10')
+        self._seed('r2', '2026-12-10')
+        days = self.repo.history(limit=10)
+        self.assertEqual(len(days), 1)
+        self.assertIn(days[0]['run_id'], ('r1', 'r2'))

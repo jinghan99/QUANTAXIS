@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
   getCandidates: vi.fn(),
   getInsight: vi.fn(),
   listRuns: vi.fn(),
+  getHistory: vi.fn(),
 }))
 vi.mock('../../frontend/src/api/strategies/dragon', () => api)
 
@@ -43,6 +44,7 @@ beforeEach(() => {
   })
   api.getInsight.mockResolvedValue({ signal_basis: 'dragon_events' })
   api.listRuns.mockResolvedValue({ status: 'available', items: [] })
+  api.getHistory.mockResolvedValue({ status: 'available', items: [] })
 })
 
 describe('DragonView', () => {
@@ -110,5 +112,30 @@ describe('DragonView', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('renders daily history and opens the drawer for a day', async () => {
+    api.listRuns.mockResolvedValue({ status: 'available', items: [run] })
+    api.getHistory.mockResolvedValue({
+      status: 'available',
+      items: [{
+        as_of: '2026-01-30', run_id: 'r1', status: 'completed',
+        candidate_count: 1, event_count: 0, filtered_count: 0,
+        board_basis: 'funnel_board_memberships', board_pit: true,
+        created_at: '2026-01-30T10:00:00+08:00',
+        top: [candidate],
+      }],
+    })
+    const wrapper = mount(DragonView, {
+      global: {
+        plugins: [ElementPlus],
+        stubs: { SecurityTag: true, DragonInsightPanels: true },
+      },
+    })
+    await flushPromises()
+    expect(api.getHistory).toHaveBeenCalled()
+    expect(wrapper.text()).toContain('历史推荐')
+    expect(wrapper.text()).toContain('1 个交易日')
+    expect(wrapper.text()).toContain('已完成')
   })
 })

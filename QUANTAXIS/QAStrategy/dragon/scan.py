@@ -358,8 +358,8 @@ class DragonScanner:
                 "status": "running", "phase": "persist", "as_of": as_of,
                 "parameters_hash": self.parameters.params_hash(),
             })
-            self.repository.save_candidates(run_id, candidates)
-            self.repository.save_events(run_id, events)
+            self.repository.save_candidates(run_id, candidates, as_of=as_of)
+            self.repository.save_events(run_id, events, as_of=as_of)
             self.repository.update_run(run_id, {
                 "status": status, "phase": "finished", "candidate_count": len(candidates),
                 "event_count": len(events), "filtered_count": len(filtered),

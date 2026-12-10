@@ -6,9 +6,9 @@ import StatusTag from '../../../shared/components/StatusTag.vue'
 import SecurityTag from '../../../shared/components/SecurityTag.vue'
 import DragonInsightPanels from '../../../components/strategies/dragon/DragonInsightPanels.vue'
 import {
-  getCandidates, getDefaults, getInsight, getRun, listRuns, submitScan,
+  getCandidates, getDefaults, getHistory, getInsight, getRun, listRuns, submitScan,
   type DragonCandidate, type DragonDefaults, type DragonEvent, type DragonFiltered,
-  type DragonInsight, type DragonRun,
+  type DragonHistoryDay, type DragonInsight, type DragonRun,
 } from '../../../api/strategies/dragon'
 import { errorMessage } from '../../../shared/api/client'
 import { formatCompact, formatNumber, formatPercent, formatPrice } from '../../../shared/utils/format'
@@ -27,6 +27,11 @@ const insightLoading = ref(false)
 const error = ref<string | null>(null)
 const insightError = ref<string | null>(null)
 const asOf = ref('')
+const history = ref<DragonHistoryDay[]>([])
+const historyLoading = ref(false)
+const historyError = ref<string | null>(null)
+const historyDrawer = ref(false)
+const historyDay = ref<DragonHistoryDay | null>(null)
 let timer: number | null = null
 
 const stageLabels: Record<string, string> = {
@@ -78,6 +83,7 @@ async function loadLatestRun(): Promise<void> {
     if (!asOf.value) asOf.value = latest.as_of ?? ''
     if (['completed', 'partial'].includes(latest.status)) {
       await loadCandidates()
+      await loadHistory()
     } else if (['queued', 'running'].includes(latest.status)) {
       scanning.value = true
       schedulePoll()
@@ -86,6 +92,24 @@ async function loadLatestRun(): Promise<void> {
     // 历史运行读取失败不影响默认参数展示，但必须可见
     error.value = errorMessage(err)
   }
+}
+
+async function loadHistory(): Promise<void> {
+  historyLoading.value = true
+  historyError.value = null
+  try {
+    const response = await getHistory(30, 10)
+    history.value = response.items ?? []
+  } catch (err) {
+    historyError.value = errorMessage(err)
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+function openHistory(day: DragonHistoryDay): void {
+  historyDay.value = day
+  historyDrawer.value = true
 }
 
 async function startScan(): Promise<void> {
@@ -134,6 +158,7 @@ async function loadCandidates(): Promise<void> {
     candidates.value = response.items
     events.value = response.events
     filtered.value = response.filtered ?? []
+    await loadHistory()
     if (candidates.value.length) {
       await select(candidates.value[0])
     }
@@ -166,6 +191,7 @@ async function select(row: DragonCandidate): Promise<void> {
 onMounted(async () => {
   await loadDefaults()
   await loadLatestRun()
+  await loadHistory()
 })
 onBeforeUnmount(stopPolling)
 </script>
@@ -282,6 +308,57 @@ onBeforeUnmount(stopPolling)
     <DragonInsightPanels v-if="selected" :insight="insight" :loading="insightLoading"
                          :error="insightError" />
 
+    <PanelCard title="历史推荐" :subtitle="`${history.length} 个交易日 · 点击查看当日候选`"
+               :loading="historyLoading" :error="historyError"
+               :empty="!historyLoading && !historyError && !history.length"
+               empty-text="还没有历史推荐；每日调度或手动扫描完成后会按交易日累积">
+      <el-table :data="history" size="small" max-height="320" @row-click="openHistory">
+        <el-table-column prop="as_of" label="交易日" width="120" />
+        <el-table-column label="运行状态" width="110">
+          <template #default="{ row }">{{ row.status === 'completed' ? '已完成' : '部分完成' }}</template>
+        </el-table-column>
+        <el-table-column label="候选数" width="90">
+          <template #default="{ row }">{{ formatNumber(row.candidate_count ?? row.top.length, 0) }}</template>
+        </el-table-column>
+        <el-table-column label="事件数" width="90">
+          <template #default="{ row }">{{ formatNumber(row.event_count ?? 0, 0) }}</template>
+        </el-table-column>
+        <el-table-column label="板块口径" width="110">
+          <template #default="{ row }">{{ row.board_pit ? 'PIT' : '快照' }}</template>
+        </el-table-column>
+        <el-table-column label="当日前三" min-width="260">
+          <template #default="{ row }">
+            <span v-for="item in row.top.slice(0, 3)" :key="`${row.as_of}-${item.security_id}`" class="day-top">
+              <SecurityTag :security-id="item.security_id" :name="item.name || ''" />
+            </span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </PanelCard>
+
+    <el-drawer v-model="historyDrawer" size="640px"
+               :title="historyDay ? `${historyDay.as_of} 推荐（${historyDay.top.length} 只）` : '历史推荐'">
+      <p v-if="historyDay" class="muted">
+        运行 {{ historyDay.run_id.slice(0, 8) }} · 板块口径 {{ historyDay.board_pit ? 'PIT' : '快照' }}
+        · 候选 {{ historyDay.candidate_count ?? historyDay.top.length }} 只
+      </p>
+      <el-table v-if="historyDay" :data="historyDay.top" size="small" max-height="560">
+        <el-table-column prop="rank" label="#" width="52" />
+        <el-table-column label="证券" min-width="170">
+          <template #default="{ row }">
+            <SecurityTag :security-id="row.security_id" :name="row.name || ''" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="board_name" label="板块" min-width="120" />
+        <el-table-column label="评分" width="90">
+          <template #default="{ row }">{{ formatNumber(row.score ?? 0, 2) }}</template>
+        </el-table-column>
+        <el-table-column label="阶段" width="120">
+          <template #default="{ row }">{{ label(stageLabels, row.stage) }}</template>
+        </el-table-column>
+      </el-table>
+    </el-drawer>
+
     <PanelCard v-if="defaults" title="数据边界" subtitle="明确列出当前未采集字段">
       <el-table :data="defaults.unavailable" size="small">
         <el-table-column prop="field" label="字段" width="140" />
@@ -300,6 +377,7 @@ onBeforeUnmount(stopPolling)
 .actions { display: flex; align-items: center; gap: 8px; }
 .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .event-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.day-top { display: inline-block; margin-right: 8px; }
 .selection-head h2 { margin: 0; font-size: 18px; }
 .muted { color: var(--el-text-color-secondary); font-size: 12px; }
 </style>

@@ -89,6 +89,8 @@ class DragonHandler(RequestHandler):
                 self._defaults()
             elif path == "/dragon/api/runs":
                 self._runs()
+            elif path == "/dragon/api/history":
+                self._history()
             elif path == "/dragon/api/insight":
                 await self._insight()
             elif path.startswith("/dragon/api/scans/") and path.endswith("/candidates"):
@@ -143,6 +145,21 @@ class DragonHandler(RequestHandler):
             raise DragonInputError("limit 必须为整数") from exc
         self._payload(200, {"status": "available",
                             "items": self.repository.list_runs(limit_value)})
+
+    def _history(self) -> None:
+        raw_limit = self.get_query_argument("limit", "30")
+        raw_top = self.get_query_argument("top", "10")
+        try:
+            limit = int(raw_limit)
+            top = int(raw_top)
+        except ValueError as exc:
+            raise DragonInputError("limit/top 必须为整数") from exc
+        if not 1 <= limit <= 250:
+            raise DragonInputError("limit 必须在 1..250")
+        if not 0 <= top <= 50:
+            raise DragonInputError("top 必须在 0..50")
+        self._payload(200, {"status": "available",
+                            "items": self.repository.history(limit, top=top)})
 
     def _run(self, run_id: str) -> None:
         row = self.repository.get_run(run_id)
@@ -330,6 +347,7 @@ def dragon_routes(database: Any, source: DragonInputSource,
     return [
         (r"/dragon/api/defaults/?", DragonHandler, options),
         (r"/dragon/api/runs/?", DragonHandler, options),
+        (r"/dragon/api/history/?", DragonHandler, options),
         (r"/dragon/api/insight/?", DragonHandler, options),
         (r"/dragon/api/scans/?", DragonHandler, options),
         (r"/dragon/api/scans/([A-Za-z0-9_-]+)/?$", DragonHandler, options),

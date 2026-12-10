@@ -18,6 +18,8 @@ __all__ = ["DragonRepository", "RUNS", "CANDIDATES", "EVENTS"]
 RUNS = "dragon_scan_runs"
 CANDIDATES = "dragon_scan_candidates"
 EVENTS = "dragon_scan_events"
+MAX_HISTORY = 250
+MAX_HISTORY_TOP = 50
 
 
 def _now() -> str:
@@ -54,6 +56,8 @@ class DragonRepository:
         candidates.create_index(
             [("environment", 1), ("run_id", 1), ("security_id", 1)])
         candidates.create_index([("environment", 1), ("run_id", 1), ("rank", 1)])
+        # 按日查询历史推荐：候选冗余 as_of，避免每次回表 join runs。
+        candidates.create_index([("environment", 1), ("as_of", 1), ("rank", 1)])
         events = self.db[EVENTS]
         events.create_index(
             [("environment", 1), ("run_id", 1), ("event_id", 1)], unique=True)
@@ -61,6 +65,7 @@ class DragonRepository:
             [("environment", 1), ("run_id", 1), ("event_date", 1)])
         events.create_index(
             [("environment", 1), ("run_id", 1), ("security_id", 1)])
+        events.create_index([("environment", 1), ("as_of", 1), ("event_date", 1)])
 
     # ------------------------------------------------------------------ runs
     def create_run(self, task: dict[str, Any]) -> tuple[dict[str, Any], bool]:
@@ -102,12 +107,15 @@ class DragonRepository:
         return list(rows)
 
     # ------------------------------------------------------------------ candidates
-    def save_candidates(self, run_id: str, items: list[dict[str, Any]]) -> int:
+    def save_candidates(self, run_id: str, items: list[dict[str, Any]],
+                        *, as_of: Optional[str] = None) -> int:
         saved = 0
         for item in items:
             document = dict(item)
             document["environment"] = self.environment
             document["run_id"] = run_id
+            if as_of:
+                document["as_of"] = str(as_of)
             document["board_id"] = str(document.get("board_id") or "")
             document["updated_at"] = _now()
             self.db[CANDIDATES].update_one(
@@ -125,13 +133,90 @@ class DragonRepository:
             max_time_ms=self.timeout_ms).sort("rank", 1).limit(limit)
         return list(rows)
 
+    # ------------------------------------------------------------------ history
+    def history(self, limit: int = 30, *, top: int = 10) -> list[dict[str, Any]]:
+        """每日推荐历史：每个交易日一条汇总 + 前 ``top`` 名候选。
+
+        只返回已完成/部分完成的运行；同一 ``as_of`` 有多条时取最近创建的一条。
+        limit 有上限，查询次数为 1 + 天数，不会按全市场展开。
+        """
+        limit = max(1, min(int(limit), MAX_HISTORY))
+        top = max(0, min(int(top), MAX_HISTORY_TOP))
+        runs = list(self.db[RUNS].find(
+            {"environment": self.environment,
+             "status": {"$in": ["completed", "partial"]},
+             "as_of": {"$ne": None}},
+            {"_id": 0, "run_id": 1, "as_of": 1, "status": 1, "candidate_count": 1,
+             "event_count": 1, "filtered_count": 1, "board_basis": 1, "board_pit": 1,
+             "created_at": 1},
+            max_time_ms=self.timeout_ms).sort("created_at", -1).limit(limit * 3))
+        seen: set[str] = set()
+        days: list[dict[str, Any]] = []
+        for run in runs:
+            as_of = str(run.get("as_of") or "")
+            if not as_of or as_of in seen:
+                continue
+            seen.add(as_of)
+            items = self.candidates_by_date(as_of, limit=top)
+            days.append({
+                "as_of": as_of,
+                "run_id": run.get("run_id"),
+                "status": run.get("status"),
+                "candidate_count": run.get("candidate_count"),
+                "event_count": run.get("event_count"),
+                "filtered_count": run.get("filtered_count"),
+                "board_basis": run.get("board_basis"),
+                "board_pit": run.get("board_pit"),
+                "created_at": run.get("created_at"),
+                "top": items,
+            })
+            if len(days) >= limit:
+                break
+        return days
+
+    def candidates_by_date(self, as_of: str, *, limit: int = 500) -> list[dict[str, Any]]:
+        """某交易日的候选（依赖候选文档上的 as_of 字段）。"""
+        limit = max(1, min(int(limit), 2000))
+        rows = self.db[CANDIDATES].find(
+            {"environment": self.environment, "as_of": str(as_of)},
+            {"_id": 0, "evidence": 0, "metrics": 0, "top_risk": 0, "second_wave": 0},
+            max_time_ms=self.timeout_ms).sort("rank", 1).limit(limit)
+        return list(rows)
+
+    def backfill_as_of(self, *, batch: int = 200) -> dict[str, int]:
+        """给历史候选/事件补 as_of（幂等）。按 run_id 从 runs 取日期。"""
+        report = {"candidates": 0, "events": 0, "runs_missing": 0}
+        for collection in (CANDIDATES, EVENTS):
+            run_ids = self.db[collection].distinct(
+                "run_id", {"environment": self.environment,
+                           "as_of": {"$exists": False}})
+            for index in range(0, len(run_ids), max(1, batch)):
+                for run_id in run_ids[index:index + batch]:
+                    run = self.db[RUNS].find_one(
+                        {"environment": self.environment, "run_id": run_id},
+                        {"_id": 0, "as_of": 1}, max_time_ms=self.timeout_ms)
+                    as_of = (run or {}).get("as_of")
+                    if not as_of:
+                        report["runs_missing"] += 1
+                        continue
+                    result = self.db[collection].update_many(
+                        {"environment": self.environment, "run_id": run_id,
+                         "as_of": {"$exists": False}},
+                        {"$set": {"as_of": str(as_of)}})
+                    key = "candidates" if collection == CANDIDATES else "events"
+                    report[key] += int(getattr(result, "modified_count", 0) or 0)
+        return report
+
     # ------------------------------------------------------------------ events
-    def save_events(self, run_id: str, items: list[dict[str, Any]]) -> int:
+    def save_events(self, run_id: str, items: list[dict[str, Any]],
+                    *, as_of: Optional[str] = None) -> int:
         saved = 0
         for item in items:
             document = dict(item)
             document["environment"] = self.environment
             document["run_id"] = run_id
+            if as_of:
+                document["as_of"] = str(as_of)
             document.setdefault("created_at", _now())
             self.db[EVENTS].update_one(
                 {"environment": self.environment, "run_id": run_id,

@@ -38,6 +38,7 @@ class FakeRepository:
     def __init__(self):
         self.runs = {}
         self.candidates_by_run = {}
+        self.history_calls = []
         self.events_by_run = {}
 
     def create_run(self, task):
@@ -59,13 +60,23 @@ class FakeRepository:
     def events(self, run_id, limit=500):
         return self.events_by_run.get(run_id, [])[:limit]
 
-    def save_candidates(self, run_id, items):
+    def save_candidates(self, run_id, items, *, as_of=None):
         self.candidates_by_run[run_id] = list(items)
         return len(items)
 
-    def save_events(self, run_id, items):
+    def save_events(self, run_id, items, *, as_of=None):
         self.events_by_run[run_id] = list(items)
         return len(items)
+
+    def history(self, limit=30, *, top=10):
+        self.history_calls.append((limit, top))
+        return [{
+            "as_of": "2026-12-10", "run_id": "r1", "status": "completed",
+            "candidate_count": 1, "event_count": 0, "filtered_count": 0,
+            "board_basis": "funnel_board_memberships", "board_pit": True,
+            "created_at": "2026-12-10T10:00:00+00:00",
+            "top": [{"security_id": "SH:600000", "rank": 1, "stage": "leader"}],
+        }][:limit]
 
 
 class FakeScanner:
@@ -95,6 +106,24 @@ class DragonApiTests(AsyncHTTPTestCase):
         payload = json.loads(response.body)
         self.assertEqual(payload["strategy_id"], "dragon")
         self.assertIn("unavailable", payload)
+
+    def test_history_returns_daily_entries(self):
+        response = self.fetch("/dragon/api/history?limit=5&top=3")
+        self.assertEqual(response.code, 200)
+        payload = json.loads(response.body)
+        self.assertEqual(payload["status"], "available")
+        self.assertEqual(payload["items"][0]["as_of"], "2026-12-10")
+        self.assertEqual(payload["items"][0]["top"][0]["security_id"], "SH:600000")
+        self.assertEqual(self.repository.history_calls[-1], (5, 3))
+
+    def test_history_rejects_oversized_limit(self):
+        response = self.fetch("/dragon/api/history?limit=9999")
+        self.assertEqual(response.code, 400)
+        self.assertIn("limit", json.loads(response.body)["error"])
+
+    def test_history_rejects_non_integer_top(self):
+        response = self.fetch("/dragon/api/history?top=abc")
+        self.assertEqual(response.code, 400)
 
     def test_unknown_run_returns_404(self):
         response = self.fetch("/dragon/api/scans/missing")

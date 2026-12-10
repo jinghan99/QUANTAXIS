@@ -178,6 +178,24 @@ export function listRuns(limit = 20): Promise<{ status: string; items: DragonRun
   return request<{ status: string; items: DragonRun[] }>(`${BASE}/runs`, { limit })
 }
 
+export interface DragonHistoryDay {
+  as_of: string
+  run_id: string
+  status: string
+  candidate_count: number | null
+  event_count: number | null
+  filtered_count: number | null
+  board_basis?: string | null
+  board_pit?: boolean | null
+  created_at?: string
+  top: DragonCandidate[]
+}
+
+/** 每日推荐历史（按 as_of 倒序，limit<=250、top<=50）。 */
+export function getHistory(limit = 30, top = 10): Promise<{ status: string; items: DragonHistoryDay[] }> {
+  return request<{ status: string; items: DragonHistoryDay[] }>(`${BASE}/history`, { limit, top })
+}
+
 export function getRun(runId: string): Promise<{ status: string; run: DragonRun }> {
   return request<{ status: string; run: DragonRun }>(`${BASE}/scans/${runId}`)
 }
