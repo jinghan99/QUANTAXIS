@@ -140,6 +140,18 @@ class DragonScheduleTests(unittest.TestCase):
         self.assertEqual(len(scanner.calls), 1)
         self.assertEqual(db.runs.updated[result['run_id']]['status'], 'running')
 
+    def test_database_without_bool_does_not_crash(self):
+        """pymongo Database 不支持 bool()，取库时不能写 `a or b`。"""
+        class StrictDB(FakeDB):
+            def __bool__(self):
+                raise NotImplementedError('Database objects do not implement truth value testing')
+
+        db = StrictDB()
+        scanner = FakeScanner(db)
+        scanner.source = types.SimpleNamespace(db=db)
+        self.module.attach_dragon_scanner(scanner)
+        self.assertEqual(self.module.submit_dragon_scan()['status'], 'completed')
+
     def test_unavailable_dragon_data_is_recorded_not_hidden(self):
         db = FakeDB()
         scanner = FakeScanner(db)

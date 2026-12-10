@@ -709,7 +709,10 @@ def submit_dragon_scan():
         return {'status': 'unavailable', 'reason': 'dragon scanner not attached'}
     repository = getattr(scanner, 'repository', None)
     source = getattr(scanner, 'source', None)
-    database = getattr(source, 'db', None) or getattr(repository, 'db', None)
+    # pymongo 的 Database 不支持布尔判断（or 会抛 NotImplementedError），必须显式比较 None。
+    database = getattr(source, 'db', None)
+    if database is None:
+        database = getattr(repository, 'db', None)
     if repository is None or database is None:
         return {'status': 'unavailable', 'reason': 'dragon repository/database not attached'}
     as_of = latest_closed_day(database).isoformat()
