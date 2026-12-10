@@ -385,11 +385,11 @@ class ExpectedSnapshotDateTests(unittest.TestCase):
 
 class BoardRepositoryValidationTests(unittest.TestCase):
     def setUp(self):
-        self.repository = BoardRepository(types.SimpleNamespace(name='quantaxis'))
+        self.repository = BoardRepository(types.SimpleNamespace(name='quantaxis'), environment='dev')
 
     def test_database_must_be_quantaxis(self):
         with self.assertRaises(ValueError):
-            BoardRepository(types.SimpleNamespace(name='other'))
+            BoardRepository(types.SimpleNamespace(name='other'), environment='dev')
 
     def test_board_type_is_validated_before_any_query(self):
         with self.assertRaises(QueryError):

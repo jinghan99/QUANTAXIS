@@ -147,11 +147,14 @@ def parse_window(start, end):
 class MarketRepository:
     """Read-only queries over stock_list / stock_day / stock_day_qfq."""
 
-    def __init__(self, database, max_bars=MAX_BARS, max_minute_bars=MAX_MINUTE_BARS):
+    def __init__(self, database, max_bars=MAX_BARS, max_minute_bars=MAX_MINUTE_BARS, *, environment: str):
         if not 1 <= max_bars <= 10000:
             raise ValueError('max_bars must be 1..10000.')
         if not 1 <= max_minute_bars <= 5000:
             raise ValueError('max_minute_bars must be 1..5000.')
+        if not isinstance(environment, str) or not environment.strip():
+            raise ValueError('explicit market environment required')
+        self.environment = environment.strip()
         self.db = database
         self.max_bars = max_bars
         self.max_minute_bars = max_minute_bars
@@ -580,7 +583,7 @@ class MarketRepository:
             notes.append('日线行情未采集')
 
         qfq_row = self.db.stock_day_qfq_canonical.find_one(
-            {'environment': 'dev', 'security_id': security_id, 'status': 'completed'},
+            {'environment': self.environment, 'security_id': security_id, 'status': 'completed'},
             {'_id': 0, 'first_date': 1, 'last_date': 1, 'anchor_date': 1, 'status': 1},
             max_time_ms=15000)
         qfq = None
@@ -628,7 +631,7 @@ class MarketRepository:
         the fallback while a canonical series has not been built yet.
         """
         canonical = self.db.stock_day_qfq_canonical.find_one(
-            {"environment": "dev", "security_id": f"{market}:{code}", "status": "completed"},
+            {"environment": self.environment, "security_id": f"{market}:{code}", "status": "completed"},
             {"_id": 0, "snapshot_id": 1, "anchor_date": 1, "first_date": 1, "last_date": 1},
             max_time_ms=15000)
         if canonical:

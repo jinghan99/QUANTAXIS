@@ -14,7 +14,9 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / 'QUANTAXIS/QASU/daily_schedule.py'
-STUBBED = ('QUANTAXIS', 'QUANTAXIS.QASU', 'QUANTAXIS.QASU.collection_repository')
+STUBBED = ('QUANTAXIS', 'QUANTAXIS.QASU', 'QUANTAXIS.QASU.collection_repository',
+           'QUANTAXIS.QAUtil', 'QUANTAXIS.QAUtil.runtime_env')
+RUNTIME_ENV_PATH = Path(__file__).resolve().parents[1] / 'QUANTAXIS/QAUtil/runtime_env.py'
 SECURITIES = ['SH:600000', 'SZ:000001']
 
 try:
@@ -41,11 +43,17 @@ def install_repository_stub():
 
     repository = types.ModuleType('QUANTAXIS.QASU.collection_repository')
     repository.TaskConflict = TaskConflict
+    env_spec = importlib.util.spec_from_file_location(
+        'QUANTAXIS.QAUtil.runtime_env', RUNTIME_ENV_PATH)
+    runtime_env = importlib.util.module_from_spec(env_spec)
+    env_spec.loader.exec_module(runtime_env)
     saved = {name: sys.modules.get(name) for name in STUBBED}
     sys.modules.update({
         'QUANTAXIS': types.ModuleType('QUANTAXIS'),
         'QUANTAXIS.QASU': types.ModuleType('QUANTAXIS.QASU'),
         'QUANTAXIS.QASU.collection_repository': repository,
+        'QUANTAXIS.QAUtil': types.ModuleType('QUANTAXIS.QAUtil'),
+        'QUANTAXIS.QAUtil.runtime_env': runtime_env,
     })
     return TaskConflict, saved
 

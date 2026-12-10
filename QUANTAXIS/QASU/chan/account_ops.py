@@ -111,7 +111,10 @@ def load_account_overlay(
         raise QueryError(f"source 只能是 {tuple(MODELS)}")
     model = MODELS[source]
     security_id = normalize_security(symbol)
-    repository = AccountRepository(database, realtime_database)
+    from ...QAUtil.runtime_env import current_environment
+
+    repository = AccountRepository(database, realtime_database,
+                                   environment=current_environment())
 
     summaries = (repository.list(model) or {}).get("items", [])
     cookies = [str(item.get("account_cookie")) for item in summaries if item.get("account_cookie")]

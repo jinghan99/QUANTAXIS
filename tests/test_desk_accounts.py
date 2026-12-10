@@ -171,7 +171,7 @@ class AccountImportRepositoryTests(unittest.TestCase):
         self.realtime = mongomock.MongoClient().QAREALTIME
         self.database.stock_list.insert_one(
             {'market': 'SH', 'code': '601899', 'name': '紫金矿业'})
-        self.repository = AccountRepository(self.database, self.realtime)
+        self.repository = AccountRepository(self.database, self.realtime, environment='dev')
 
     def seed(self):
         return self.repository.import_positions('realtime', 'qa_real_import', '1557.98', [

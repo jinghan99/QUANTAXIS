@@ -59,7 +59,9 @@ def mount(database, parameters_path=None, profile_mode='computed', limit=6000, *
     pit_repository.initialize()
     manager.pit_repository = pit_repository
     manager.pit_auditor = PitAuditor(database)
-    accounts = AccountRepository(database, database.client.QAREALTIME)
+    from QUANTAXIS.QAUtil.runtime_env import current_environment
+    accounts = AccountRepository(database, database.client.QAREALTIME,
+                                 environment=current_environment())
     paper_positions = FunnelPaperPositions(database, accounts)
     paper_positions.initialize()
     paper_positions.ensure_account()

@@ -35,7 +35,7 @@ class SuspendedBreadthTests(unittest.TestCase):
         database.stock_day.insert_one(bar('600002', '2026-11-06', 9.0))
         database.stock_day.insert_one(
             bar('600003', '2026-11-06', 10.0, vol=SENTINEL, amount=SENTINEL))
-        self.repository = MarketRepository(database)
+        self.repository = MarketRepository(database, environment='dev')
 
     def test_suspended_row_is_excluded_from_breadth_and_marked(self):
         payload = self.repository.market_overview(limit=10)

@@ -97,7 +97,9 @@ def build_store(environment: Optional[str] = None):
     from ...QAUtil.QASetting import QASETTING
     from .paper_store import PaperLedgerStore
 
-    env = environment or os.environ.get("QA_ENV", "dev")
+    from ...QAUtil.runtime_env import current_environment
+
+    env = environment or current_environment()
     return PaperLedgerStore(QASETTING.client.quantaxis, environment=env)
 
 

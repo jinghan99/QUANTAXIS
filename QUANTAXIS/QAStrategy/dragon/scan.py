@@ -9,6 +9,7 @@ import hashlib
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Optional
 
+from QUANTAXIS.QAFetch.dragon.inputs import FirstDateQueryError
 from QUANTAXIS.QAIndicator.dragon.leaders import analyze_board, score_candidates
 from QUANTAXIS.QAIndicator.dragon.limits import limit_prices, limit_ratio
 from QUANTAXIS.QAIndicator.dragon.regime import compute_regime
@@ -171,7 +172,10 @@ class DragonScanner:
 
         selected_ids = sorted({sid for row in selected for sid in row["members"]})
         start = (date.fromisoformat(as_of) - timedelta(days=240)).isoformat()
-        first_dates = self.source.first_dates(selected_ids)
+        try:
+            first_dates = self.source.first_dates(selected_ids)
+        except FirstDateQueryError as exc:
+            raise DragonUnavailable(f'上市日查询失败，无法计算上市天数：{exc}') from exc
         ex_rights, ex_rights_basis = self.source.load_xdxr_dates(
             selected_ids, start, as_of)
         qfq_snapshot = self.source.qfq_snapshot()

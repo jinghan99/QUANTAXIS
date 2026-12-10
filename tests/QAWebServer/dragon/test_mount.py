@@ -9,6 +9,10 @@ class FakeCollection:
     def __init__(self):
         self.rows = []
 
+    def drop_index(self, name):
+        from pymongo.errors import OperationFailure
+        raise OperationFailure('index not found', code=27)
+
     def create_index(self, *args, **kwargs):
         return None
 

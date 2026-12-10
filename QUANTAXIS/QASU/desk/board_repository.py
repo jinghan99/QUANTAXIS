@@ -242,9 +242,12 @@ def merge_board_rows(definitions: list[dict[str, Any]],
 
 
 class BoardRepository:
-    def __init__(self, database: Any):
+    def __init__(self, database: Any, *, environment: str):
         if database.name != 'quantaxis':
             raise ValueError('board read model must use the configured quantaxis database')
+        if not isinstance(environment, str) or not environment.strip():
+            raise ValueError('explicit board environment required')
+        self.environment = environment.strip()
         self.db = database
 
     # ---------------------------------------------------------------- public
@@ -694,7 +697,7 @@ class BoardRepository:
         now = datetime.now(SHANGHAI)
         today = now.date().isoformat()
         coverage = self.db.trading_calendar_days.find_one(
-            {'environment': 'dev', 'market': 'SH', 'is_trading_day': True},
+            {'environment': self.environment, 'market': 'SH', 'is_trading_day': True},
             {'_id': 0, 'date': 1}, sort=[('date', -1)], max_time_ms=15000)
         if not coverage:
             return None
@@ -702,11 +705,11 @@ class BoardRepository:
         if today > calendar_max:
             return None
         today_row = self.db.trading_calendar_days.find_one(
-            {'environment': 'dev', 'market': 'SH', 'date': today,
+            {'environment': self.environment, 'market': 'SH', 'date': today,
              'is_trading_day': True},
             {'_id': 0, 'date': 1}, max_time_ms=15000)
         previous = self.db.trading_calendar_days.find_one(
-            {'environment': 'dev', 'market': 'SH', 'is_trading_day': True,
+            {'environment': self.environment, 'market': 'SH', 'is_trading_day': True,
              'date': {'$lt': today}},
             {'_id': 0, 'date': 1}, sort=[('date', -1)], max_time_ms=15000)
         expected = expected_snapshot_date(

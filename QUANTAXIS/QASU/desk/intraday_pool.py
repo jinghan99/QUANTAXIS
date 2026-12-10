@@ -25,9 +25,12 @@ TIMEOUT_MS = 15000
 class IntradayPool:
     """Resolve the bounded intraday watch pool from holdings, watchlist and funnel."""
 
-    def __init__(self, database, realtime_database=None, limit: int = DEFAULT_LIMIT):
+    def __init__(self, database, realtime_database=None, limit: int = DEFAULT_LIMIT, *, environment: str):
+        if not isinstance(environment, str) or not environment.strip():
+            raise ValueError('explicit intraday pool environment required')
         self.database = database
         self.realtime_database = realtime_database
+        self.environment = environment.strip()
         self.limit = max(1, min(int(limit), MAX_LIMIT))
 
     # ------------------------------------------------------------------ sources
@@ -37,7 +40,7 @@ class IntradayPool:
         realtime = self.realtime_database
         if realtime is None:
             realtime = self.database.client.QAREALTIME
-        return list(AccountRepository(self.database, realtime).held_securities())
+        return list(AccountRepository(self.database, realtime, environment=self.environment).held_securities())
 
     def _watchlist(self) -> list[str]:
         rows = self.database.chan_watchlist.find(

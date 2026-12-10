@@ -70,12 +70,30 @@ class FakeCollection:
     def estimated_document_count(self):
         return len(self.rows)
 
+    def aggregate(self, pipeline, **kwargs):
+        # 仅实现 first_dates 使用的 $match($or) → $group(min date) 流水线
+        clauses = pipeline[0]["$match"]["$or"]
+        wanted_ids = {clause["security_id"] for clause in clauses if "security_id" in clause}
+        wanted_pairs = {(clause["market"], clause["code"]) for clause in clauses if "market" in clause}
+        firsts = {}
+        for row in self.rows:
+            sid = row.get("security_id") or f"{row.get('market')}:{row.get('code')}"
+            if row.get("security_id") in wanted_ids or (row.get("market"), row.get("code")) in wanted_pairs:
+                if sid not in firsts or row["date"] < firsts[sid]:
+                    firsts[sid] = row["date"]
+        return [{"_id": sid, "first": first} for sid, first in firsts.items()]
+
 
 class FakeDB(dict):
     def __getitem__(self, name):
         if name not in self:
             dict.__setitem__(self, name, FakeCollection())
         return dict.__getitem__(self, name)
+
+    def __getattr__(self, name):
+        if name.startswith('_'):
+            raise AttributeError(name)
+        return self[name]
 
 
 def _build():
@@ -104,10 +122,18 @@ def _build():
                     "low": close * 0.98, "close": close, "vol": 1000,
                     "amount": 100_000_000.0,
                 })
+    qfq_rows = [dict(row, snapshot_id="snap-1") for row in stock_day]
+    canonical_rows = []
+    for board_members in members.values():
+        for security_id, market, code, _name in board_members:
+            canonical_rows.append({"environment": "dev", "security_id": security_id,
+                                   "status": "completed", "snapshot_id": "snap-1",
+                                   "first_date": dates[0], "last_date": last})
     db = FakeDB()
     db["stock_list"] = FakeCollection(stock_list)
     db["stock_day"] = FakeCollection(stock_day)
-    db["stock_day_qfq"] = FakeCollection(stock_day)
+    db["stock_day_qfq"] = FakeCollection(qfq_rows)
+    db["stock_day_qfq_canonical"] = FakeCollection(canonical_rows)
     db["trading_calendar_days"] = FakeCollection([
         {"environment": "dev", "market": "SH", "date": day} for day in dates])
     db["funnel_board_definitions"] = FakeCollection([

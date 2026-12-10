@@ -7,7 +7,6 @@ places an order or creates a trading account.
 from __future__ import annotations
 
 import logging
-import os
 from concurrent.futures import ThreadPoolExecutor
 
 from QUANTAXIS.QAFetch.dragon.inputs import DragonInputSource
@@ -20,7 +19,9 @@ LOGGER = logging.getLogger(__name__)
 
 
 def mount(database, **_options):
-    environment = os.getenv("QUANTAXIS_ENV", "dev")
+    from QUANTAXIS.QAUtil.runtime_env import current_environment
+
+    environment = current_environment()
     parameters = DragonParameters.load()
     repository = DragonRepository(database, environment=environment)
     repository.initialize()

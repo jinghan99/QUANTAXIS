@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import logging
-import os
 
 from QUANTAXIS.QAAgent.service import AgentService
 from QUANTAXIS.QASU.agent.repository import AgentRepository
@@ -17,7 +16,9 @@ LOGGER = logging.getLogger(__name__)
 
 
 def mount(database, **_options):
-    environment = os.getenv("QUANTAXIS_ENV", "dev")
+    from QUANTAXIS.QAUtil.runtime_env import current_environment
+
+    environment = current_environment()
     repository = AgentRepository(database, environment=environment)
     repository.initialize()
     service = AgentService(repository, environment=environment)

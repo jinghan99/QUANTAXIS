@@ -9,6 +9,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from pymongo.errors import OperationFailure
+
+INDEX_NOT_FOUND = 27  # MongoDB IndexNotFound：旧索引不存在时属于正常情况
+
 __all__ = ["DragonRepository", "RUNS", "CANDIDATES", "EVENTS"]
 
 RUNS = "dragon_scan_runs"
@@ -21,7 +25,7 @@ def _now() -> str:
 
 
 class DragonRepository:
-    def __init__(self, database: Any, *, environment: str = "dev",
+    def __init__(self, database: Any, *, environment: str,
                  timeout_ms: int = 15_000):
         if not isinstance(environment, str) or not environment.strip():
             raise ValueError("environment 必须显式提供")
@@ -41,8 +45,9 @@ class DragonRepository:
         # obsolete index before creating the board-aware unique key.
         try:
             candidates.drop_index("environment_1_run_id_1_security_id_1")
-        except Exception:
-            pass
+        except OperationFailure as exc:
+            if exc.code != INDEX_NOT_FOUND:
+                raise
         candidates.create_index(
             [("environment", 1), ("run_id", 1), ("board_id", 1), ("security_id", 1)],
             unique=True)
@@ -78,9 +83,10 @@ class DragonRepository:
     def update_run(self, run_id: str, fields: dict[str, Any]) -> None:
         payload = dict(fields)
         payload["updated_at"] = _now()
+        # 写操作不支持 max_time_ms（仅查询可用）；超时由客户端 socketTimeoutMS 约束。
         self.db[RUNS].update_one(
             {"environment": self.environment, "run_id": run_id},
-            {"$set": payload}, max_time_ms=self.timeout_ms)
+            {"$set": payload})
 
     def get_run(self, run_id: str) -> Optional[dict[str, Any]]:
         row = self.db[RUNS].find_one(
@@ -108,7 +114,7 @@ class DragonRepository:
                 {"environment": self.environment, "run_id": run_id,
                  "board_id": document["board_id"],
                  "security_id": document["security_id"]},
-                {"$set": document}, upsert=True, max_time_ms=self.timeout_ms)
+                {"$set": document}, upsert=True)
             saved += 1
         return saved
 
@@ -130,7 +136,7 @@ class DragonRepository:
             self.db[EVENTS].update_one(
                 {"environment": self.environment, "run_id": run_id,
                  "event_id": document["event_id"]},
-                {"$set": document}, upsert=True, max_time_ms=self.timeout_ms)
+                {"$set": document}, upsert=True)
             saved += 1
         return saved
 

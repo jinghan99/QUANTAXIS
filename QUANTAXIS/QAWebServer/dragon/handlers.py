@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 from datetime import date
 from typing import Any, Optional
@@ -19,6 +20,8 @@ except Exception:  # pragma: no cover - handler tests may run without pymongo
     class PyMongoError(Exception):
         """Fallback marker when pymongo is not installed."""
 from tornado.web import RequestHandler
+
+LOGGER = logging.getLogger(__name__)
 
 from QUANTAXIS.QAData.dragon.bars import normalize_security_id
 from QUANTAXIS.QAFetch.dragon.inputs import DragonInputSource
@@ -282,7 +285,8 @@ class DragonHandler(RequestHandler):
             _, created = self.repository.create_run(task)
             if not created:
                 raise DragonInputError("run_id 冲突，请重试")
-            self.executor.submit(self._run_scan, run_id, request)
+            future = self.executor.submit(self._run_scan, run_id, request)
+            future.add_done_callback(_log_scan_future)
             self._payload(202, {"status": "queued", "run_id": run_id,
                                 "run": self.repository.get_run(run_id)})
         except DragonInputError as exc:
@@ -298,11 +302,19 @@ class DragonHandler(RequestHandler):
             self.scanner.scan(request, run_id=run_id)
             self.repository.update_run(run_id, {"finished_at": _now_iso()})
         except Exception as exc:  # noqa: BLE001 - failure is recorded, not hidden
+            LOGGER.exception('dragon scan run=%s failed', run_id)
             self.repository.update_run(run_id, {
                 "status": "failed", "phase": "failed",
                 "error_type": type(exc).__name__, "error": str(exc),
                 "finished_at": _now_iso(),
             })
+
+
+def _log_scan_future(future) -> None:
+    # 线程池里未捕获的异常只会留在 Future 中；这里保证它一定进入日志。
+    error = future.exception()
+    if error is not None:
+        LOGGER.error('dragon scan worker raised: %s: %s', type(error).__name__, error)
 
 
 def _now_iso() -> str:

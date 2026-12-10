@@ -34,6 +34,8 @@ INTRADAY_POOL_JOB_ID = 'intraday_pool_collection'
 FUNNEL_POSITION_JOB_ID = 'funnel_position_daily'
 SIGNAL_DELIVERY_JOB_ID = 'signal_delivery_evening'
 SIGNAL_DELIVERY_LATE_JOB_ID = 'signal_delivery_late'
+DRAGON_SCAN_JOB_ID = 'dragon_daily_scan'
+DRAGON_RUNS = 'dragon_scan_runs'
 # Only day/week/hour are scheduled. Minute bars must be triggered manually.
 PERIOD_JOB_IDS = {'day': JOB_ID, '60min': HOURLY_JOB_ID, 'week': WEEKLY_JOB_ID}
 SUPPORTED_PERIODS = ('1min', '5min', '15min', '30min', '60min', 'day', 'week')
@@ -43,7 +45,8 @@ JOB_IDS = (JOB_ID, HOURLY_JOB_ID, WEEKLY_JOB_ID, FUNNEL_BAR_JOB_ID, BOARD_JOB_ID
            HELD_INTRADAY_JOB_ID, INTRADAY_POOL_JOB_ID, FUNNEL_POSITION_JOB_ID,
            CALENDAR_JOB_ID, INDEX_JOB_ID, VPA_SCAN_JOB_ID, VPA_HOURLY_SCAN_JOB_ID,
            TREND_SCORES_JOB_ID,
-           SIGNAL_DELIVERY_JOB_ID, SIGNAL_DELIVERY_LATE_JOB_ID)
+           SIGNAL_DELIVERY_JOB_ID, SIGNAL_DELIVERY_LATE_JOB_ID,
+           DRAGON_SCAN_JOB_ID)
 _MANAGER = None
 _FUNNEL_BAR_MANAGER = None
 _FUNNEL_SCAN_MANAGER = None
@@ -52,6 +55,14 @@ _VPA_SCANNER = None
 _INTRADAY_POOL = None
 _TREND_SERVICE = None
 _SIGNAL_SERVICE = None
+_DRAGON_SCANNER = None
+
+
+def _environment() -> str:
+    """调度读写所用环境，来自启动入口写入的 QUANTAXIS_ENV（未设置即报错）。"""
+    from QUANTAXIS.QAUtil.runtime_env import current_environment
+
+    return current_environment()
 
 
 def attach_manager(manager):
@@ -66,6 +77,12 @@ def attach_intraday_pool(pool):
     _INTRADAY_POOL = pool
 
 
+def attach_dragon_scanner(scanner):
+    """Bind the mounted dragon scanner used by the daily post-close job."""
+    global _DRAGON_SCANNER
+    _DRAGON_SCANNER = scanner
+
+
 def attach_funnel_bar_manager(manager):
     """Bind the process-local manager used by the full funnel bar job."""
     global _FUNNEL_BAR_MANAGER
@@ -77,9 +94,10 @@ def latest_closed_day(database=None, moment: datetime | None = None) -> date:
     current = moment or datetime.now(SHANGHAI)
     day = current.date() if current.hour >= 15 else current.date() - timedelta(days=1)
     if database is not None:
+        environment = _environment()
         try:
             cursor = database.trading_calendar_days.find(
-                {"environment": "dev", "market": "SH", "date": {"$lte": day.isoformat()}},
+                {"environment": environment, "market": "SH", "date": {"$lte": day.isoformat()}},
                 {"_id": 0, "date": 1}, max_time_ms=15000)
             try:
                 cursor = cursor.sort("date", -1).limit(1)
@@ -222,7 +240,7 @@ def submit_daily_funnel_scan(budget_yuan: str | None = None):
                 'latest_closed_day': closed_day.isoformat(),
                 'reason': 'latest funnel snapshot is older than the latest closed trading day'}
     existing = database.funnel_scan_runs.find_one(
-        {'environment': 'dev', 'parameters.as_of_date': as_of,
+        {'environment': _environment(), 'parameters.as_of_date': as_of,
          'status': {'$in': ['completed', 'partial']}},
         {'_id': 1, 'run_id': 1}, max_time_ms=15000)
     if existing is not None:
@@ -265,7 +283,7 @@ def submit_daily_funnel_backtest():
         from QUANTAXIS.QAStrategy.funnel.backtest import ForwardOutcomeRunner, summarize
         since = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
         recent = list(database.funnel_scan_runs.find(
-            {'environment': 'dev', 'status': {'$in': ['completed', 'partial']},
+            {'environment': _environment(), 'status': {'$in': ['completed', 'partial']},
              'created_at': {'$gte': since}},
             {'_id': 0, 'run_id': 1, 'parameters': 1, 'created_at': 1,
              'parameter_version': 1, 'result.model_version': 1,
@@ -275,7 +293,7 @@ def submit_daily_funnel_backtest():
             count = int((run.get('result') or {}).get('candidate_count') or 0)
             if not count:
                 count = int(database.funnel_scan_candidates.count_documents(
-                    {'run_id': run['run_id'], 'environment': 'dev'}))
+                    {'run_id': run['run_id'], 'environment': _environment()}))
             if count < 1000:
                 continue
             as_of = str((run.get('parameters') or {}).get('as_of_date') or '')
@@ -302,7 +320,7 @@ def submit_daily_funnel_backtest():
                                 'blocking_reasons': audit.get('blocking_reasons')})
                 continue
             candidates = list(database.funnel_scan_candidates.find(
-                {'run_id': run['run_id'], 'environment': 'dev',
+                {'run_id': run['run_id'], 'environment': _environment(),
                  'signal': {'$in': ['buy', 'watch']}},
                 {'_id': 0, 'security_id': 1, 'name': 1, 'signal': 1, 'sector': 1,
                  'details': 1}, max_time_ms=30000))
@@ -340,7 +358,7 @@ def submit_daily_pit_audit():
         audits = [auditor.audit(as_of)]
         since = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
         for run in database.funnel_scan_runs.find(
-                {'environment': 'dev', 'status': {'$in': ['completed', 'partial']},
+                {'environment': _environment(), 'status': {'$in': ['completed', 'partial']},
                  'created_at': {'$gte': since}}, {'_id': 0, 'run_id': 1}, max_time_ms=15000):
             audits.append(auditor.audit_run(run['run_id']))
         for audit in audits:
@@ -359,7 +377,7 @@ def submit_daily_pit_audit():
 def _intraday_lookback_start(database, days: int) -> str:
     today = datetime.now(SHANGHAI).date().isoformat()
     rows = list(database.trading_calendar_days.find(
-        {'environment': 'dev', 'market': 'SH', 'date': {'$lte': today}},
+        {'environment': _environment(), 'market': 'SH', 'date': {'$lte': today}},
         {'_id': 0, 'date': 1}, max_time_ms=15000).sort('date', -1).limit(max(1, days)))
     if len(rows) >= days:
         return str(rows[-1]['date'])
@@ -551,7 +569,7 @@ def submit_funnel_bars():
     if not 1 <= len(securities) <= 10000:
         return {'status': 'unavailable',
                 'reason': f'{len(securities)} verified TDX securities'}
-    today = datetime.now().date()
+    today = datetime.now(SHANGHAI).date()
     payload = {
         'start_date': (today - timedelta(days=420)).isoformat(),
         'end_date': today.isoformat(),
@@ -613,7 +631,7 @@ def submit_index_daily(lookback_days=30, today=None):
     from QUANTAXIS.QAFetch.tdx_index import fetch_index_day
     from QUANTAXIS.QASU.index_daily import IndexDailyRepository
 
-    end = today or datetime.now().date()
+    end = today or datetime.now(SHANGHAI).date()
     if isinstance(end, datetime):
         end = end.date()
     start = end - timedelta(days=lookback_days)
@@ -680,6 +698,70 @@ def register_vpa_scan(scheduler, scanner):
         CronTrigger(day_of_week='mon-fri', hour='20-23', minute='*/30',
                     timezone='Asia/Shanghai'),
         id=VPA_SCAN_JOB_ID, name='VPA daily scan after market collection',
+        replace_existing=True, coalesce=True, max_instances=1, misfire_grace_time=3600,
+    )
+
+
+def submit_dragon_scan():
+    """Run one post-close dragon scan for the latest closed trading day (idempotent)."""
+    scanner = _DRAGON_SCANNER
+    if scanner is None:
+        return {'status': 'unavailable', 'reason': 'dragon scanner not attached'}
+    repository = getattr(scanner, 'repository', None)
+    source = getattr(scanner, 'source', None)
+    database = getattr(source, 'db', None) or getattr(repository, 'db', None)
+    if repository is None or database is None:
+        return {'status': 'unavailable', 'reason': 'dragon repository/database not attached'}
+    as_of = latest_closed_day(database).isoformat()
+    existing = database[DRAGON_RUNS].find_one(
+        {'environment': _environment(), 'as_of': as_of,
+         'status': {'$in': ['completed', 'partial']}},
+        {'_id': 1, 'run_id': 1}, max_time_ms=15000)
+    if existing:
+        return {'status': 'skipped', 'reason': 'already completed for as_of',
+                'as_of': as_of, 'run_id': existing.get('run_id')}
+    from uuid import uuid4
+
+    from QUANTAXIS.QAStrategy.dragon.contracts import DragonUnavailable, ScanRequest
+
+    run_id = uuid4().hex
+    task = {
+        'run_id': run_id, 'status': 'queued', 'phase': 'queued', 'scope': 'all',
+        'as_of': as_of, 'candidate_count': 0, 'event_count': 0, 'diagnostics': [],
+        'source': 'scheduler',
+    }
+    _, created = repository.create_run(task)
+    if not created:
+        return {'status': 'skipped', 'reason': 'run_id conflict', 'run_id': run_id}
+    try:
+        repository.update_run(run_id, {'status': 'running', 'phase': 'scan'})
+        scanner.scan(ScanRequest(scope='all', as_of=as_of), run_id=run_id)
+        repository.update_run(run_id, {'finished_at': datetime.now(timezone.utc).isoformat()})
+    except DragonUnavailable as exc:
+        LOGGER.warning('dragon scan run=%s unavailable: %s', run_id, exc)
+        repository.update_run(run_id, {'status': 'unavailable', 'phase': 'unavailable',
+                                       'error': str(exc),
+                                       'finished_at': datetime.now(timezone.utc).isoformat()})
+        return {'status': 'unavailable', 'run_id': run_id, 'as_of': as_of, 'reason': str(exc)}
+    except Exception as exc:  # noqa: BLE001 - 失败入库并记录，不隐藏
+        LOGGER.exception('dragon scan run=%s failed', run_id)
+        repository.update_run(run_id, {'status': 'failed', 'phase': 'failed',
+                                       'error_type': type(exc).__name__, 'error': str(exc),
+                                       'finished_at': datetime.now(timezone.utc).isoformat()})
+        return {'status': 'failed', 'run_id': run_id, 'as_of': as_of, 'error': str(exc)}
+    return {'status': 'completed', 'run_id': run_id, 'as_of': as_of}
+
+
+def register_dragon_scan(scheduler, scanner):
+    """Register the post-close dragon scan window (weekdays 18:45-23:45, every 30 min)."""
+    from apscheduler.triggers.cron import CronTrigger
+
+    attach_dragon_scanner(scanner)
+    return scheduler.add_job(
+        submit_dragon_scan,
+        CronTrigger(day_of_week='mon-fri', hour='18-23', minute='15,45',
+                    timezone='Asia/Shanghai'),
+        id=DRAGON_SCAN_JOB_ID, name='dragon daily scan after market collection',
         replace_existing=True, coalesce=True, max_instances=1, misfire_grace_time=3600,
     )
 

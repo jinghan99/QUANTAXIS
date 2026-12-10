@@ -21,7 +21,7 @@ pool_module = importlib.import_module('QUANTAXIS.QASU.desk.intraday_pool')
 
 
 def build(limit=50):
-    return pool_module.IntradayPool(database=object(), limit=limit)
+    return pool_module.IntradayPool(database=object(), limit=limit, environment='dev')
 
 
 class MergeTests(unittest.TestCase):

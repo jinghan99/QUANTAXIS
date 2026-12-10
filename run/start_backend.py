@@ -45,6 +45,8 @@ def main() -> None:
     configure_console()
     configure_backend(args.env, args.database_config)
     # Configuration is applied before importing modules with database side effects.
+    from QUANTAXIS.QAUtil.runtime_env import set_environment
+    set_environment(args.env)
     from QUANTAXIS.QAWebServer import server
     from QUANTAXIS.QASU.desk.account_repository import AccountRepository
     from QUANTAXIS.QASU.desk.board_repository import BoardRepository
@@ -63,10 +65,10 @@ def main() -> None:
         TrendScoreRepository(database, environment=args.env),
         environment=args.env,
     )
-    server.handlers.extend(desk_routes(MarketRepository(database),
-                                       AccountRepository(database, realtime_database),
+    server.handlers.extend(desk_routes(MarketRepository(database, environment=args.env),
+                                       AccountRepository(database, realtime_database, environment=args.env),
                                        trend_service=trend_service,
-                                       board_repository=BoardRepository(database)))
+                                       board_repository=BoardRepository(database, environment=args.env)))
     # 信号消息中心：新增 signal_* 集合，写入只发生在投递任务/用户点击时。
     from QUANTAXIS.QAFetch.signals.inputs import SignalsInputSource
     from QUANTAXIS.QASU.signals.repository import SignalRepository
@@ -143,12 +145,16 @@ def main() -> None:
         daily_job_enabled = collection_flag not in ('0', 'false', 'no', 'off')
         from QUANTAXIS.QASU.daily_schedule import (
             attach_funnel_bar_manager, register_daily_collection,
+            register_dragon_scan,
             register_intraday_pool_collection, register_signal_delivery,
             register_trend_scores, register_vpa_scan, register_trading_calendar,
             unregister_daily_collection)
         attach_funnel_bar_manager(funnel_bar_manager)
         vpa_mounted = MOUNTED.get('vpa') or {}
         vpa_scanner = vpa_mounted.get('scanner')
+        dragon_scanner = (MOUNTED.get('dragon') or {}).get('scanner')
+        dragon_flag = (os.getenv('QA_ENABLE_DRAGON_SCAN_JOB') or '1').strip().lower()
+        dragon_job_enabled = dragon_flag not in ('0', 'false', 'no', 'off')
         trend_flag = (os.getenv('QA_ENABLE_TREND_RANKING_JOB') or '1').strip().lower()
         trend_job_enabled = trend_flag not in ('0', 'false', 'no', 'off')
 
@@ -158,7 +164,8 @@ def main() -> None:
         def job_setup(scheduler, collection_manager=manager, enabled=daily_job_enabled,
                       scanner=vpa_scanner, trend_on=trend_job_enabled,
                       database=database, realtime=realtime_database,
-                      intraday_on=intraday_pool_enabled):
+                      intraday_on=intraday_pool_enabled, environment=args.env,
+                      dragon=dragon_scanner, dragon_on=dragon_job_enabled):
             # The project calendar is base infrastructure and stays registered
             # even when the heavier daily collection jobs are disabled.
             register_trading_calendar(scheduler, collection_manager)
@@ -169,7 +176,8 @@ def main() -> None:
 
                     pool = IntradayPool(
                         database, realtime,
-                        limit=int(os.getenv('QA_INTRADAY_POOL_LIMIT', '50')))
+                        limit=int(os.getenv('QA_INTRADAY_POOL_LIMIT', '50')),
+                        environment=environment)
                     register_intraday_pool_collection(scheduler, collection_manager, pool)
                     print(f'Intraday watch-pool enabled: 5-minute collection every 5 min '
                           f'in session (holdings+watchlist+funnel, limit={pool.limit}).',
@@ -179,6 +187,11 @@ def main() -> None:
                     register_vpa_scan(scheduler, scanner)
                     print('VPA scan jobs enabled: daily 20:00-23:59 and 60-minute '
                           '15:00-23:59 every 30 min after the matching collection.', flush=True)
+                if dragon_on and dragon is not None:
+                    register_dragon_scan(scheduler, dragon)
+                    print('Dragon scan job enabled: weekdays 18:15/18:45-23:45 every 30 min '
+                          'after market collection; skips when as_of already completed.',
+                          flush=True)
                 if trend_on:
                     register_trend_scores(scheduler, trend_service)
                     print('Trend ranking job enabled: 18:00-23:59 every 30 min after '

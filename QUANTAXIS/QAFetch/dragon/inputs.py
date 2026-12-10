@@ -13,6 +13,10 @@ from typing import Any, Iterable, Optional, Sequence
 from QUANTAXIS.QAData.dragon.bars import Bar, market_of, normalize_security_id, split_security_id
 from QUANTAXIS.QAIndicator.dragon.limits import st_name
 
+
+class FirstDateQueryError(RuntimeError):
+    """上市日查询失败；调用方必须显式降级或失败，不能把缺失当作无记录。"""
+
 __all__ = ["BoardUniverse", "DragonInputSource"]
 
 
@@ -41,7 +45,7 @@ class BoardUniverse:
 
 
 class DragonInputSource:
-    def __init__(self, database: Any, *, environment: str = "dev",
+    def __init__(self, database: Any, *, environment: str,
                  timeout_ms: int = 20_000):
         if not isinstance(environment, str) or not environment.strip():
             raise ValueError("environment 必须显式提供")
@@ -172,31 +176,49 @@ class DragonInputSource:
                   *, adjust: str = "raw") -> tuple[dict[str, list[Bar]], dict[str, Any]]:
         collection = "stock_day_qfq" if adjust == "qfq" else "stock_day"
         ids = sorted({normalize_security_id(value) for value in security_ids})
+        # 索引前缀：stock_day(market,code,date)；stock_day_qfq(snapshot_id,market,code,date)。
+        # 后者必须先按证券取 canonical snapshot，否则 2400 万行会退化为全表扫描。
+        snapshot_of: dict[str, str] = {}
+        missing_snapshot: list[str] = []
+        if adjust == "qfq":
+            snapshot_of = self._canonical_snapshots(ids)
+            missing_snapshot = [sid for sid in ids if sid not in snapshot_of]
         bars_by_sid: dict[str, list[Bar]] = {}
-        chunks = [ids[index:index + 200] for index in range(0, len(ids), 200)]
-        for chunk in chunks:
-            clauses: list[dict[str, Any]] = []
-            for security_id in chunk:
-                market, code = split_security_id(security_id)
-                clauses.append({"security_id": security_id})
-                clauses.append({"market": market, "code": code})
-            rows = self._find(
-                collection, {"$and": [{"date": {"$gte": start, "$lte": end}},
-                                      {"$or": clauses}]},
-                {"_id": 0, "market": 1, "code": 1, "security_id": 1, "date": 1,
-                 "open": 1, "high": 1, "low": 1, "close": 1, "vol": 1, "amount": 1},
-                sort=[("date", 1)])
-            for row in rows:
-                market = str(row.get("market") or "")
-                code = str(row.get("code") or "")
-                security_id = str(row.get("security_id") or f"{market}:{code}")
-                bar = Bar.from_doc(row)
-                if bar is not None:
-                    try:
-                        security_id = normalize_security_id(security_id)
-                    except ValueError:
-                        continue
-                    bars_by_sid.setdefault(security_id, []).append(bar)
+        groups: dict[str | None, list[str]] = {}
+        for security_id in ids:
+            if adjust == "qfq":
+                if security_id not in snapshot_of:
+                    continue
+                groups.setdefault(snapshot_of[security_id], []).append(security_id)
+            else:
+                groups.setdefault(None, []).append(security_id)
+        for snapshot_id, group_ids in groups.items():
+            for index in range(0, len(group_ids), 200):
+                chunk = group_ids[index:index + 200]
+                clauses = []
+                for security_id in chunk:
+                    market, code = split_security_id(security_id)
+                    clauses.append({"market": market, "code": code})
+                query: dict[str, Any] = {"$and": [{"date": {"$gte": start, "$lte": end}},
+                                                  {"$or": clauses}]}
+                if snapshot_id is not None:
+                    query["snapshot_id"] = snapshot_id
+                rows = self._find(
+                    collection, query,
+                    {"_id": 0, "market": 1, "code": 1, "security_id": 1, "date": 1,
+                     "open": 1, "high": 1, "low": 1, "close": 1, "vol": 1, "amount": 1},
+                    sort=[("date", 1)])
+                for row in rows:
+                    market = str(row.get("market") or "")
+                    code = str(row.get("code") or "")
+                    security_id = str(row.get("security_id") or f"{market}:{code}")
+                    bar = Bar.from_doc(row)
+                    if bar is not None:
+                        try:
+                            security_id = normalize_security_id(security_id)
+                        except ValueError:
+                            continue
+                        bars_by_sid.setdefault(security_id, []).append(bar)
         for values in bars_by_sid.values():
             values.sort(key=lambda item: item.date)
         all_dates = [bar.date for values in bars_by_sid.values() for bar in values]
@@ -211,7 +233,26 @@ class DragonInputSource:
             "start": start,
             "end": end,
         }
+        if adjust == "qfq":
+            coverage["snapshot_missing"] = len(missing_snapshot)
+            coverage["snapshots"] = len(groups)
         return bars_by_sid, coverage
+
+    def _canonical_snapshots(self, security_ids: list[str]) -> dict[str, str]:
+        """Map security_id → canonical QFQ snapshot_id (indexed security_id lookup)."""
+        mapping: dict[str, str] = {}
+        for index in range(0, len(security_ids), 500):
+            chunk = security_ids[index:index + 500]
+            rows = self._find(
+                "stock_day_qfq_canonical",
+                {"environment": self.environment, "status": "completed",
+                 "security_id": {"$in": chunk}},
+                {"_id": 0, "security_id": 1, "snapshot_id": 1})
+            for row in rows:
+                sid, snapshot = row.get("security_id"), row.get("snapshot_id")
+                if sid and snapshot:
+                    mapping[str(sid)] = str(snapshot)
+        return mapping
 
     # ------------------------------------------------------------------ extra reads
     def load_xdxr_dates(self, security_ids: Iterable[str], start: str,
@@ -220,54 +261,43 @@ class DragonInputSource:
         if self._count("stock_xdxr") == 0:
             return set(), "unavailable"
         ids = sorted({normalize_security_id(value) for value in security_ids})
-        code_to_sid = {split_security_id(value)[1]: value for value in ids}
+        # 按 security_id 查询：stock_xdxr 只有 (security_id, event_id) 索引，
+        # 按 code 过滤会退化成 19 万行全表扫描并超时。
         rows = self._find(
             "stock_xdxr",
-            {"code": {"$in": list(code_to_sid)},
+            {"security_id": {"$in": ids},
              "category": {"$in": ["1", 1]},
              "date": {"$gte": start, "$lte": end}},
-            {"_id": 0, "code": 1, "date": 1})
+            {"_id": 0, "security_id": 1, "date": 1})
         result: set[tuple[str, str]] = set()
         for row in rows:
-            code = str(row.get("code") or "").zfill(6)
-            security_id = code_to_sid.get(code)
+            security_id = row.get("security_id")
             day = str(row.get("date") or "")[:10]
             if security_id and day:
-                result.add((security_id, day))
+                result.add((str(security_id), day))
         return result, ("available" if rows else "empty")
 
     def first_dates(self, security_ids: Iterable[str]) -> dict[str, str]:
-        """First collected bar date per security (bounded aggregation)."""
+        """First collected bar date per security via the (market, code, date) index.
+
+        每个证券一次索引 seek（日期列直接来自索引键），比 $or 聚合稳定：
+        后者在 800 万行上会因分支过多退化为超时。缺少任何日线的证券不出现在结果里，
+        由调用方按缺失处理，不能当成“今天上市”。
+        """
         ids = sorted({normalize_security_id(value) for value in security_ids})
         result: dict[str, str] = {}
-        chunks = [ids[index:index + 500] for index in range(0, len(ids), 500)]
-        for chunk in chunks:
-            clauses: list[dict[str, Any]] = []
-            for security_id in chunk:
-                market, code = split_security_id(security_id)
-                clauses.append({"security_id": security_id})
-                clauses.append({"market": market, "code": code})
-            pipeline = [
-                {"$match": {"$or": clauses}},
-                {"$project": {
-                    "sid": {"$ifNull": ["$security_id",
-                                        {"$concat": ["$market", ":", "$code"]}]},
-                    "date": 1,
-                }},
-                {"$group": {"_id": "$sid", "first": {"$min": "$date"}}},
-            ]
+        for security_id in ids:
+            market, code = split_security_id(security_id)
             try:
-                rows = list(self.db.stock_day.aggregate(pipeline, maxTimeMS=self.timeout_ms))
-            except Exception:
-                continue
-            for row in rows:
-                sid = row.get("_id")
-                first = row.get("first")
-                if sid and first:
-                    try:
-                        result[normalize_security_id(str(sid))] = str(first)[:10]
-                    except ValueError:
-                        continue
+                row = self.db.stock_day.find_one(
+                    {"market": market, "code": code}, {"date": 1},
+                    sort=[("date", 1)], max_time_ms=self.timeout_ms)
+            except Exception as exc:
+                raise FirstDateQueryError(
+                    f'stock_day 上市日查询失败（{security_id}）: {type(exc).__name__}: {exc}'
+                ) from exc
+            if row and row.get("date"):
+                result[security_id] = str(row["date"])[:10]
         return result
 
     def amount_history(self, as_of: str, days: int = 250) -> list[float]:

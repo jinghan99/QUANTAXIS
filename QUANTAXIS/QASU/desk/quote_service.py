@@ -18,6 +18,7 @@ LOGGER = logging.getLogger(__name__)
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 
 DEFAULT_TTL = 3.0
+MAX_CACHE = 500
 MAX_SECURITIES = 50
 #: 大盘指数：与行情中心的口径一致（上证/深证/创业板/科创50/北证50）。
 INDEX_SECURITIES = {
@@ -53,20 +54,22 @@ class QuoteService:
         return 'closed'
 
     def _cached(self, security_id: str) -> dict | None:
-        entry = self._cache.get(security_id)
+        with self._lock:
+            entry = self._cache.get(security_id)
         if entry is None:
             return None
         stamp, item = entry
-        return item if self._clock() - stamp <= self.ttl else None
+        return dict(item) if self._clock() - stamp <= self.ttl else None
 
     def _store(self, items: Iterable[dict]) -> None:
         now = self._clock()
         with self._lock:
             for item in items:
-                self._cache[item['security_id']] = (now, item)
-            # 只保留最近 500 个条目，避免进程内无限增长
-            if len(self._cache) > 500:
-                for key in list(self._cache)[:100]:
+                self._cache[item['security_id']] = (now, dict(item))
+            if len(self._cache) > MAX_CACHE:
+                # 淘汰最久未写入的条目，保留最近 MAX_CACHE - 100 个
+                excess = len(self._cache) - (MAX_CACHE - 100)
+                for key in sorted(self._cache, key=lambda k: self._cache[k][0])[:excess]:
                     self._cache.pop(key, None)
 
     # --------------------------------------------------------------------- main
@@ -111,8 +114,10 @@ class QuoteService:
             hits.extend(fetched)
 
         order = {f'{market}:{code}': position for position, (market, code) in enumerate(wanted)}
-        items = sorted((item for item in hits if item['security_id'] in order),
+        items = sorted((dict(item) for item in hits if item['security_id'] in order),
                        key=lambda item: order[item['security_id']])
+        returned = {item['security_id'] for item in items}
+        not_returned = [sid for sid in order if sid not in returned]
         index_ids = {f'{market}:{code}' for market, code in INDEX_SECURITIES.values()}
         labels = {f'{market}:{code}': INDEX_LABELS[key]
                   for key, (market, code) in INDEX_SECURITIES.items()}
@@ -120,13 +125,35 @@ class QuoteService:
             item['kind'] = 'index' if item['security_id'] in index_ids else 'stock'
             if item['security_id'] in labels:
                 item['name'] = labels[item['security_id']]
+            # 0 价表示尚无成交（停牌、未开盘），不能当作真实价格或 -100% 涨跌
+            item['no_trade'] = not item['price'] > 0
+            if item['no_trade']:
+                item['price'] = None
+                item['change_pct'] = None
+        no_trade = [item['security_id'] for item in items if item['no_trade']]
         now = datetime.now(SHANGHAI)
+        session = self.session_state(now)
+        reasons = []
+        if not_returned:
+            reasons.append(f'{len(not_returned)} 只证券未返回报价')
+        if no_trade:
+            reasons.append(f'{len(no_trade)} 只证券尚无成交')
+        if not_returned or no_trade:
+            status = 'partial'
+        elif session != 'open':
+            status = 'degraded'
+            reasons.append('非交易时段，价格为最近成交快照')
+        else:
+            status = 'available'
         return {
-            'status': 'available',
+            'status': status,
+            'reason': '；'.join(reasons) or None,
             'as_of': now.isoformat(),
-            'session': self.session_state(now),
+            'session': session,
             'source': 'TDX',
-            'delayed': False,
+            'delayed': session != 'open',
+            'not_returned': not_returned,
+            'no_trade': no_trade,
             'cache': 'miss' if missing else 'hit',
             'ttl_seconds': self.ttl,
             'items': items,

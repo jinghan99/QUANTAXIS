@@ -47,7 +47,7 @@ class SecurityProfileTests(unittest.TestCase):
             'security_id': 'SH:600001', 'active': True, 'board_type': 'industry',
             'board_name': '货币金融服务', 'as_of_date': date.today().isoformat(),
             'source': 'sina'})
-        self.repository = MarketRepository(database)
+        self.repository = MarketRepository(database, environment='dev')
 
     def test_profile_composes_collected_fields(self):
         payload = self.repository.security_profile('SH:600001')

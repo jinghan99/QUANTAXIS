@@ -46,9 +46,12 @@ def price(value) -> Decimal:
 
 
 class AccountRepository:
-    def __init__(self, database, realtime_database):
+    def __init__(self, database, realtime_database, *, environment: str):
+        if not isinstance(environment, str) or not environment.strip():
+            raise ValueError('explicit account environment required')
         self.database = database
         self.realtime_database = realtime_database
+        self.environment = environment.strip()
 
     def _collection(self, model):
         if model == 'backtest':
@@ -129,7 +132,7 @@ class AccountRepository:
             'trading_day': self._today(),
             'status': 200,
             'source': 'desk_manual',
-            'environment': 'dev',
+            'environment': self.environment,
             'created_at': now,
             'updated_at': now,
             'manual_cash': float(cash),
@@ -183,7 +186,7 @@ class AccountRepository:
         doc.update({
             'accounts': accounts, 'positions': positions, 'manual_cash': float(cash),
             'trading_day': self._today(), 'updated_at': self._now(),
-            'source': doc.get('source', 'desk_manual'), 'environment': 'dev',
+            'source': doc.get('source', 'desk_manual'), 'environment': self.environment,
         })
         if model == 'backtest':
             collection.update_one(
@@ -197,7 +200,7 @@ class AccountRepository:
         document = {
             'account_cookie': cookie, 'model': model, 'kind': kind,
             'amount': float(amount), 'balance_after': float(balance),
-            'note': note, 'environment': 'dev', 'trading_day': self._today(),
+            'note': note, 'environment': self.environment, 'trading_day': self._today(),
             'created_at': self._now(),
         }
         document.update(extra)
@@ -383,7 +386,7 @@ class AccountRepository:
             'model': 'BACKTEST' if model == 'backtest' else 'REALTIME',
             'portfolio': portfolio.strip(), 'broker_name': 'QAPaperTrading',
             'trading_day': self._today(), 'status': 200, 'source': 'desk_import',
-            'environment': 'dev',
+            'environment': self.environment,
             'created_at': (existing or {}).get('created_at', now), 'updated_at': now,
             'manual_cash': float(cash_amount), 'accounts': accounts,
             'positions': built, 'trades': {}, 'orders': {}, 'event': {},

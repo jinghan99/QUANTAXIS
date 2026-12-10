@@ -28,6 +28,7 @@ import sys
 import tornado
 from QUANTAXIS import __version__
 from QUANTAXIS.QAUtil.QASetting import QASETTING
+from QUANTAXIS.QAUtil.runtime_env import current_environment
 from QUANTAXIS.QAWebServer.basehandles import QABaseHandler
 from QUANTAXIS.QAWebServer.commandhandler import (CommandHandler,
                                                   CommandHandlerWS,
@@ -75,7 +76,7 @@ class Readiness(QABaseHandler):
                       for name in ('stock_day', 'stock_min', 'index_day', 'history')}
             self.write({
                 'status': 'ready',
-                'environment': os.getenv('QUANTAXIS_ENV', 'dev'),
+                'environment': current_environment(),
                 'debug': self.application.settings.get('debug', False),
                 'autoreload': self.application.settings.get('autoreload', False),
                 'mongodb_server': list(client.address),
@@ -138,7 +139,7 @@ def main(job_setup=None):
 
 
 def start_server(handlers, address='0.0.0.0', port=18089):
-    development = os.getenv('QUANTAXIS_ENV', 'dev') != 'prod'
+    development = current_environment() != 'prod'
     autoreload_setting = os.getenv('QUANTAXIS_AUTORELOAD', '0').strip().lower()
     autoreload = development and autoreload_setting not in ('0', 'false', 'no', 'off')
     apps = Application(

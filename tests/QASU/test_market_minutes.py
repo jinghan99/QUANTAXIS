@@ -68,7 +68,7 @@ class MinuteBarsTests(unittest.TestCase):
     def build(self, rows):
         collection = _Collection(rows)
         database = types.SimpleNamespace(stock_min=collection)
-        return repository.MarketRepository(database), collection
+        return repository.MarketRepository(database, environment='dev'), collection
 
     def test_returns_ascending_datetime_bars(self):
         rows = [minute_bar('2026-12-08 14:00', 11.0),
