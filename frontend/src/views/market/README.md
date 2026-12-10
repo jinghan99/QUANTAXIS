@@ -13,6 +13,8 @@
 | 页面 | 路由 | 数据接口 |
 | --- | --- | --- |
 | 行情中心 | `#/market` | `GET /desk/market-overview` |
+| 板块行情 | `#/market/boards` | `GET /desk/boards` |
+| 板块详情 | `#/market/boards/:boardCode?date=` | `GET /desk/board-members` |
 | K 线详情 | `#/market/kline?security=SH:600000` | `GET /desk/kline`、`GET /desk/positions/operations`、`GET /strategies/funnel/api/stocks/{security}/signals`、`POST /vpa/api/chart`、`GET /chan/chart` |
 
 `SecurityTag`、驾驶舱和漏斗中的证券链接统一指向 `/market/kline`。该组件悬停时调用 `GET /desk/security-profile` 展示证券简介（名称、市场、已采集行业、最新收盘/涨跌幅、前复权覆盖、清单来源）；缺失项显示“未采集”，接口失败显示“简介不可用”，不伪造数据。
@@ -26,6 +28,24 @@
 - 大盘评级：上涨占比、涨跌幅中位数、涨跌停差共同计算，范围 1–10。
 - 证券简介：`/desk/security-profile` 只读聚合 `stock_list`、`stock_day`、`stock_day_qfq_canonical` 与 `funnel_board_memberships`；悬停时按证券缓存一次，不重复请求，也不会调用外部行情源。
 - 前复权快照不足（少于 20 根或接口不可用）时，K 线与驾驶舱快照会**显式**切换为不复权日线，并同时展示原前复权快照覆盖区间、不复权实际日期范围和根数；不静默把不复权数据标成前复权。补齐前复权历史仍需运行采集任务。
+
+## 板块行情
+
+- 入口：`#/market/boards`（列表）与 `#/market/boards/:boardCode?date=`（详情），左导航“板块行情”。
+- 接口：`GET /desk/boards`（`board_type=all|industry|concept`、`as_of_date`、`query`、`sort=net_inflow|pct_change|amount|score|members|name`、`order`、`limit`、`offset`、`has_flow=1`、`has_members=1`）与 `GET /desk/board-members`（`board_id` 或 `board_code`、`as_of_date`、`query`、`limit`、`offset`、`sort=code|change_pct|close|amount`、`order`）。
+- URL 状态：列表页把类型、快照日、搜索、排序、分页、两个过滤开关写入 query（`type/date/q/sort/order/page/flow/members`），刷新、分享和前进/后退可恢复；详情页把快照日写入 `date`。
+- 数据：只读 `funnel_board_definitions` / `funnel_board_memberships` / `board_flow_snapshots` / `trading_calendar_days`，默认最新已完成采集日，可切换近 30 个快照日。
+- 口径：默认按主力净流入降序排行（评分被公式封顶在 25–75，会产生并列，不用于主排序）；净流入、成交额单位为元，涨跌幅与净流入占比为百分数。
+- 板块成员按 `board_id`/`board_code` 关联（板块名存在历史重名）；成分股使用 `SecurityTag` 展示代码+名称，最新收盘为**不复权** `stock_day`，仅作身份参考，不在本页做复权推断。
+- 成分股支持按代码/收盘/涨跌幅/成交额排序，显示“所属行业”（取该证券当日成分股最少的行业板块）；无行情的证券排在最后，缺失项显示“未采集”或 `—`。
+- 资金流历史：详情页“资金流历史”卡片展示近 30/60/120 个快照的净流入（亿元），附最新/最大/最小/合计与连续净流入；来源在多个快照返回相同值时标记 `repeated` 并**停止画线**，快照不足标记 `unavailable`，均显示原因。
+- 连续净流入：列表新增“连续净流入”列（可排序），从最新快照向前统计正净流入，缺失日中断；来源重复值板块显示 `—`，页脚说明原因。
+- 个股所属板块：行情 K 线页新增“所属板块”卡片，按行业/概念分组展示该证券的板块归属、成员数与净流入，点击进入板块详情；无记录/失败时显式空态或错误。
+- 节点信息：详情页展示板块 ID/代码/类型、成员与资金流快照 run、采集时刻、来源质量、资金流交易日、覆盖率与新鲜度；列表页展示采集时刻、快照 run 信息与新鲜度横幅。
+- 新鲜度：按交易日历判断，交易日 16:30 后仍无当日快照时显示“数据滞后”；选择旧日期显示“历史快照”；交易日历不可用时隐藏提示，不猜测。
+- 缺口：无成员/无资金流的板块保留并显示“未采集”/`—`；新浪不提供 `trade_date` 时以快照日为准；资金流质量 `partial` 在页面顶部提示，不当作交易所主力资金真值。
+- 状态：loading / empty / error 三态显式展示；切换板块类型、排序、快照日或搜索都会重置分页。
+- 测试：`tests/frontend/board-view.test.ts`、`board-detail-view.test.ts`、`board-api.test.ts`、`security-boards-panel.test.ts`；后端见 `tests/test_desk_boards.py`。
 
 ## 策略事件面板
 
@@ -72,7 +92,7 @@ npm --prefix frontend run build
 python -m unittest tests.test_desk_api
 ```
 
-浏览器验收：`#/market`、`#/market/kline?security=SH:600000`、`#/market/kline?security=SZ:300390`（确认漏斗时间轴与 VPA 事件日志位于 K 线下方）。
+浏览器验收：`#/market`、`#/market/kline?security=SH:600000`、`#/market/kline?security=SZ:300390`（确认漏斗时间轴与 VPA 事件日志位于 K 线下方）、`#/market/boards`、`#/market/boards/hangye_ZG87`（确认 URL 状态、节点信息与成分股排序）。
 
 2026-11-11：新增“自热股票”标签和行情中心查看记录写入；`tests/frontend/market-hot.test.ts` 覆盖标签加载与 `POST /vpa/api/views`；Playwright 实测标签列表 7 行、点击后跳转 K 线且 views 接口 200。
 

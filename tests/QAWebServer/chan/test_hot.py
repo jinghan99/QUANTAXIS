@@ -174,3 +174,73 @@ class TestHotScanner(unittest.TestCase):
         sc.get(limit=10)
         _, state = sc.get(limit=10)
         self.assertEqual(state, "miss")
+
+
+class HotHandlerStatusTests(unittest.TestCase):
+    """warming 是中间态，必须用 202 表达，不能作为失败返回 503。"""
+
+    def _call(self, payload, cache_state):
+        import asyncio
+        from unittest import mock
+
+        from QUANTAXIS.QAWebServer import chanhandler
+
+        class _Scanner:
+            def get(self, limit, window, basis):
+                return dict(payload), cache_state
+
+        class _Request:
+            def __init__(self):
+                self.arguments = {}
+
+        handler = chanhandler.ChanHotHandler.__new__(chanhandler.ChanHotHandler)
+        handler.request = _Request()
+        handler.status = None
+        handler.headers = {}
+        handler.body = None
+        handler.set_status = lambda value: setattr(handler, "status", value)
+        handler.set_header = lambda key, value: handler.headers.__setitem__(key, value)
+        handler.write = lambda body: setattr(handler, "body", body)
+        # 直接实例化时没有 tornado 的 request 解析，按默认值返回即可。
+        handler.get_argument = lambda name, default=None: default
+        with mock.patch.object(chanhandler, "HOT_SCANNER", _Scanner()), \
+                mock.patch.object(chanhandler, "HOT_EXECUTOR", None):
+            asyncio.run(handler.get())
+        return handler.status
+
+    def test_warming_is_accepted_not_failed(self):
+        status = self._call({"status": "warming", "meta": {"cache": "warming"}}, "warming")
+        self.assertEqual(status, 202)
+
+    def test_available_is_ok(self):
+        status = self._call({"status": "available", "meta": {"cache": "fresh"}}, "fresh")
+        self.assertEqual(status, 200)
+
+    def test_failed_stays_unavailable(self):
+        status = self._call({"status": "failed", "meta": {"cache": "fresh"}}, "fresh")
+        self.assertEqual(status, 503)
+
+
+class HotScannerTimeoutTests(unittest.TestCase):
+    """冷缓存下成交换手查询超时是可重试中间态，必须返回 warming 而不是失败。"""
+
+    def test_turnover_timeout_degrades_to_warming(self):
+        from pymongo.errors import ExecutionTimeout
+
+        class _TimeoutLoader:
+            def top_by_turnover(self, days, limit):
+                raise ExecutionTimeout("operation exceeded time limit")
+
+            def close(self):
+                pass
+
+        scanner = hot.HotScanner(loader_factory=lambda: _TimeoutLoader())
+        payload, state = scanner.get(limit=10, window=5)
+        self.assertEqual(payload["status"], "warming")
+        self.assertEqual(state, "miss")
+        # 超时结果不得进入缓存，避免把一次慢查询固化成 15 分钟的空榜。
+        self.assertIsNone(scanner._cache.get((10, 5, "bi", hot.ChanParams(zs_basis="bi").params_hash())))
+
+    def test_default_loader_budget_is_not_the_20s_default(self):
+        scanner = hot.HotScanner()
+        self.assertGreaterEqual(scanner._loader_timeout_ms, 60_000)

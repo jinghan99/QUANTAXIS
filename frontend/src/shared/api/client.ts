@@ -48,14 +48,81 @@ export async function remove<T>(path: string, options: RequestOptions = {}): Pro
   return send<T>(path, { method: 'DELETE' }, options)
 }
 
+/**
+ * POST + Server-Sent Events。用于长回答的增量展示；错误统一抛 ApiError。
+ * 约定事件体为 `data: {json}\n\n`，无法解析的事件会被跳过而不是中断整条流。
+ */
+export async function streamJson(
+  path: string,
+  body: unknown,
+  onEvent: (event: unknown) => void,
+  options: RequestOptions = {},
+): Promise<void> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 180000)
+  const abort = () => controller.abort()
+  options.signal?.addEventListener('abort', abort, { once: true })
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+    if (!response.ok) {
+      const text = await response.text()
+      let payload: unknown = null
+      try { payload = text ? JSON.parse(text) : null } catch { payload = text }
+      const detail = payload && typeof payload === 'object'
+        ? (payload as { error?: string }).error
+        : null
+      throw new ApiError(detail || `HTTP ${response.status} ${response.statusText}`.trim(),
+        response.status, payload)
+    }
+    if (!response.body) throw new ApiError('当前浏览器不支持流式响应', 0, null)
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const chunks = buffer.split('\n\n')
+      buffer = chunks.pop() ?? ''
+      for (const chunk of chunks) {
+        const data = chunk.split('\n')
+          .filter(line => line.startsWith('data:'))
+          .map(line => line.slice(5).trim())
+          .join('\n')
+        if (!data) continue
+        try { onEvent(JSON.parse(data)) } catch { /* 跳过无法解析的事件 */ }
+      }
+    }
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new ApiError('请求超时或被取消', 0, null)
+    }
+    throw new ApiError(error instanceof Error ? error.message : String(error), 0, null)
+  } finally {
+    clearTimeout(timer)
+    options.signal?.removeEventListener('abort', abort)
+  }
+}
+
+// 门户可能挂在 /app/<appname>/ 子路径下；API 仍以根路径书写，这里统一补前缀。
+const API_BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
+
 async function send<T>(url: string, init: RequestInit, options: RequestOptions): Promise<T> {
+  const target = url.startsWith('/') ? `${API_BASE}${url}` : url
   const timeoutMs = options.timeoutMs ?? 15000
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   const abort = () => controller.abort()
   options.signal?.addEventListener('abort', abort, { once: true })
   try {
-    const response = await fetch(url, {
+    const response = await fetch(target, {
       ...init,
       headers: { Accept: 'application/json', ...(init.headers as Record<string, string> | undefined) },
       cache: 'no-store',

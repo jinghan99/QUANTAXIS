@@ -1,8 +1,0 @@
-{
-  "environment": "dev",
-  "label": "Windows · 开发环境",
-  "funnel_upstream": "http://127.0.0.1:18089",
-  "vpa_upstream": "http://127.0.0.1:18089",
-  "backend_upstream": "http://127.0.0.1:18089",
-  "chanvpa_upstream": "http://127.0.0.1:18089"
-}

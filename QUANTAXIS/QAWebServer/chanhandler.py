@@ -450,6 +450,11 @@ class ChanHotHandler(QABaseHandler):
             _json(self, 503, {"status": "failed", "error_type": type(exc).__name__})
             return
         payload = {**payload, "meta": {**payload["meta"], "cache": cache_state}}
+        # warming 是"首次计算尚未完成"的中间态，不是失败：用 202 表达已受理，
+        # 让前端展示"计算中"而不是错误（503 仅用于真正失败的扫描）。
+        if payload["status"] == "warming":
+            _json(self, 202, payload)
+            return
         status = 200 if payload["status"] in ("available", "degraded") else 503
         _json(self, status, payload)
 

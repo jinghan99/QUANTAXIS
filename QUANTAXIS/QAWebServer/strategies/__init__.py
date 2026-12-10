@@ -7,6 +7,8 @@ required.
 
 A strategy that fails to mount is reported explicitly and skipped; the backend
 keeps serving the other strategies and the cockpit.
+
+``agent`` 是只读研究助手适配器：复用同一挂载与失败隔离机制，但不产出交易信号。
 """
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ import logging
 
 LOGGER = logging.getLogger(__name__)
 
-STRATEGIES = ('funnel', 'vpa', 'chanvpa')
+STRATEGIES = ('funnel', 'vpa', 'chanvpa', 'dragon', 'agent')
 MOUNTED: dict[str, dict] = {}
 
 

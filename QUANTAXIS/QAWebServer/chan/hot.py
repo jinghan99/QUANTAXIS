@@ -23,6 +23,8 @@ from datetime import date as _date
 from datetime import timedelta
 from typing import Dict, List, Optional, Tuple
 
+from pymongo.errors import PyMongoError
+
 from .cache import DEFAULT_MAX_ENTRIES, BoundedCache
 from ...QAIndicator.chan.engine import ChanEngine
 from ...QAIndicator.chan.params import ChanParams
@@ -36,6 +38,9 @@ MAX_WINDOW = 60
 LOOKBACK_DAYS = 500
 DEFAULT_TTL = 900
 SCHEMA_VERSION = 1
+#: 批量读前复权在冷缓存下会超过 20s；这里给榜单扫描留够预算，
+#: 超时按 warming 返回（Handler 202），不把可重试的慢查询说成失败。
+DEFAULT_LOADER_TIMEOUT_MS = 60_000
 
 
 class HotScanner:
@@ -44,13 +49,16 @@ class HotScanner:
         ttl: int = DEFAULT_TTL,
         max_entries: int = DEFAULT_MAX_ENTRIES,
         lookback_days: int = LOOKBACK_DAYS,
-        loader_factory=DailyBarLoader,
+        loader_factory=None,
         adjust: str = "qfq",
+        loader_timeout_ms: int = DEFAULT_LOADER_TIMEOUT_MS,
     ):
         self.ttl = ttl
         self.lookback_days = lookback_days
         self.adjust = adjust
-        self._loader_factory = loader_factory
+        self._loader_timeout_ms = int(loader_timeout_ms)
+        self._loader_factory = loader_factory or (
+            lambda: DailyBarLoader(timeout_ms=self._loader_timeout_ms))
         self._lock = threading.Lock()
         self._cache = BoundedCache(ttl=ttl, max_entries=max_entries)
         self._inflight: Dict[Tuple, threading.Event] = {}
@@ -112,7 +120,12 @@ class HotScanner:
         universe: List[dict] = []
         as_of: Optional[str] = None
         try:
-            universe = loader.top_by_turnover(days=20, limit=limit)
+            try:
+                universe = loader.top_by_turnover(days=20, limit=limit)
+            except PyMongoError:
+                # 成交额排行查询超时属于可重试的中间态：返回 warming（Handler 202），
+                # 由缓存 TTL 失效前的下一次请求重算，不返回 503 让前端显示错误。
+                return self._warming(limit, window, basis, params)
             if not universe:
                 return self._unavailable("成交额排行无标的（stock_day 是否为空？）", limit, window, basis, params)
             as_of = str(universe[0]["last_date"])

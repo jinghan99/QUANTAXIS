@@ -20,11 +20,12 @@ class PortalConfigTests(unittest.TestCase):
         self.assertNotIn("__DIST_ROOT__", config)
         self.assertIn("listen 127.0.0.1:19090;", config)
         # One backend hosts the strategy adapters; no separate strategy ports.
-        self.assertEqual(config.count("proxy_pass http://127.0.0.1:18089;"), 4)
+        self.assertEqual(config.count("proxy_pass http://127.0.0.1:18089;"), 5)
         self.assertNotIn("18091", config)
         self.assertNotIn("18092", config)
         self.assertIn("location /vpa/api/", config)
         self.assertIn("location /chanvpa/api/", config)
+        self.assertIn("location /dragon/api/", config)
         self.assertIn("proxy_intercept_errors off;", config)
         self.assertIn("proxy_next_upstream off;", config)
         self.assertIn("try_files $uri $uri/ =404;", config)
@@ -56,12 +57,22 @@ class PortalConfigTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
                 parse(value)
 
+    def test_fnos_profile_is_the_only_dev_profile(self):
+        profile = LAUNCHER["load_profile"]("fnos-dev")
+        self.assertEqual(profile["environment"], "dev")
+        self.assertEqual(profile["backend_upstream"], "http://127.0.0.1:18089")
+        self.assertEqual(profile["funnel_upstream"], "http://127.0.0.1:18089")
+        self.assertFalse((ROOT / "deploy/navigation/environments/windows-dev.json").exists())
+        self.assertFalse((ROOT / "deploy/navigation/environments/ubuntu-dev.json").exists())
+
     def test_profiles_and_proxy_contract(self):
         prod = LAUNCHER["load_profile"]("prod")
         public = LAUNCHER["public_configuration"](prod)
         self.assertEqual(public["environment"], "prod")
         self.assertEqual(set(public), {"environment", "label", "strategies"})
+        self.assertEqual(set(public["strategies"]), {"funnel", "vpa", "chanvpa", "dragon"})
         self.assertFalse(public["strategies"]["vpa"]["enabled"])
+        self.assertFalse(public["strategies"]["dragon"]["enabled"])
         self.assertIn("return 503", LAUNCHER["proxy_directive"](None))
         for unsafe in ('http://host:80;return 200', 'http://host:80/path', 'https://host:80'):
             with self.subTest(unsafe=unsafe), self.assertRaises(ValueError):

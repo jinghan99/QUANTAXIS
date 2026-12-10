@@ -103,6 +103,10 @@ PACKAGES = [
     "QUANTAXIS.QASU.funnel",
     "QUANTAXIS.QAStrategy.funnel",
     "QUANTAXIS.QAWebServer.funnel",
+    "QUANTAXIS.QAAgent",
+    "QUANTAXIS.QAAgent.tools",
+    "QUANTAXIS.QASU.agent",
+    "QUANTAXIS.QAWebServer.agent",
 ]
 """
 
@@ -172,6 +176,12 @@ setup(
             'polars>=0.20.0,<0.22.0',  # 高性能数据处理
             'orjson>=3.10.0',  # 快速JSON序列化
             'msgpack>=1.1.0',  # MessagePack序列化
+        ],
+        'agent': [
+            'langgraph==1.2.25',
+            'langchain-core==1.9.0',
+            'langchain-openai==1.8.6',
+            'pydantic==2.14.4',
         ],
         'full': [
             'qars3>=0.0.45',

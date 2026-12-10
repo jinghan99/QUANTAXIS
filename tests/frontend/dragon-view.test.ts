@@ -1,0 +1,76 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import ElementPlus from 'element-plus'
+import DragonView from '../../frontend/src/views/strategies/dragon/DragonView.vue'
+
+const api = vi.hoisted(() => ({
+  getDefaults: vi.fn(),
+  submitScan: vi.fn(),
+  getRun: vi.fn(),
+  getCandidates: vi.fn(),
+  getInsight: vi.fn(),
+}))
+vi.mock('../../frontend/src/api/strategies/dragon', () => api)
+
+const run = {
+  run_id: 'r1', status: 'completed', phase: 'finished', as_of: '2026-01-30',
+  candidate_count: 1, event_count: 1, filtered_count: 0,
+  regime_label: '进攻', regime_state: 'offense',
+  board_basis: 'funnel_board_memberships', board_pit: true,
+  diagnostics: [], pit_warnings: [],
+}
+
+const candidate = {
+  security_id: 'SH:600000', name: '甲', board_name: '板块一',
+  score: 0.9, rank: 1, stage: 'leader',
+  metrics: { ret: 0.1, consec_limit: 1, amount: 100000000, close: 11 },
+  top_risk: { risk_score: 0.1, status: 'available' },
+  second_wave: { state: 'none', status: 'available' },
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  api.getDefaults.mockResolvedValue({
+    status: 'available', strategy_id: 'dragon', as_of: '2026-01-30',
+    parameters: {}, parameters_hash: 'abc', coverage: {},
+    unavailable: [], methodology: [],
+  })
+  api.submitScan.mockResolvedValue({ status: 'queued', run_id: 'r1', run: { ...run, status: 'queued' } })
+  api.getRun.mockResolvedValue({ status: 'completed', run })
+  api.getCandidates.mockResolvedValue({
+    status: 'completed', run, items: [candidate], events: [], filtered: [],
+  })
+  api.getInsight.mockResolvedValue({ signal_basis: 'dragon_events' })
+})
+
+describe('DragonView', () => {
+  it('loads defaults, runs a scan and renders candidates', async () => {
+    vi.useFakeTimers()
+    try {
+      const wrapper = mount(DragonView, {
+        global: {
+          plugins: [ElementPlus],
+          stubs: { SecurityTag: true, DragonInsightPanels: true },
+        },
+      })
+      await flushPromises()
+      expect(wrapper.text()).toContain('龙头战法')
+      expect(wrapper.text()).toContain('2026-01-30')
+
+      const scan = wrapper.findAll('button').find(button => button.text().includes('开始扫描'))
+      expect(scan).toBeTruthy()
+      await scan!.trigger('click')
+      await flushPromises()
+      expect(api.submitScan).toHaveBeenCalled()
+
+      await vi.advanceTimersByTimeAsync(1500)
+      await flushPromises()
+      expect(api.getRun).toHaveBeenCalledWith('r1')
+      expect(api.getCandidates).toHaveBeenCalledWith('r1')
+      expect(wrapper.text()).toContain('SH:600000')
+      expect(wrapper.text()).toContain('龙头')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

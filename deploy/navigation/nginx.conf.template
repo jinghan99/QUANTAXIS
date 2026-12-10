@@ -35,6 +35,9 @@ http {
         location /chanvpa/api/ {
             __BACKEND_PROXY__
         }
+        location /dragon/api/ {
+            __BACKEND_PROXY__
+        }
         location ~ ^/(desk/|data/collection|data/calendar|scheduler/|readiness$|qifi$|qifis$|qifirealtime$) {
             __BACKEND_PROXY__
         }

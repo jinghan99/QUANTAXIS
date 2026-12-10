@@ -4,5 +4,6 @@
   "funnel_upstream": null,
   "vpa_upstream": null,
   "backend_upstream": "http://backend:18089",
-  "chanvpa_upstream": null
+  "chanvpa_upstream": null,
+  "dragon_upstream": null
 }

@@ -72,19 +72,23 @@ class DailyVpaScanner:
         if timeframe not in TIMEFRAMES:
             raise ValueError("timeframe must be day or 60min")
         if timeframe == "60min":
-            minimum = int(self.parameters.minimum_bars)
-            counts = list(self.db.stock_min.aggregate([
-                {"$match": {"type": "60min"}},
-                {"$group": {"_id": "$security_id", "count": {"$sum": 1}}},
-                {"$match": {"count": {"$gte": minimum}}},
-                {"$limit": self.maximum_securities},
-            ], maxTimeMS=30000))
-            identities = {row["_id"] for row in counts}
+            # 60 分钟候选集来自 canonical 日线快照（约 5.6k 条、走索引），不再对
+            # 109 万条分钟线做全量 $group：冷缓存下该聚合会超过 maxTimeMS，
+            # 整次扫描在写入运行回执之前就中断。没有分钟线或分钟线不足的证券
+            # 由单证券读取返回 unavailable/partial，计数如实计入回执。
+            canonical = self.db.stock_day_qfq_canonical.find(
+                {"environment": "dev", "status": "completed"},
+                {"_id": 0, "security_id": 1}, max_time_ms=30000)
+            identities = {row["security_id"] for row in canonical}
+            if not identities:
+                identities = {row["security_id"] for row in self.db.stock_list.find(
+                    {"market": {"$in": ["SH", "SZ", "BJ"]}},
+                    {"_id": 0, "security_id": 1}, max_time_ms=30000)}
             rows = list(self.db.stock_list.find(
                 {"security_id": {"$in": sorted(identities)}},
                 {"_id": 0, "security_id": 1, "name": 1}, max_time_ms=30000
             ).sort([("market", 1), ("code", 1)]))
-            return rows
+            return rows[:self.maximum_securities]
         canonical = {row["security_id"] for row in self.db.stock_day_qfq_canonical.find(
             {"environment": "dev", "status": "completed"}, {"_id": 0, "security_id": 1},
             max_time_ms=30000)}
@@ -121,21 +125,51 @@ class DailyVpaScanner:
         future = self._executor.submit(self.run, as_of_date=as_of_date,
                                        securities=securities, limit=limit,
                                        run_id=run_id, timeframe=timeframe)
-        future.add_done_callback(self._log_failure)
+        future.add_done_callback(
+            lambda done: self._log_failure(done, run_id, as_of_date, timeframe))
         return run_id
 
-    @staticmethod
-    def _log_failure(future) -> None:
+    def _log_failure(self, future, run_id: str, as_of_date: str | None,
+                     timeframe: str) -> None:
+        """Queued scan 失败时必须留下终态回执，否则接口已返回的 run_id 查不到。"""
         try:
             future.result()
-        except Exception:
+            return
+        except Exception as exc:  # noqa: BLE001 - 记录原始异常后落库
             LOGGER.exception("queued VPA scan failed")
+            self._record_failed_run(run_id, as_of_date, timeframe, exc)
+
+    def _record_failed_run(self, run_id: str, as_of_date: str | None,
+                           timeframe: str, exc: BaseException) -> None:
+        try:
+            if self.repository.get_run(run_id) is not None:
+                return
+            self.repository.start_run(run_id, as_of_date or "", 0, timeframe=timeframe)
+            self.repository.finish_run(
+                run_id, "failed", processed=0, succeeded=0, failed=0,
+                unavailable=0, skipped=0, as_of_date=as_of_date,
+                reasons=[f"{type(exc).__name__}: {exc}"])
+        except Exception:
+            LOGGER.exception("could not persist failed VPA run %s", run_id)
 
     def close(self) -> None:
         self._cancel.set()
         self._executor.shutdown(wait=False, cancel_futures=True)
 
     # -------------------------------------------------------------------- scan
+    @staticmethod
+    def _run_status(cancelled: bool, counters: dict[str, int]) -> str:
+        """运行终态：只有全部可算且无失败才算 completed。
+
+        ``unavailable`` 表示输入不可用（例如当日复权因子尚未落库），属于降级而不是
+        成功；只要存在 unavailable 或 failed，运行必须标记为 partial。
+        """
+        if cancelled:
+            return "cancelled"
+        if counters.get("failed") or counters.get("unavailable"):
+            return "partial"
+        return "completed"
+
     def run(self, *, as_of_date: str | None = None, securities: list[str] | None = None,
             limit: int | None = None, run_id: str | None = None,
             timeframe: str = "day") -> dict[str, Any]:
@@ -205,8 +239,7 @@ class DailyVpaScanner:
                             current_security=receipt.get("security_id"),
                             progress=round(index / len(futures), 6) if futures else 1.0)
             cancelled = self._cancel.is_set()
-            status = ("cancelled" if cancelled else
-                      "partial" if counters["failed"] else "completed")
+            status = self._run_status(cancelled, counters)
             self.repository.finish_run(
                 run_id, status, processed=len(futures), **counters,
                 elapsed_seconds=round(monotonic() - started, 3),
@@ -315,8 +348,15 @@ class DailyVpaScanner:
             return {"status": "skipped", "security_id": security_id, "reason": "cancelled"}
         try:
             loaded = self.inputs.load_intraday(security_id, start, as_of)
+            raw_bars = loaded["raw_bars"]
+            # 保留原“分钟线不足 minimum_bars 不参与分析”的口径，但改为单证券判断，
+            # 不再对全库分钟线做聚合。
+            minimum = int(getattr(self.parameters, "minimum_bars", 0) or 0)
+            if len(raw_bars) < minimum:
+                raise InputUnavailable(
+                    f"only {len(raw_bars)} intraday bars, minimum_bars={minimum}")
             prepare = component("QAData", "intraday").prepare_intraday_bars
-            bars = prepare(loaded["raw_bars"], security_id=security_id,
+            bars = prepare(raw_bars, security_id=security_id,
                            parameters=self.parameters,
                            as_of_datetime=datetime.now(SHANGHAI))
             day = date.fromisoformat(loaded["effective_end"])

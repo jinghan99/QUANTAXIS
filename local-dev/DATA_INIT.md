@@ -4,7 +4,7 @@
 
 ## 进入命令行
 
-依赖安装及 `configure_windows.py` 配置完成后，在 PyCharm Terminal / Anaconda Prompt 执行：
+依赖安装及数据库配置完成后（fnOS 见 `run/README.md` 2.4 节），在仓库根目录执行：
 
 ```powershell
 conda activate quantaxis

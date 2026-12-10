@@ -123,6 +123,8 @@ celerybeat-schedule
 
 # virtualenv
 venv/
+.venv/
+.venv-agent/
 ENV/
 
 # Spyder project settings
@@ -218,3 +220,22 @@ book/
 /.playwright-mcp/
 /frontend/chrome-debug-*/
 /frontend/shot-*.png
+
+# 本地运行与环境产物（禁止提交）
+/.local/
+/.venv*/
+*.pid
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+/frontend/.vite/
+/frontend/coverage/
+*.pem
+*.key
+id_ed25519*
+known_hosts
+/.dsh/

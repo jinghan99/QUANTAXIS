@@ -120,7 +120,9 @@ class SourcePgFunnelInputs:
         candidates = []
         for index, item in enumerate(universe, 1):
             self._ensure_not_cancelled(cancelled)
-            if progress is not None and (index % 100 == 0 or index == len(universe)):
+            # 加载阶段每只证券都要刷心跳：一次 bars 读取在冷缓存下可达数秒，
+            # 100 只一批会让心跳间隔突破看门狗阈值（180s）而被误判为已死。
+            if progress is not None and (index % 10 == 0 or index == len(universe)):
                 progress(index, len(universe))
             qfq = self.reader.bars('market.klines_1d_qfq', item['security_id'], self.as_of_date)
             raw = self.reader.bars('market.klines_1d', item['security_id'], self.as_of_date, limit=10)

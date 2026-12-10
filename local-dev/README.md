@@ -1,3 +1,5 @@
+> **2026-12-10 环境收敛**：Windows/WSL 配置（`manage.ps1`、`configure_windows.py`、`verify_windows.py`、`environment-windows.yml`、`verification-windows.json`、`.run/*.run.xml`、`update-upstream.ps1`）已删除；环境 profile 只保留 `fnos-dev` 与 `prod`。下文出现的 Windows/Ubuntu 命令仅为历史记录，不再可用。
+
 # 当前前端与旧环境退役记录（2026-11-02）
 
 唯一前端工程位于本仓库 `frontend/`，开发 Vite 19091，统一 Nginx 入口 19090。当前命令见 `../run/README.md`。相邻旧社区目录和本机生产快照已移入回收站，旧社区 Windows/WSL 前端以及 WSL prod 服务已经停用。

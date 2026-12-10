@@ -30,6 +30,7 @@ VPA_SCAN_JOB_ID = 'vpa_daily_scan'
 VPA_HOURLY_SCAN_JOB_ID = 'vpa_hourly_scan'
 TREND_SCORES_JOB_ID = 'trend_daily_scores'
 HELD_INTRADAY_JOB_ID = 'held_intraday_bars'
+INTRADAY_POOL_JOB_ID = 'intraday_pool_collection'
 FUNNEL_POSITION_JOB_ID = 'funnel_position_daily'
 SIGNAL_DELIVERY_JOB_ID = 'signal_delivery_evening'
 SIGNAL_DELIVERY_LATE_JOB_ID = 'signal_delivery_late'
@@ -39,7 +40,7 @@ SUPPORTED_PERIODS = ('1min', '5min', '15min', '30min', '60min', 'day', 'week')
 JOB_IDS = (JOB_ID, HOURLY_JOB_ID, WEEKLY_JOB_ID, FUNNEL_BAR_JOB_ID, BOARD_JOB_ID,
            BENCHMARK_JOB_ID, FINANCIAL_JOB_ID, FUNNEL_SCAN_JOB_ID,
            FUNNEL_BACKTEST_JOB_ID, FUNNEL_PIT_JOB_ID,
-           HELD_INTRADAY_JOB_ID, FUNNEL_POSITION_JOB_ID,
+           HELD_INTRADAY_JOB_ID, INTRADAY_POOL_JOB_ID, FUNNEL_POSITION_JOB_ID,
            CALENDAR_JOB_ID, INDEX_JOB_ID, VPA_SCAN_JOB_ID, VPA_HOURLY_SCAN_JOB_ID,
            TREND_SCORES_JOB_ID,
            SIGNAL_DELIVERY_JOB_ID, SIGNAL_DELIVERY_LATE_JOB_ID)
@@ -48,6 +49,7 @@ _FUNNEL_BAR_MANAGER = None
 _FUNNEL_SCAN_MANAGER = None
 _PAPER_SERVICE = None
 _VPA_SCANNER = None
+_INTRADAY_POOL = None
 _TREND_SERVICE = None
 _SIGNAL_SERVICE = None
 
@@ -56,6 +58,12 @@ def attach_manager(manager):
     """Bind the process-local manager used by the persisted bar job entry point."""
     global _MANAGER
     _MANAGER = manager
+
+
+def attach_intraday_pool(pool):
+    """Bind the bounded intraday pool resolver used by the 5-minute job."""
+    global _INTRADAY_POOL
+    _INTRADAY_POOL = pool
 
 
 def attach_funnel_bar_manager(manager):
@@ -657,9 +665,12 @@ def register_vpa_scan(scheduler, scanner):
     from apscheduler.triggers.cron import CronTrigger
 
     attach_vpa_scanner(scanner)
+    # 60 分钟复权因子来自 canonical 日线快照：funnel_bars_daily 在 16:45 才重建
+    # 当日 QFQ，15:30/16:30 的扫描必然拿到 “daily QFQ factor missing for <as_of>”
+    # 而把全市场记成 unavailable。扫描窗口从 17:00 起，排在重建之后。
     scheduler.add_job(
         submit_hourly_vpa_scan,
-        CronTrigger(day_of_week='mon-fri', hour='15-23', minute='*/30',
+        CronTrigger(day_of_week='mon-fri', hour='17-23', minute='*/30',
                     timezone='Asia/Shanghai'),
         id=VPA_HOURLY_SCAN_JOB_ID, name='VPA 60-minute scan after hourly collection',
         replace_existing=True, coalesce=True, max_instances=1, misfire_grace_time=3600,
@@ -818,3 +829,79 @@ def unregister_daily_collection(scheduler, *, include_calendar: bool = True):
     if removed:
         LOGGER.info('Removed persisted funnel/daily jobs because the flag is off.')
     return removed
+
+
+def _calendar_trading_day(database, environment: str, day: date) -> bool | None:
+    """True/False from the Mongo calendar; None when the calendar cannot answer."""
+    from QUANTAXIS.QAFetch.trading_calendar import CalendarUnavailable, MongoTradingCalendar
+
+    try:
+        return MongoTradingCalendar(database, environment=environment).is_trading_day('SH', day)
+    except CalendarUnavailable:
+        return None
+
+
+def submit_intraday_pool_collection(force: bool = False):
+    """Collect 5-minute bars for the bounded intraday pool during sessions."""
+    manager, pool = _MANAGER, _INTRADAY_POOL
+    if manager is None or pool is None:
+        return {'status': 'unavailable',
+                'reason': 'collection manager or intraday pool not attached'}
+    current = datetime.now(SHANGHAI)
+    clock = current.strftime('%H:%M')
+    if not force:
+        if current.weekday() >= 5:
+            return {'status': 'skipped', 'reason': 'weekend'}
+        in_session = ('09:35' <= clock <= '11:30') or ('13:05' <= clock <= '15:00')
+        if not in_session:
+            return {'status': 'skipped', 'reason': 'outside trading session', 'time': clock}
+        verdict = _calendar_trading_day(pool.database, manager.environment, current.date())
+        if verdict is None:
+            return {'status': 'unavailable', 'reason': 'trading calendar does not cover date',
+                    'date': current.date().isoformat()}
+        if verdict is False:
+            return {'status': 'skipped', 'reason': 'non-trading day',
+                    'date': current.date().isoformat()}
+    resolved = pool.resolve()
+    securities = resolved.get('securities') or []
+    if not securities:
+        return {'status': 'skipped', 'reason': 'empty intraday pool',
+                'counts': resolved.get('counts'), 'errors': resolved.get('errors')}
+    payload = {
+        'start_date': current.date().isoformat(),
+        'end_date': current.date().isoformat(),
+        'mode': 'incremental',
+        'period': '5min',
+        'scope': 'specified',
+        'securities': securities,
+    }
+    from QUANTAXIS.QASU.collection_repository import TaskConflict
+
+    try:
+        task = manager.submit(payload)
+    except TaskConflict as exc:
+        LOGGER.warning('intraday pool collection skipped; another task is active: %s', exc)
+        return {'status': 'skipped', 'reason': str(exc),
+                'counts': resolved.get('counts')}
+    LOGGER.info('intraday pool collection queued task=%s securities=%s truncated=%s',
+                task.get('task_id'), len(securities), resolved.get('truncated'))
+    return {'status': 'queued', 'task_id': task.get('task_id'),
+            'time': clock, 'count': len(securities),
+            'counts': resolved.get('counts'),
+            'truncated': resolved.get('truncated'),
+            'errors': resolved.get('errors')}
+
+
+def register_intraday_pool_collection(scheduler, manager, pool):
+    """Register the weekday 5-minute intraday pool collection (idempotent)."""
+    from apscheduler.triggers.cron import CronTrigger
+
+    attach_manager(manager)
+    attach_intraday_pool(pool)
+    return scheduler.add_job(
+        submit_intraday_pool_collection,
+        CronTrigger(day_of_week='mon-fri', hour='9-11,13-15', minute='*/5',
+                    timezone='Asia/Shanghai'),
+        id=INTRADAY_POOL_JOB_ID, name='intraday watch-pool 5-minute collection',
+        replace_existing=True, coalesce=True, max_instances=1, misfire_grace_time=120,
+    )

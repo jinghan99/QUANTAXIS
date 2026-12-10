@@ -141,7 +141,7 @@ send2trash==2.1.0
 setuptools==84.2.1
 simplejson==4.2.0
 six==1.17.0
-soupsieve==3.0.4
+soupsieve==2.10
 stack-data==0.6.3
 statsmodels==0.14.6
 terminado==0.18.1

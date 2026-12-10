@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import PanelCard from '../../../shared/components/PanelCard.vue'
 import StatCard from '../../../shared/components/StatCard.vue'
 import KlineChart from '../../../shared/components/KlineChart.vue'
+import FunnelAdvicePanel from '../../../components/strategies/funnel/FunnelAdvicePanel.vue'
 import {
   getStockBars, getStockSignals, getStockSnapshot, getStockSummary,
   type FunnelBars, type FunnelSignalRow, type FunnelSnapshot, type FunnelStockSummary,
@@ -189,6 +190,8 @@ onMounted(load)
       <StatCard label="前复权收盘" :value="quote?.qfq_close == null ? '—' : formatNumber(quote.qfq_close, 2)"
                 :hint="`锚点 ${bars?.anchor || '—'}`" />
     </div>
+
+    <FunnelAdvicePanel :security-id="securityId" :run-id="selectedRun" />
 
     <PanelCard title="K 线与策略指标"
                :subtitle="`${bars?.first_date || '—'} → ${bars?.last_date || '—'} · ${chartBars.length} 根`"

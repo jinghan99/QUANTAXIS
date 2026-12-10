@@ -44,11 +44,13 @@ class QA_QIFIMANAGER():
         self.account_cookie = account_cookie
         self.assets = self.get_historyassets()
         self.trade = self.get_historytrade()
-        self.assets_start = self.assets.index[0]
-        self.assets_end = self.assets.index[-1]
+        # 空账户可读：没有历史净值时不要用索引取首末值。
+        self.assets_start = self.assets.index[0] if len(self.assets) else None
+        self.assets_end = self.assets.index[-1] if len(self.assets) else None
         self.benchmark_code = '000300'
-        self.benchmark_assets = self.get_benchmark_assets(
-            self.benchmark_code, self.assets_start, self.assets_end)
+        self.benchmark_assets = (
+            self.get_benchmark_assets(self.benchmark_code, self.assets_start, self.assets_end)
+            if self.assets_start is not None else pd.Series(dtype=float, name=self.benchmark_code))
 
     def __expr__(self):
         return f"{self.account_cookie}- start: {self.assets_start} - end: {self.assets_end}- benchmark: {self.benchmark_code}"
@@ -94,6 +96,8 @@ class QA_QIFIMANAGER():
 
     @property
     def month_assets_profit(self):
+        if self.assets.empty:
+            return pd.Series(dtype=float)
         res = pd.concat([pd.Series(self.assets.iloc[0]),
                          self.month_assets]).diff().dropna()
         res.index = res.index.map(str)
@@ -104,15 +108,19 @@ class QA_QIFIMANAGER():
             {'account_cookie': self.account_cookie}, {'_id': 0, 'accounts': 1, 'trading_day': 1})]
         res = pd.DataFrame(b, columns=['balance', 'trading_day']).dropna()
 
-
-        print(res.trading_day[0])
+        # 空账户（无 history 文档）是正常状态：返回空序列，不索引空 DataFrame。
+        if res.empty:
+            empty = pd.Series(dtype=float, name=self.account_cookie)
+            return empty.loc[start:end]
         res = res[res.trading_day.apply(lambda x: x!='')]
+        if res.empty:
+            empty = pd.Series(dtype=float, name=self.account_cookie)
+            return empty.loc[start:end]
         res = res.assign(datetime=pd.to_datetime(
             res['trading_day']), balance=res.balance.apply(round, 2)).dropna().set_index('datetime').sort_index()
         res = res.balance
         res.name = self.account_cookie
 
-        print(res)
         return res.bfill().ffill().sort_index().loc[start:end]
 
     def get_historytrade(self,):

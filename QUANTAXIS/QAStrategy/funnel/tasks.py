@@ -141,21 +141,23 @@ class FunnelTaskManager:
                 logger.exception('funnel watchdog tick failed')
 
     def _watchdog_tick(self) -> None:
-        self._heartbeat_active()
+        freshly_heartbeated = self._heartbeat_active()
         self._enforce_max_duration()
-        # Do not exclude this instance: a worker can die while the process
-        # survives, and a failed finalize write must not leave the run (and
-        # active_key) stuck forever.  The active run was just heartbeated
-        # above, so only genuinely stale runs expire.
+        # 刚刚心跳成功的活动运行不能被同一次 tick 判死：加载阶段单次进度回调可能
+        # 间隔数十秒，先心跳再过期会形成自我误杀。仍在运行的 worker 每 tick 都会被
+        # 心跳，因此不会因为被排除而漏回收；worker 线程已死时 future.done() 为真，
+        # 心跳停止，stale 过期照常生效。
         self.repository.expire_stale(
-            self.stale_seconds, reason='扫描心跳超时，运行已异常关闭')
+            self.stale_seconds, reason='扫描心跳超时，运行已异常关闭',
+            exclude_run=freshly_heartbeated)
 
-    def _heartbeat_active(self) -> None:
+    def _heartbeat_active(self) -> str | None:
         with self._lock:
             run_id, future = self._active_run, self._futures.get(self._active_run or '')
         if not run_id or future is None or future.done():
-            return
+            return None
         self.repository.heartbeat(run_id, self.instance_id)
+        return run_id
 
     def _enforce_max_duration(self) -> None:
         with self._lock:

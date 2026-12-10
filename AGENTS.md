@@ -60,27 +60,81 @@
 ### 2.2 工程与环境基线
 
 - 源码副本：唯一开发副本为 fnOS NAS `/vol2/1000/fn/workspace/QUANTAXIS`；历史 Ubuntu `/mnt/e/PycharmProjects/QUANTAXIS`（Windows `E:/PycharmProjects/QUANTAXIS`）仅作归档参考，不得修改或作为交付来源。
-- **NAS 环境基线**：系统 Python 3.11.2；Node v24.15.0；pnpm 11.7.0。项目依赖未安装、未建专用 venv；安装依赖、建 venv、运行 import/CLI/服务前按第 0.1 节报告并确认。
-- 历史 WSL 虚拟环境 `/home/jinghan/.venvs/quantaxis`（Python 3.11.17）与 `/home/jinghan/.venvs/stock` 仅作迁移参考，不得作为当前运行入口；历史 Windows Miniconda 环境 `C:/Users/jinghan/miniconda3/envs/quantaxis/python.exe` 同样禁止使用。
-- 后端启动（依赖就绪并获授权后）：`python3 run/start_backend.py --env dev --host 127.0.0.1 --port 18089`；前端启动：`cd frontend && npm run dev`（监听 `0.0.0.0:19091`，本机访问 `127.0.0.1:19091`，Vite 代理到 18089）。依赖未安装时不得宣称已启动。
+- **NAS 环境基线**：系统 Python 3.11.2（仅供系统工具）；项目依赖装在仓库 `.venv`（3.11.2，已含 tornado/pymongo/pandas/apscheduler 等），并行会话另用 `.venv-agent`。Node v24.15.0 位于 `/var/apps/nodejs_v24/target/bin`（**不在默认 PATH**），npm 11.12.1；**pnpm 未安装**。安装依赖、运行 import/CLI/服务前按第 0.1 节报告并确认。
+- 历史 WSL/Windows 解释器与虚拟环境仅作归档参考，禁止作为当前运行入口（不再逐条列具体路径）。
+- 后端启动（实测命令见 2.4）：`.venv/bin/python run/start_backend.py --env dev --host 127.0.0.1 --port 18089 --database-config /vol2/1000/docker/mongodb/client.json`；前端启动：`cd frontend && PATH=/var/apps/nodejs_v24/target/bin:$PATH npm run dev`（监听 `0.0.0.0:19091`，Vite 代理到 18089）。启动后必须以 `/readiness` 为准宣称已启动。
 - 上游核心版本为 `2.1.0.alpha2`。当前技术栈是 QUANTAXIS、Tornado、pandas/NumPy、PyMongo/Motor、QIFI；不是千股千策的 FastAPI/SQLAlchemy/PostgreSQL 工程。
-- 后端入口 `local-dev/run_backend.py`；前端入口 `local-dev/run_frontend.py`；Web 启动脚本 `run/start_backend.py`、`run/start_frontend.py`。`QUANTAXIS/__main__.py` 是交互 CLI，不是 Web 后端入口。
+- 后端唯一入口 `run/start_backend.py`；前端唯一入口 `frontend/`（`npm run dev`）。`local-dev/run_frontend.py` 与 `local-dev/frontend.py` 仅转交 `run/start_portal.py` 的兼容入口；`local-dev/run_backend.py`、`manage.ps1`、`configure_windows.py` 等 Windows/PyCharm 配置已于 2026-12-10 删除。`QUANTAXIS/__main__.py` 是交互 CLI，不是 Web 后端入口。
 - 前端目录：唯一前端工程为仓库 `frontend/`（Vue 3 + TypeScript + Vite + Element Plus，脚本 `npm run dev/build/test`，端口 19091）；不存在外部 `qamazing_community` 工程，不得另建前端工程或修改 `frontend/dist` 打包产物。
 - dev 后端目标 `127.0.0.1:18089`，dev 前端监听 `0.0.0.0:19091`（本机访问 `127.0.0.1:19091`）。
 - prod **将来部署在** `192.168.1.35:18089`，不是本次自动部署目标。端口一致，主机不同；不能未经确认把 prod 拉到本机 NAS 或切换运行方式。
 - 历史 WSL dev/prod 用户服务和本机生产快照仅作历史证据，不得因本次环境收敛启动、重启、迁移或删除；如需处置另行报告。
 - Windows/PyCharm 入口禁止使用；IDE 调试须在 NAS 内使用 NAS 解释器运行本项目，调试器场景仍需单独验证。
-- 数据库连接配置：NAS 上尚未创建 `quantaxis-local/database.json`；连接以实际进程加载的 `MONGODB_URI` 或配置文件为准，创建配置、写入凭据前按第 0.1 节报告。历史 WSL `/home/jinghan/.local/share/quantaxis-local/database.json` 与 Windows 路径仅作参考。
+- 数据库连接配置：实际使用 `/vol2/1000/docker/mongodb/client.json`（`--database-config`）。`run/_bootstrap.load_database_uri` 强制校验 `192.168.1.35:27017`、`authSource=admin` 与用户名口令。**注意**：`QASetting` 在无 `MONGODB_URI` 时会读取 `~/.quantaxis/setting/config.ini`（可能指向 localhost），因此任何独立 CLI 必须先 `configure_backend` 再导入业务模块（`run/collect_funnel_bars.py` 已据此修复）。
 - 所有文本 UTF-8；在 NAS 终端、日志与前端页面核对中文显示和日志字符编码。不得为避免报错修改数据内容。
 - 浏览器功能验收默认使用已配置的 Playwright MCP（NAS headless Chrome，`playwright_*` 工具）。每次编码完成后必须实际打开受影响页面，走通本次改动的用户流程，核对页面文案/DOM、网络请求与响应、console error，并保留截图或快照证据；发现的问题必须修复并重新验收。构建、单元测试、组件测试和纯 HTTP 测试不能替代浏览器功能测试；浏览器 MCP 不可用时必须明确报告阻塞，不得声称已完成浏览器验收。测试涉及会写业务库的操作（如提交分析、扫描、采集）时，仍须遵守第 0.1 节授权与副作用预告。
 
 ### 2.3 fnOS NAS 工作副本（2026-11-30 起）
 
 - 路径与分支：`/vol2/1000/fn/workspace/QUANTAXIS`，基线 `dev`；origin `git@github.com:jinghan99/QUANTAXIS.git`，upstream `https://github.com/yutiansut/QUANTAXIS.git`。
-- 解释器与依赖：系统 Python 3.11.2；项目依赖（`requirements.txt`）未安装，未建专用 venv。安装依赖、建 venv、运行 import/CLI/服务前按第 0.1 节报告并确认（部分模块 import 会写 MongoDB 索引）。
+- 解释器与依赖：仓库 `.venv/bin/python`（3.11.2，`requirements.txt` 已安装）；`.venv-agent` 由并行会话使用，两者不得混用同一进程。运行 import/CLI/服务前按第 0.1 节报告并确认（部分模块 import 会写 MongoDB 索引）。
 - 数据库：`192.168.1.35:27017` 从本机可达（本机即 35），Compose 目录 `/vol2/1000/docker/mongodb`；docker CLI 当前无 socket 权限，不得以容器内操作替代宿主机验证。
-- 前端：`frontend/` 源码随 `dev` 检出，Node v24.15.0、pnpm 11.7.0 可用；构建与浏览器验收按第 8.1、9 节执行。
+- 前端：`frontend/` 源码随 `dev` 检出；Node v24.15.0 需显式加入 PATH（`/var/apps/nodejs_v24/target/bin`），包管理使用 npm（pnpm 未安装）；构建与浏览器验收按第 8.1、9 节执行。
 - 副本边界：NAS 为唯一开发环境；WSL Ubuntu、Windows 副本仅作只读归档，不得并行修改同一批文件，也不得用归档副本的运行结果替代当前 NAS 验证。
+
+### 2.4 实测运行命令（2026-12-09 / 12-10）
+
+以下命令均在 NAS 仓库根目录执行，已实际跑通；命令行中的 `python3` 仅用于读取 JSON 配置，不用于运行项目。
+
+```bash
+cd /vol2/1000/fn/workspace/QUANTAXIS
+export PATH=/var/apps/nodejs_v24/target/bin:$PATH
+
+# 后端 dev（18089）；启动约 60-95 秒，期间 /readiness 返回 000 属正常窗口
+HOME=$PWD/.local/home .venv/bin/python run/start_backend.py --env dev \
+  --host 127.0.0.1 --port 18089 \
+  --database-config /vol2/1000/docker/mongodb/client.json \
+  > .local/logs/backend-dev.log 2>&1 &
+
+# 前端 dev（19091，Vite 代理 18089）；重启前先停旧进程，端口严格
+(cd frontend && nohup npm run dev > ../.local/logs/frontend-dev.log 2>&1 &)
+
+# 日线增量采集（全市场）；HTTP 202 只代表受理，必须轮询任务回执
+curl -X POST http://127.0.0.1:18089/data/collection/tasks \
+  -H 'Content-Type: application/json' \
+  -d '{"start_date":"2026-12-10","end_date":"2026-12-10","mode":"incremental","period":"day","scope":"all","source_mode":"tdx_protocol"}'
+
+# 漏斗输入作业（板块成员/资金、基准、财务）
+for kind in board benchmark financial; do
+  curl -X POST http://127.0.0.1:18089/desk/funnel-jobs \
+    -H 'Content-Type: application/json' -d "{\"kind\":\"$kind\"}"
+done
+
+# 420 日漏斗快照（独立进程）。脚本已先 configure_backend，无需注入 MONGODB_URI。
+.venv/bin/python run/collect_funnel_bars.py \
+  --start-date 2025-10-16 --end-date 2026-12-10 \
+  --database-config /vol2/1000/docker/mongodb/client.json --workers 8
+
+# 预检（ready 必须为 true）→ 触发扫描（as_of 为最新完整交易日）
+curl "http://127.0.0.1:18089/strategies/funnel/api/preflight?as_of_date=2026-12-10"
+curl -X POST http://127.0.0.1:18089/strategies/funnel/api/runs \
+  -H 'Content-Type: application/json' \
+  -d '{"as_of_date":"2026-12-10","target_date":"2026-12-11","budget_yuan":"100000"}'
+
+# 分钟 K 线与实时报价（个股 / 大盘指数，3 秒 TTL）
+curl "http://127.0.0.1:18089/desk/kline?security=SH:600000&freq=60min&start=2026-12-01&end=2026-12-10"
+curl "http://127.0.0.1:18089/desk/quote?indices=sh,sz,cyb,kcb,bj50"
+
+# 验证
+.venv/bin/python -m unittest tests.test_daily_schedule tests.QASU.test_intraday_pool \
+  tests.QASU.test_market_minutes tests.QASU.test_quote_service tests.QAFetch.test_quote_source
+(cd frontend && npm test && npm run build)
+```
+
+- 盘中关注池 5 分钟采集默认开启：`QA_INTRADAY_POOL=0` 关闭，`QA_INTRADAY_POOL_LIMIT` 调上限（默认 50）。
+- 日线 16:10、快照 16:45、漏斗扫描 17:00-23:30、VPA 20:00-23:59 均由进程内调度触发；**后端在窗口期停机则当天不会补跑**，需按上面的命令手工补采。
+- 任何 5xx 先读 `.local/logs/backend-dev.log` 原文，不得用重试掩盖失败。
+- 未调用 `configure_backend` 的独立 CLI 必须先注入 `MONGODB_URI`：`QASetting` 会读 `~/.quantaxis/setting/config.ini`，且导入 `QUANTAXIS` 时 `qifiserver` 会 `from qaenv import mongo_ip`（默认 localhost），二者都会在导入期连错库。
 
 ## 3. 数据库与 35 服务配置
 

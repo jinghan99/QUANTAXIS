@@ -125,7 +125,8 @@ class ScanRepository:
         return bool(outcome.modified_count)
 
     def expire_stale(self, max_age_seconds: int, *, reason: str,
-                     exclude_instance: str | None = None) -> int:
+                     exclude_instance: str | None = None,
+                     exclude_run: str | None = None) -> int:
         """Fail runs without a fresh heartbeat; used by startup recovery and the watchdog."""
         cutoff = (datetime.now(timezone.utc) - timedelta(seconds=int(max_age_seconds))).isoformat()
         criteria: dict[str, Any] = {
@@ -137,6 +138,9 @@ class ScanRepository:
         }
         if exclude_instance:
             criteria['instance_id'] = {'$ne': exclude_instance}
+        if exclude_run:
+            # 看门狗本 tick 刚刷新过心跳的运行不能在同一次 tick 内被判死。
+            criteria['_id'] = {'$ne': exclude_run}
         outcome = self.db.funnel_scan_runs.update_many(criteria, {
             '$set': {'status': 'failed', 'phase': 'failed', 'error_type': 'StaleRun',
                      'error': reason, 'stale_reason': reason,

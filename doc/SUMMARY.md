@@ -88,6 +88,23 @@
 
 ---
 
+# 📚 交易读书笔记
+
+- [导读与来源](booknotes/README.md)
+- [《股市极客思考录》读书笔记](booknotes/01-股市极客思考录-读书笔记.md)
+- [龙头战法量化因子清单](booknotes/02-龙头战法-量化因子清单.md)
+
+---
+
+# 🐉 龙头战法
+
+- [文档索引与状态](dragon/README.md)
+- [因子规格 v1](dragon/01-spec-v1.md)
+- [实现说明](dragon/02-implementation.md)
+- [验收方案](dragon/03-acceptance.md)
+
+---
+
 # 📦 迁移指南
 
 - [2.0 → 2.1 迁移](migration/v2.0-to-v2.1.md)

@@ -147,6 +147,7 @@ class DailyScheduleTests(unittest.TestCase):
         self.addCleanup(setattr, self.module, '_FUNNEL_BAR_MANAGER', None)
         self.addCleanup(setattr, self.module, '_FUNNEL_SCAN_MANAGER', None)
         self.addCleanup(setattr, self.module, '_PAPER_SERVICE', None)
+        self.addCleanup(setattr, self.module, '_INTRADAY_POOL', None)
         self.module._tdx_security_ids = lambda: list(SECURITIES)
 
     def test_window_is_bounded_lookback(self):
@@ -310,6 +311,74 @@ class DailyScheduleTests(unittest.TestCase):
                             for item in manager.payloads))
         self.assertEqual(len(manager.payloads), 3)
 
+    def test_intraday_pool_requires_manager_and_pool(self):
+        self.module._MANAGER = None
+        self.module._INTRADAY_POOL = None
+        self.assertEqual(self.module.submit_intraday_pool_collection()['status'],
+                         'unavailable')
+        self.module._MANAGER = FakeManager()
+        self.assertEqual(self.module.submit_intraday_pool_collection()['status'],
+                         'unavailable')
+
+    def test_intraday_pool_force_submits_5min_for_the_pool(self):
+        class _Pool:
+            def resolve(self):
+                return {'securities': ['SH:600000', 'SZ:000001'],
+                        'counts': {'selected': 2}, 'truncated': False, 'errors': []}
+
+        manager = FakeManager()
+        self.module._MANAGER = manager
+        self.module._INTRADAY_POOL = _Pool()
+        result = self.module.submit_intraday_pool_collection(force=True)
+        self.assertEqual(result['status'], 'queued')
+        payload = manager.payloads[0]
+        self.assertEqual(payload['period'], '5min')
+        self.assertEqual(payload['scope'], 'specified')
+        self.assertEqual(payload['securities'], ['SH:600000', 'SZ:000001'])
+        self.assertEqual(payload['start_date'], payload['end_date'])
+        self.assertEqual(result['count'], 2)
+
+    def test_intraday_pool_conflict_is_skipped(self):
+        class _Pool:
+            def resolve(self):
+                return {'securities': ['SH:600000'], 'counts': {}, 'truncated': False,
+                        'errors': []}
+
+        manager = FakeManager(error=self.TaskConflict('another task is active'))
+        self.module._MANAGER = manager
+        self.module._INTRADAY_POOL = _Pool()
+        self.assertEqual(self.module.submit_intraday_pool_collection(force=True)['status'],
+                         'skipped')
+
+    def test_intraday_pool_empty_pool_is_skipped(self):
+        class _Pool:
+            def resolve(self):
+                return {'securities': [], 'counts': {'selected': 0}, 'truncated': False,
+                        'errors': ['holdings: boom']}
+
+        manager = FakeManager()
+        self.module._MANAGER = manager
+        self.module._INTRADAY_POOL = _Pool()
+        result = self.module.submit_intraday_pool_collection(force=True)
+        self.assertEqual(result['status'], 'skipped')
+        self.assertEqual(manager.payloads, [])
+
+    @unittest.skipUnless(HAS_APSCHEDULER, 'apscheduler is required to verify the persisted cron job')
+    def test_register_intraday_pool_collection_cron(self):
+        scheduler = FakeScheduler()
+        manager = FakeManager()
+        pool = types.SimpleNamespace(resolve=lambda: {'securities': []})
+        job_id = self.module.register_intraday_pool_collection(scheduler, manager, pool)
+        self.assertEqual(job_id, self.module.INTRADAY_POOL_JOB_ID)
+        function, trigger, options = scheduler.calls[0]
+        self.assertIs(function, self.module.submit_intraday_pool_collection)
+        self.assertEqual(options['id'], self.module.INTRADAY_POOL_JOB_ID)
+        self.assertEqual(options['max_instances'], 1)
+        self.assertEqual(options['misfire_grace_time'], 120)
+        fields = {field.name: field for field in trigger.fields}
+        self.assertEqual(str(fields['minute'].expressions[0]), '*/5')
+        self.assertEqual(options.get('args', ()), ())
+
     def test_funnel_backtest_without_manager_is_unavailable(self):
         self.assertEqual(self.module.submit_daily_funnel_backtest()['status'], 'unavailable')
 
@@ -375,6 +444,20 @@ class DailyScheduleTests(unittest.TestCase):
     def test_latest_closed_day_uses_weekend_fallback(self):
         moment = datetime(2026, 11, 8, 16, 0, tzinfo=self.module.SHANGHAI)
         self.assertEqual(self.module.latest_closed_day(None, moment), date(2026, 11, 6))
+
+    @unittest.skipUnless(HAS_APSCHEDULER, 'apscheduler is required to verify the persisted cron job')
+    def test_hourly_vpa_scan_runs_after_canonical_qfq_rebuild(self):
+        """16:45 才重建当日 canonical QFQ；60 分钟扫描必须排在它之后。"""
+        scheduler = FakeScheduler()
+        scanner = types.SimpleNamespace(run_if_due=lambda timeframe='day': {'status': 'skipped'})
+        self.module.register_vpa_scan(scheduler, scanner)
+        hourly = next(call for call in scheduler.calls
+                      if call[2]['id'] == self.module.VPA_HOURLY_SCAN_JOB_ID)
+        trigger = hourly[1]
+        fields = {field.name: field for field in trigger.fields}
+        first_hour = int(fields['hour'].expressions[0].first)
+        self.assertGreaterEqual(first_hour, 17,
+                                '60 分钟扫描不得早于 16:45 的 canonical QFQ 重建')
 
     @unittest.skipUnless(HAS_APSCHEDULER, 'apscheduler is required to verify the persisted cron job')
     def test_register_vpa_scan_delegates_to_run_if_due(self):

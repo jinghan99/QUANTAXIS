@@ -50,7 +50,7 @@ frontend/src/
 - 开发：只需要 **19091（前端）+ 18089（后端）** 两个端口。`npm --prefix frontend run dev` 启动前端；Vite 把 `/desk`、`/data/collection`、`/scheduler`、`/readiness`、`/qifi*`、`/signals/*`、`/strategies/*`、`/vpa/api/*` 全部代理到后端 18089。策略适配器在主后端进程内挂载，不再需要 18091/18092。
 - 验证：`npm --prefix frontend test`（Vitest，33 项）、`npm --prefix frontend run build`（vue-tsc + Vite）。
 - Node 版本仍以 `package.json` 的 `engines` 为准；当前 Windows 机器使用 Node 22.20.0 时会出现 `abbrev`/`nopt` 的 EBADENGINE 警告，测试与构建均通过。
-- 统一入口：`run/start_portal.py --profile windows-dev|ubuntu-dev --nginx <nginx> --mime-types <mime.types>`，默认 19090；Nginx 新增 `/desk`、`/data/collection`、`/scheduler`、`/readiness`、`/qifi*` 到后端的代理。
+- 统一入口：`run/start_portal.py --profile fnos-dev --nginx <nginx> --mime-types <mime.types>`，默认 19090；Nginx 新增 `/desk`、`/data/collection`、`/scheduler`、`/readiness`、`/qifi*` 到后端的代理。
 - 发布：`frontend/Dockerfile` 从本仓库源码和 `package-lock.json` 构建；35 部署仍须遵循 dev 验证、master 发布及单独部署授权。
 
 ## 上一版约定（2026-11-03，保留原文）
@@ -59,7 +59,7 @@ frontend/src/
 
 - 开发：先按下文选择 Node 26.12.0，再从仓库根目录执行 `npm --prefix frontend ci --engine-strict --no-audit --no-fund` 和 `npm --prefix frontend run dev`，默认 19091。
 - 验证：`npm --prefix frontend test`、`npm --prefix frontend run build`。Windows 和 Ubuntu 验收均使用 Node 26.12.0 / npm 11.20.0。
-- 统一入口：`run/start_portal.py --profile windows-dev|ubuntu-dev --nginx <已安装的nginx路径> --mime-types <mime.types路径>`，默认 19090。查看 `run/README.md`。Python 入口只导入标准库，不初始化策略或数据库。
+- 统一入口：`run/start_portal.py --profile fnos-dev --nginx <已安装的nginx路径> --mime-types <mime.types路径>`，默认 19090。查看 `run/README.md`。Python 入口只导入标准库，不初始化策略或数据库。
 - 发布：`frontend/Dockerfile` 从本仓库源码和 `package-lock.json` 构建独立 Nginx 镜像。35 部署仍须遵循 dev 验证、master 发布及单独部署授权。
 - 三环境配置位于 `deploy/navigation/environments/`；公开配置仅含 environment、label、strategies，不再包含社区 URL。策略路由与 API 代理保持既有契约；未部署服务继续显式不可用。
 - 源码、模型工件、依赖锁和启动部署文件应由本仓库 Git 管理；node_modules、dist、虚拟环境、认证配置及运行证据不作为源码提交。第三方 Python/Node 包按锁文件安装。漏斗源码、模型、参数及其对照测试由负责该策略的 agent 维护，本批未改动。
@@ -96,7 +96,7 @@ frontend/src/
 
 `src/main.ts` 加载并验证运行时环境配置、按需引入 Element Plus 样式；`App.vue` 提供中文 ConfigProvider、布局、菜单、首页及单 iframe 工作区；`navigation.ts` 验证配置并生成入口清单。策略页面保留在 `QUANTAXIS/QAWebServer/<strategy_id>/web/`，不迁移业务计算或数据访问。
 
-默认显示首页，未点击入口时不创建 iframe、不请求策略。漏斗和 VPA 使用同源相对路径，由 Vite 或 Nginx 代理。社区地址来自 `/portal-config.json`：开发为本机 8080，正式为 35 的 18090。配置缺失/非法时停用入口并显示错误；生产 localhost 地址被拒绝。环境配置源在 `deploy/navigation/environments/`，区分 windows-dev、ubuntu-dev、prod；开发服务器/启动适配生成公开配置，Docker 构建注入正式公开配置，不含数据库凭据。
+默认显示首页，未点击入口时不创建 iframe、不请求策略。漏斗和 VPA 使用同源相对路径，由 Vite 或 Nginx 代理。社区地址来自 `/portal-config.json`：开发为本机 8080，正式为 35 的 18090。配置缺失/非法时停用入口并显示错误；生产 localhost 地址被拒绝。环境配置源在 `deploy/navigation/environments/`，只保留 `fnos-dev`、`prod`；开发服务器/启动适配生成公开配置，Docker 构建注入正式公开配置，不含数据库凭据。
 
 同一菜单重复点击不重载；切换、显式刷新会先取消旧检查，再重建唯一 iframe，未提交表单可能丢失。返回首页销毁 iframe 并取消待完成的页面检查，不自动取消后台任务。独立打开使用当前入口和新标签页。同源工作区加载前先做有 5 秒超时的 GET 检查，读取响应头后取消检查响应体；502/503、网络错误或超时显示明确错误卡片，不创建空白 iframe，刷新可重试。跨源社区页不发送此检查请求，明确显示 HTTP 状态无法核验。HTTP 成功或 iframe 加载事件均不证明业务成功，顶部标记业务状态未核验。导航本身不发起扫描、保存、采集或交易；进入子页后，其既有初始化请求仍会执行。
 
@@ -112,7 +112,7 @@ frontend/src/
 cd /home/jinghan/workspace/QUANTAXIS
 source ~/.nvm/nvm.sh
 npm --prefix frontend ci --no-audit --no-fund
-npm --prefix frontend run dev -- --mode ubuntu-dev
+npm --prefix frontend run dev
 npm --prefix frontend test
 npm --prefix frontend run build
 python3 -I -B -S -m unittest discover -s tests -p test_portal.py -v

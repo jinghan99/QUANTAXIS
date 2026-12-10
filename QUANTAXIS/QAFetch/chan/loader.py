@@ -15,7 +15,6 @@ MongoDB ``quantaxis.stock_day``（原始日线，2020-01-02 起）。
 """
 from __future__ import annotations
 
-import json
 import pathlib
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -54,6 +53,7 @@ MIN_FREQ_ALIASES = {
 }
 
 
+#: 兼容旧的导入路径；真实解析统一走 :mod:`QUANTAXIS.QASetting.mongo`。
 DEFAULT_CONFIG = pathlib.Path.home() / ".local/share/quantaxis-local/database.json"
 
 
@@ -100,13 +100,20 @@ class DailyBarLoader:
     def __post_init__(self) -> None:
         self._client = None
         self.min_collection = None
+        #: 解析到的配置来源（argument/MONGODB_URI/配置文件），用于诊断日志。
+        self.config_source = 'injected' if self.collection is not None else ''
         #: 最近一次读取的口径/覆盖信息，供 HTTP 层写入 meta；只描述已读数据。
         self.last_source: Dict[str, object] = {}
         if self.collection is None:
             if self.uri is None:
-                cfg = json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
-                self.uri = cfg["uri"]
-                self.database = cfg.get("database", self.database)
+                # 启动器已校验并把最终配置写入 MONGODB_URI；这里统一按同一优先级解析，
+                # 不再假设 HOME 下一定存在 database.json（FPK 运行时 HOME 与配置目录不同）。
+                from QUANTAXIS.QASetting.mongo import resolve_mongo_config
+
+                resolved = resolve_mongo_config()
+                self.uri = resolved.uri
+                self.database = resolved.database or self.database
+                self.config_source = resolved.source
             from pymongo import MongoClient
 
             self._client = MongoClient(self.uri, serverSelectionTimeoutMS=5_000)

@@ -6,7 +6,7 @@
 
 1. 编辑 `E:\PycharmProjects\QUANTAXIS\strategies` 下的 Python 文件。
 2. 使用 WSL Python 3.11 虚拟环境 `/home/jinghan/.local/share/quantaxis-local/venv`。PyCharm 应选择 WSL 解释器，而不是 Windows Python。
-3. JupyterLab 在 `http://localhost:8888`。使用 `local-dev\manage.ps1 -Action jupyter` 查看本机访问令牌链接。
+3. JupyterLab 在 `http://localhost:8888`。启动与令牌查看命令见 `run/README.md`（Windows 的 `manage.ps1` 已删除）。
 4. 数据读取统一经过 35 上的 MongoDB。后端、脚本和 Jupyter 内核使用同一份受保护的连接配置。
 
 ## 建议的开发顺序

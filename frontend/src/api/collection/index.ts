@@ -84,7 +84,10 @@ export interface CollectionOverview {
 }
 
 export function getCollectionOverview(signal?: AbortSignal): Promise<CollectionOverview> {
-  return request<CollectionOverview>('/data/collection/overview', undefined, { signal })
+  // 该端点聚合多个集合的规模信息，冷缓存下首次调用可达数秒，单独放宽到 30s；
+  // 后端已把百万级集合的逐周期计数移出请求路径。
+  return request<CollectionOverview>('/data/collection/overview', undefined,
+    { signal, timeoutMs: 30000 })
 }
 
 export async function getCollectionTasks(limit = 50, signal?: AbortSignal): Promise<CollectionTask[]> {

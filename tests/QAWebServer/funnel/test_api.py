@@ -165,15 +165,21 @@ class TaskContractTests(unittest.TestCase):
         repository = MemoryRepository()
         calls = []
 
-        def expire_stale(max_age_seconds, *, reason, exclude_instance=None):
-            calls.append(exclude_instance)
+        def expire_stale(max_age_seconds, *, reason, exclude_instance=None,
+                         exclude_run=None):
+            calls.append((exclude_instance, exclude_run))
             return 0
 
         repository.expire_stale = expire_stale
         manager = FunnelTaskManager(repository, UnavailableInputs())
         try:
             manager._watchdog_tick()
-            self.assertEqual(calls, [None])
+            # 没有活动运行时，本实例的陈旧运行仍会被回收（不排除实例）。
+            self.assertEqual(calls, [(None, None)])
+            # 活动运行刚被心跳：同一次 tick 内不得判死，只排除这一个运行。
+            manager._heartbeat_active = lambda: 'live-run'
+            manager._watchdog_tick()
+            self.assertEqual(calls[-1], (None, 'live-run'))
         finally:
             manager.close()
 

@@ -1,8 +1,8 @@
 # 当前门户部署约定（2026-11-02）
 
-门户源码统一在本仓库 `frontend/`。Windows/Ubuntu 开发服务使用 Vite 19091，Nginx 19090 服务 `frontend/dist/` 并代理既有策略路径。配置源是本目录的三个 environments JSON；公开配置不再包含旧社区地址。运行配置写入本机运行目录，不是额外源码工程。
+门户源码统一在本仓库 `frontend/`。fnOS 开发服务使用 Vite 19091，Nginx 19090 服务 `frontend/dist/` 并代理既有策略路径。配置源是本目录的两个 environments JSON（`fnos-dev`、`prod`）；公开配置不再包含旧社区地址。运行配置写入本机运行目录，不是额外源码工程。
 
-先从仓库根目录执行 `npm --prefix frontend ci`、`npm --prefix frontend test`、`npm --prefix frontend run build`。然后用 `python run/start_portal.py --profile ubuntu-dev --nginx <path> --mime-types <path>` 启动专用 Nginx；Windows 选择 windows-dev。已有 Nginx 实例不得重复启动。旧 start_frontend/start_navigation 与 local-dev 前端脚本仅转交同一门户入口，不再服务旧 HTML 客户端。
+先从仓库根目录执行 `npm --prefix frontend ci`、`npm --prefix frontend test`、`npm --prefix frontend run build`。然后用 `python run/start_portal.py --profile fnos-dev --nginx <path> --mime-types <path>` 启动专用 Nginx。已有 Nginx 实例不得重复启动。旧 start_frontend/start_navigation 与 local-dev 前端脚本仅转交同一门户入口，不再服务旧 HTML 客户端。
 
 本批只变更前端及配置，不启停业务后端、不执行策略，不部署 35。真实端口、代理状态和浏览器验收须单独记录。
 
@@ -33,6 +33,7 @@
 | `/strategies/funnel` 及其子路径 | `http://127.0.0.1:18091`，保留 URI |
 | `/strategies/vpa` 及其子路径 | `http://127.0.0.1:18092`，保留 URI |
 | `/vpa/api/` | `http://127.0.0.1:18092`，保留 URI |
+| `/dragon/api/` | `http://127.0.0.1:18089`，保留 URI |
 
 请求方法、正文、查询参数及 HTTP 错误状态保持原语义；API 不改写为 SPA 首页、不自动重试。连接超时 5 秒，收发读写间隔超时 60 秒，正文上限 2 MiB（沿用 VPA 服务总上限；接口仍执行自身更严格校验）。这些超时不代表策略任务会被取消。无关路径返回 404。
 
@@ -72,13 +73,13 @@ $portalNginx = Join-Path $env:LOCALAPPDATA 'quantaxis-local/tools/nginx-1.31.8/n
 Ubuntu 使用现有 APT 元数据下载 nginx/nginx-common `1.24.0-2ubuntu7.19`，仅 dpkg-deb 提取至 `~/.local/share/quantaxis-local/tools/ubuntu-nginx/extracted/`，未执行安装脚本或注册系统 Nginx 服务。动态依赖及 nginx -t 已核验。
 
 ```bash
-cd /home/jinghan/workspace/QUANTAXIS
-python3 -I -B -S run/start_portal.py --profile ubuntu-dev \
+cd /vol2/1000/fn/workspace/QUANTAXIS
+python3 -I -B -S run/start_portal.py --profile fnos-dev \
   --nginx ~/.local/share/quantaxis-local/tools/ubuntu-nginx/extracted/usr/sbin/nginx \
   --mime-types ~/.local/share/quantaxis-local/tools/ubuntu-nginx/extracted/etc/nginx/mime.types --check
 # 当前 19090 已在运行，不要再次启动；首次启动在释放端口并核对实例后去掉 --check。
 ```
 
-实际运行目录为 `~/.local/share/quantaxis-local/navigation-nginx/`，含独立 conf/logs/temp 和公开 portal-config.json。环境选择使用 `--profile windows-dev|ubuntu-dev|prod`，未配置的策略上游生成 unavailable/503，不回退开发服务。重复检查运行中实例会因 PID 保护拒绝覆盖配置，这是保护行为；另用独立 `--runtime` 做配置检查。
+实际运行目录为 `~/.local/share/quantaxis-local/navigation-nginx/`，含独立 conf/logs/temp 和公开 portal-config.json。环境选择使用 `--profile fnos-dev|prod`，未配置的策略上游生成 unavailable/503，不回退开发服务。重复检查运行中实例会因 PID 保护拒绝覆盖配置，这是保护行为；另用独立 `--runtime` 做配置检查。
 
 最新验证与问题清单见 `frontend/README.md`。Ubuntu 19090、Vite 19091、热更新与浏览器切换已核验；漏斗上游 18091 不可用，错误显示改善待确认。临时 19093/19094 预检实例已按所属 PID 退出，日志保留。未部署 35、未提交代码。

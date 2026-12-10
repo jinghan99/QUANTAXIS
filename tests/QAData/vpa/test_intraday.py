@@ -50,6 +50,27 @@ class IntradayPreparationTests(unittest.TestCase):
         self.assertAlmostEqual(float(prepared["open"].iloc[0]),
                                float(data["open"].iloc[0]) * 0.8)
 
+    def test_midday_close_alias_is_normalised_to_1130(self):
+        """源数据把上午收盘标成 13:00 时，必须归一到 11:30 而不是判为不可用。"""
+        data = frame().assign(datetime=lambda value: value["datetime"].str.replace("11:30", "13:00"))
+        prepared = intraday.prepare_intraday_bars(
+            data, security_id="SZ:000001", parameters=PARAMETERS,
+            as_of_datetime=datetime(2026, 11, 7, tzinfo=SHANGHAI))
+        self.assertEqual(len(prepared), 180)
+        midday = prepared[prepared["bar_time"].dt.strftime("%H:%M") == "11:30"]
+        self.assertEqual(len(midday), 45)
+        self.assertFalse((prepared["bar_time"].dt.hour == 13).any())
+
+    def test_both_midday_labels_are_rejected_as_duplicates(self):
+        data = frame()
+        extra = data.iloc[[1]].copy()
+        extra["datetime"] = extra["datetime"].str.replace("11:30", "13:00")
+        combined = pd.concat([data, extra], ignore_index=True)
+        with self.assertRaises(InputUnavailable):
+            intraday.prepare_intraday_bars(
+                combined, security_id="SZ:000001", parameters=PARAMETERS,
+                as_of_datetime=datetime(2026, 11, 7, tzinfo=SHANGHAI))
+
     def test_requires_supported_close_times_and_future_exclusion(self):
         data = frame()
         with self.assertRaises(InputUnavailable):

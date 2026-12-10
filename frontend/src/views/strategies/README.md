@@ -16,6 +16,7 @@
 | `funnel` | 漏斗选股主页、扫描详情、个股行情、模型版本 | 主后端 18089 `/strategies/funnel/api/*` |
 | `vpa` | VPA 量价研究 | 主后端 18089 `/vpa/api/*` |
 | `chanvpa` | ChanVPA 策略（B2 + 四区块） | 主后端 18089 `/chanvpa/api/*` |
+| `dragon` | 龙头战法（候选 + 四区块） | 主后端 18089 `/dragon/api/*` |
 
 规则：
 

@@ -1,6 +1,6 @@
 /** Portal runtime configuration + navigation model (shared by shell and tests). */
 
-export type StrategyId = 'funnel' | 'vpa' | 'chanvpa'
+export type StrategyId = 'funnel' | 'vpa' | 'chanvpa' | 'dragon'
 
 export interface PortalConfiguration {
   environment: 'dev' | 'prod'
@@ -12,7 +12,7 @@ export function parseConfiguration(value: unknown): PortalConfiguration {
   const config = value as PortalConfiguration
   if (!config || !['dev', 'prod'].includes(config.environment) || typeof config.label !== 'string'
     || !config.label.trim()) throw new Error('门户环境配置缺失或不合法')
-  for (const id of ['funnel', 'vpa', 'chanvpa'] as const) {
+  for (const id of ['funnel', 'vpa', 'chanvpa', 'dragon'] as const) {
     if (typeof config.strategies?.[id]?.enabled !== 'boolean' || typeof config.strategies[id].reason !== 'string') {
       throw new Error('策略入口配置缺失')
     }
@@ -27,6 +27,7 @@ export const fallbackConfiguration: PortalConfiguration = {
     funnel: { enabled: false, reason: '环境配置尚未加载' },
     vpa: { enabled: false, reason: '环境配置尚未加载' },
     chanvpa: { enabled: false, reason: '环境配置尚未加载' },
+    dragon: { enabled: false, reason: '环境配置尚未加载' },
   },
 }
 
@@ -62,6 +63,13 @@ export const workspaces: readonly Omit<Workspace, 'enabled' | 'reason'>[] = Obje
     description: '用缠论定位买点、VPA 验证供需，核对 B2 评分与四区块洞察。',
     url: '/strategies/chanvpa',
   },
+  {
+    id: 'dragon',
+    title: '龙头战法',
+    subtitle: 'DRAGON LEADER',
+    description: '行情开关、最题材、龙头候选、顶部风险与第二春，只读研究。',
+    url: '/strategies/dragon',
+  },
 ])
 
 export function configuredWorkspaces(config: PortalConfiguration): Workspace[] {
@@ -87,9 +95,11 @@ export interface NavItem {
 export const primaryNav: readonly NavItem[] = Object.freeze([
   { id: 'cockpit', title: '驾驶舱', caption: 'Cockpit', path: '/', icon: 'gauge' },
   { id: 'market', title: '行情中心', caption: 'Market', path: '/market', icon: 'chart' },
+  { id: 'boards', title: '板块行情', caption: 'Boards', path: '/market/boards', icon: 'chart' },
   { id: 'accounts', title: '账户分析', caption: 'Accounts', path: '/accounts', icon: 'wallet' },
   { id: 'collection', title: '采集任务', caption: 'Collection', path: '/collection', icon: 'tasks' },
   { id: 'signals', title: '信号管理', caption: 'Signals', path: '/system/signals', icon: 'bell' },
+  { id: 'agent-settings', title: 'AI 模型', caption: 'AI Model', path: '/system/agent', icon: 'settings' },
   { id: 'system', title: '系统状态', caption: 'System', path: '/system', icon: 'settings' },
 ])
 
@@ -99,4 +109,6 @@ export const researchNav: readonly NavItem[] = Object.freeze([
   { id: 'vpa', title: 'VPA 研究', caption: 'VPA', path: '/strategies/vpa', icon: 'flask' },
   { id: 'chan', title: '缠论结构', caption: 'Chan', path: '/strategies/chan', icon: 'flask' },
   { id: 'chanvpa', title: 'ChanVPA 策略', caption: 'ChanVPA', path: '/strategies/chanvpa', icon: 'flask' },
+  { id: 'dragon', title: '龙头战法', caption: 'Dragon', path: '/strategies/dragon', icon: 'flask' },
+  { id: 'agent', title: 'AI 研究助手', caption: 'Agent', path: '/agent', icon: 'flask' },
 ])

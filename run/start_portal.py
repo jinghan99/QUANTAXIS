@@ -34,7 +34,7 @@ def config_path(value: Path) -> str:
 
 
 def load_profile(name: str) -> dict:
-    if name not in ("windows-dev", "ubuntu-dev", "prod"):
+    if name not in ("fnos-dev", "prod"):
         raise ValueError("Unknown portal environment profile")
     return json.loads((PROJECT_ROOT / "deploy/navigation/environments" / f"{name}.json").read_text(encoding="utf-8"))
 
@@ -44,7 +44,7 @@ def public_configuration(profile: dict) -> dict:
             "strategies": {
                 key: {"enabled": bool(profile[f"{key}_upstream"]),
                       "reason": "本环境未配置该策略服务；研究能力尚未正式发布"}
-                for key in ("funnel", "vpa", "chanvpa")}}
+                for key in ("funnel", "vpa", "chanvpa", "dragon")}}
 
 
 def proxy_directive(upstream: str | None) -> str:
@@ -66,7 +66,7 @@ def render_config(dist: Path, mime_types: Path, port: int, *, checking: bool = F
         raise FileNotFoundError("Build frontend/dist/index.html before starting Nginx")
     if not mime_types.is_file():
         raise FileNotFoundError(f"Nginx mime.types missing: {mime_types}")
-    profile = profile or load_profile("windows-dev")
+    profile = profile or load_profile("fnos-dev")
     public_file = public_file or dist / "portal-config.json"
     return (TEMPLATE.read_text(encoding="utf-8")
             .replace("__DIST_ROOT__", config_path(dist))
@@ -83,8 +83,8 @@ def main() -> None:
     parser.add_argument("--nginx", type=Path, required=True, help="Explicit portable Nginx executable")
     parser.add_argument("--port", type=port_number, default=19090)
     parser.add_argument("--runtime", type=Path)
-    parser.add_argument("--profile", choices=("windows-dev", "ubuntu-dev", "prod"),
-                        default="windows-dev" if os.name == "nt" else "ubuntu-dev")
+    parser.add_argument("--profile", choices=("fnos-dev", "prod"),
+                        default="fnos-dev")
     parser.add_argument("--mime-types", type=Path, help="Linux system mime.types if outside the Nginx executable directory")
     parser.add_argument("--check", action="store_true", help="Write dedicated runtime config and run nginx -t only")
     args = parser.parse_args()

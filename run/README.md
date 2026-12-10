@@ -1,5 +1,88 @@
 # 当前启动入口（2026-11-02）
 
+## 本批验证（2026-12-01）：前后端启动 + 缺陷修复
+
+### 运行环境（实测可用）
+
+| 项 | 值 |
+|---|---|
+| 解释器 | 仓库 `.venv/bin/python`（Python 3.11.2，requirements 已安装：tornado 6.6 / pymongo 4.19.0 / pandas 2.3.3） |
+| 数据库配置 | `/vol2/1000/docker/mongodb/client.json`（`--database-config`，由启动器校验必须为 192.168.1.35:27017 + authSource=admin） |
+| Node | `/var/apps/nodejs_v24/target/bin`（v24.15.0，**不在默认 PATH**） |
+
+```bash
+# 后端 127.0.0.1:18089（采集默认开启，dev 16:10 日采集、16:45 canonical QFQ、17:00+ VPA 小时扫描等）
+.venv/bin/python -u run/start_backend.py --env dev --host 127.0.0.1 --port 18089 \
+  --database-config /vol2/1000/docker/mongodb/client.json
+# 前端 0.0.0.0:19091（代理到 18089）
+cd frontend && PATH=/var/apps/nodejs_v24/target/bin:$PATH npm run dev
+```
+
+就绪判据：`GET /readiness` 返回 `status=ready`、`environment=dev`、`mongodb_server=[192.168.1.35,27017]`。
+
+### 本批修复
+
+| # | 缺陷 | 位置 | 处理 |
+|---|---|---|---|
+| 1 | 缠论全部接口 503（`FileNotFoundError`） | `QAFetch/chan/loader.py`、新增 `QASetting/mongo.py` | 读取侧配置统一按「显式参数 → QA_DATABASE_CONFIG → MONGODB_URI → 运行时目录」解析，不再假设 HOME 下存在 database.json；缺失时明确报错，不回退 localhost |
+| 2 | `GET /qifi` 500（`KeyError: 0`） | `QIFI/QifiManager.py` | 空账户返回空序列；删除两处调试 `print`；`month_assets_profit` 增加空判断 |
+| 3 | `GET /data/collection/overview` 27–57s | `QASU/collection_repository.py` | 移出请求路径的逐周期 `count_documents`（实测单次 119s）；改为 `distinct('type')` 暴露 `period_types`，实测 27s→0.1s（冷启动约 8s） |
+| 4 | 漏斗运行被看门狗误杀（`StaleRun`） | `QAStrategy/funnel/tasks.py`、`QASU/funnel/repository.py`、`source_pg_adapter.py` | 看门狗排除刚心跳成功的运行（`exclude_run`）；加载进度回调由每 100 只改为每 10 只 |
+| 5 | VPA 扫描把全市场不可用记为 `completed` | `QAStrategy/vpa/scanner.py` | 新增 `_run_status`：存在 `unavailable`/`failed` 即 `partial` |
+| 6 | 60 分钟扫描排在其依赖的 canonical QFQ 重建之前 | `QASU/daily_schedule.py` | `vpa_hourly_scan` 由 15:00–23:59 改为 17:00–23:59（16:45 重建之后） |
+| 7 | dev 设置 `QUANTAXIS_PORTAL_BASE` 会拿到 HTML | `frontend/vite.config.mjs` | 该变量只用于构建产物；`serve` 阶段忽略并告警 |
+| 8 | VPA 60 分钟扫描在写回执前异常中断，接口返回的 `run_id` 查不到运行 | `QAStrategy/vpa/scanner.py` | `universe('60min')` 不再对 109 万条分钟线做全量 `$group`（冷缓存 >30s 直接 ExecutionTimeout），改用 canonical 日线候选集；`minimum_bars` 下移到单证券判断 |
+| 9 | 队列扫描失败无任何回执 | `QAStrategy/vpa/scanner.py` | 新增 `_record_failed_run`：异常时补写 `status=failed` 终态运行文档（含异常类型与消息） |
+| 10 | 60 分钟数据同一时段被标成 `11:30` 或 `13:00`，规整器只认前者（2026-11-25：1481 只标 11:30、4092 只标 13:00） | `QAData/vpa/intraday.py` | 把 `13:00` 归一到 `11:30` 后再做重复与收盘时间校验；两种标签同时存在仍按重复拒绝 |
+| 11 | `GET /chan/hot` 在"计算中"时返回 503，前端显示为错误 | `QAWebServer/chanhandler.py` | warming 改为 202（已受理），仅真正失败才 503 |
+
+新增/扩展测试：`tests/QASetting/test_mongo_config.py`、`tests/QASU/test_collection_overview.py`、
+`tests/QAStrategy/funnel/test_watchdog.py`、`tests/QAStrategy/vpa/test_scan_status.py`、
+`tests/test_daily_schedule.py::test_hourly_vpa_scan_runs_after_canonical_qfq_rebuild`。
+
+### fnOS FPK（UI 壳包）
+
+```bash
+cd ../quantaxis-fpk && PATH=/var/apps/nodejs_v24/target/bin:$PATH bash build.sh
+```
+
+- 产物：`/vol2/1000/fn/workspace/fpk/quantaxis/quantaxis-2.1.0-1-x86_64.fpk`（382M）
+  sha256 `f6a7df4a4b870de95e2d840054d33f8e1a7909907a8fd22ae576a455b7a0a48f`
+- 形态：fnOS 桌面入口 `quantaxis.Application` 为 **iframe 壳**，`gatewayPrefix=/app/quantaxis`、`gatewaySocket=app.sock`；
+  `server/proxy.py` 剥前缀后转发静态文件与 API 到 `127.0.0.1:<内部端口>`，后端只监听本机。
+- 打包修复：fnOS 版本号只接受整数 `x.y.z[-r]`（原 `2.1.0.alpha2-1` 会被 fnpack 拒绝，alpha2 改写入 desc）；
+  打包前对整棵 staging 树 `chmod -R a+rX`，避免 700 的内置解释器/源码在安装后不可执行或不可读。
+- 包内实测（解包后直接用包内 Python 与代理跑通）：
+
+```text
+./python/bin/python3.12 -V                      → Python 3.12.4
+import tornado,pymongo,pandas,apscheduler,qaenv → bundled deps ok
+后端 18189 /readiness                            → status=ready, 192.168.1.35:27017
+代理 socket GET /app/quantaxis/                  → 200 text/html
+                     /portal-config.json         → 200
+                     /assets/index-*.js          → 200
+                     /readiness, /desk/overview  → 200
+```
+
+### 实测证据
+
+```text
+GET /readiness                 → {"status":"ready","environment":"dev",...}
+40/40 前端使用的 GET 端点返回 2xx（含 /chan/* 7 个、/qifi、/data/collection/overview）
+/data/collection/overview      → 冷启动 8.07s、热 0.115s（修复前 27–57s 且超时）
+vpa_hourly_scan cron           → hour=RangeExpression(17,23), minute=*/30
+前端 npm test                  → 51 文件 / 289 用例通过
+前端 npm run build             → vue-tsc + vite 通过
+Python 相关测试                → 66 项通过（1 项按环境跳过）
+```
+
+### 已知未修项（需另行授权）
+
+- 行情滞后：`stock_day` 最新 2026-11-25，今日 2026-12-01，日线扫描按设计跳过（`snapshot older than closed day`）。补采属于写入。
+- 浏览器功能验收：本会话无 Playwright MCP，未做浏览器验收；以上为 HTTP 全链路 + Vite 代理实测。
+- `stock_day_qfq` 仍并存历史快照（`dev-qfq-canonical` 之外约 1345 万行旧快照 `63a962c4…`），清理需单独确认。
+
+
 前端源码统一为本仓库 `frontend/`，不依赖相邻项目目录。
 
 ```text
@@ -7,13 +90,12 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 npm --prefix frontend test
 npm --prefix frontend run build
-python run/start_portal.py --profile windows-dev --nginx <nginx.exe绝对路径>
-python run/start_portal.py --profile ubuntu-dev --nginx <nginx绝对路径> --mime-types <mime.types绝对路径>
+python run/start_portal.py --profile fnos-dev --nginx <nginx绝对路径> --mime-types <mime.types绝对路径>
 ```
 
-Vite 默认 19091；Nginx 统一入口默认 19090。Windows 使用 npm.cmd。`run/start_frontend.py`、`run/start_navigation.py` 和 local-dev 下的旧前端路径均转交 start_portal，参数以 `--help` 为准；旧 --source、--backend-port 等社区参数不再支持，旧 PyCharm 8080 配置已移除。首次安装第三方依赖按本仓库锁文件执行，node_modules/dist 不提交。
+Vite 默认 19091；Nginx 统一入口默认 19090（当前仅支持 fnOS 与 35 两套 profile）。`run/start_frontend.py`、`run/start_navigation.py` 和 local-dev 下的旧前端路径均转交 start_portal，参数以 `--help` 为准；旧 --source、--backend-port 等社区参数不再支持，旧 PyCharm 8080 配置已移除。首次安装第三方依赖按本仓库锁文件执行，node_modules/dist 不提交。
 
-后端入口仍为 `run/start_backend.py`，目标 18089；运行会加载原认证配置，启动副作用按后端说明及授权执行。此批没有启动、重启或迁移后端，旧开发后端的现存运行状态不等于新目标端口验收。旧 WSL prod、社区前端服务及本机生产快照入口已退役；local-dev/configure.py 不再配置旧前端或本机 prod，manage.ps1 仅管理原 dev 后端/Jupyter。
+后端入口仍为 `run/start_backend.py`，目标 18089；运行会加载原认证配置，启动副作用按后端说明及授权执行。此批没有启动、重启或迁移后端，旧开发后端的现存运行状态不等于新目标端口验收。旧 WSL prod、社区前端服务及本机生产快照入口已退役；Windows/PyCharm 的配置与脚本已删除（2026-12-10），local-dev 下仅保留转交 start_portal 的兼容入口。
 
 新增数据维护入口（2026-11-09）：
 
@@ -201,7 +283,7 @@ python run/start_backend.py --port 18089 --enable-collection \
 npm --prefix frontend run dev
 ```
 
-漏斗与 VPA 的 HTTP 适配器由 18089 的 `mount_strategies()` 挂载。`run/start_funnel.py` 与 `run/start_vpa.py` 仅保留为独立调试入口，日常开发不再启动。
+漏斗与 VPA 的 HTTP 适配器由 18089 的 `mount_strategies()` 挂载。`run/start_funnel.py` 与 `run/start_vpa.py` 仅保留为独立调试入口，日常开发不再启动。龙头战法（`dragon`）同样通过 `mount_strategies()` 挂载，接口前缀 `/dragon/api/`。
 
 项目级行情日历刷新（迁移自千股千策的 `trading_days`/AKShare 接口；VPA 等模块共享）默认只校验，`--write` 才写 MongoDB 的 `trading_calendar_days` / `trading_calendar_snapshots`（无 JSON）；写入前逐年核对官方休市区间，不一致拒绝写入。查询接口为 `GET /data/calendar?market=SH&start=1990-12-19&end=2026-12-31`。刷新命令：
 

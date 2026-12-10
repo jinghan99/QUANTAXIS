@@ -25,14 +25,15 @@ class StrategyRegistryTests(unittest.TestCase):
         with patch.object(strategies.importlib, 'import_module', side_effect=fake_import):
             routes, closers, statuses = strategies.mount_strategies(object())
 
-        self.assertEqual(len(routes), 2)
+        self.assertEqual(len(routes), 4)
         self.assertEqual([(item['id'], item['mounted']) for item in statuses],
-                         [('funnel', False), ('vpa', True), ('chanvpa', True)])
+                         [('funnel', False), ('vpa', True), ('chanvpa', True),
+                          ('dragon', True), ('agent', True)])
         self.assertIn('model artifact missing', statuses[0]['error'])
-        self.assertEqual([item[0] for item in closers], ['vpa', 'chanvpa'])
+        self.assertEqual([item[0] for item in closers], ['vpa', 'chanvpa', 'dragon', 'agent'])
         for _, close in closers:
             close()
-        self.assertEqual(mounted, ['closed', 'closed'])
+        self.assertEqual(mounted, ['closed', 'closed', 'closed', 'closed'])
 
     def test_routes_are_plain_tornado_tuples(self):
         with patch.object(strategies.importlib, 'import_module',

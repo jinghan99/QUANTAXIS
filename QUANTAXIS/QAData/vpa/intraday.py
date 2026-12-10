@@ -45,6 +45,14 @@ def prepare_intraday_bars(frame: pd.DataFrame, *, security_id: str,
         work["bar_time"] = work["bar_time"].dt.tz_localize(SHANGHAI)
     else:
         work["bar_time"] = work["bar_time"].dt.tz_convert(SHANGHAI)
+    # 数据源对同一时段（上午收盘）存在两种标签：11:30 或 13:00，且按证券互斥
+    # 出现（2026-11-25：1481 只标 11:30、4092 只标 13:00，合计等于当日分钟线
+    # 证券数）。这里把 13:00 归一到 11:30 再做重复与收盘时间校验；若某证券两种
+    # 标签同时存在，归一后会命中去重校验并明确失败，不会静默合并。
+    midday_alias = (work["bar_time"].dt.hour == 13) & (work["bar_time"].dt.minute == 0)
+    if midday_alias.any():
+        work.loc[midday_alias, "bar_time"] = (
+            work.loc[midday_alias, "bar_time"] - pd.Timedelta(minutes=90))
     work = work.loc[work["bar_time"] <= current].copy()
     work = work.sort_values("bar_time").reset_index(drop=True)
     if work.empty:

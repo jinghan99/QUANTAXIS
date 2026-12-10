@@ -12,7 +12,7 @@ import { setPortalConfig, setPortalConfigError } from './config'
 async function start(): Promise<void> {
   document.documentElement.classList.add('dark')
   try {
-    const response = await fetch('/portal-config.json', { cache: 'no-store', signal: AbortSignal.timeout(5000) })
+    const response = await fetch(`${import.meta.env.BASE_URL}portal-config.json`, { cache: 'no-store', signal: AbortSignal.timeout(5000) })
     if (!response.ok) throw new Error(`环境配置 HTTP ${response.status}`)
     setPortalConfig(parseConfiguration(await response.json()))
   } catch (error) {

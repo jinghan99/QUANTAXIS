@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PanelCard from '../../shared/components/PanelCard.vue'
 import StatCard from '../../shared/components/StatCard.vue'
 import KlineChart from '../../shared/components/KlineChart.vue'
 import SecurityPicker from '../../components/market/SecurityPicker.vue'
-import { searchSecurities, type Security } from '../../api/market'
+import LiveQuoteStrip from '../../components/market/LiveQuoteStrip.vue'
+import { getKline, searchSecurities, type KlineFreq, type Security } from '../../api/market'
 import { getPositionOperations, type AccountModel, type PositionOperation } from '../../api/accounts'
 import SecurityTag from '../../shared/components/SecurityTag.vue'
 import StockEventPanels from '../../components/market/StockEventPanels.vue'
+import SecurityBoardsPanel from '../../components/market/SecurityBoardsPanel.vue'
 import type { ChartMarker, ChanLayers } from '../../shared/components/chartTypes'
 import { useAsync } from '../../shared/composables/useAsync'
 import { changeClass, formatCompact, formatDate, formatDateTime, formatNumber, formatPercent, formatPrice } from '../../shared/utils/format'
@@ -31,14 +33,26 @@ const operations = ref<PositionOperation[]>([])
 const showPositions = ref(true)
 const operationModel = ref<'all' | AccountModel>('all')
 
+const freq = ref<KlineFreq>('day')
+const isMinute = computed(() => freq.value !== 'day')
+const timeMode = computed<'date' | 'datetime'>(() => (isMinute.value ? 'datetime' : 'date'))
+const freqLabel = computed(() => ({
+  day: '日线', '60min': '60 分钟', '30min': '30 分钟', '15min': '15 分钟',
+  '5min': '5 分钟', '1min': '1 分钟',
+} as Record<KlineFreq, string>)[freq.value])
+
 const kline = useAsync<KlineDisplayResponse>(signal =>
-  loadKlineWithFallback(security.value, start.value, end.value, adjust.value, signal))
+  isMinute.value
+    // 分钟线不做前复权，也不做 QFQ→RAW 回退（stock_min 只有原始价）。
+    ? getKline(security.value, start.value, end.value, 'raw', signal, freq.value)
+    : loadKlineWithFallback(security.value, start.value, end.value, adjust.value, signal))
 
 const effectiveAdjust = computed<'raw' | 'qfq'>(() =>
   kline.data.value?.adjustment ?? adjust.value)
 
 const chan = useAsync<ChanChart | null>(signal => {
-  if (!security.value) return Promise.resolve(null)
+  // 缠论结构只在日线口径计算；分钟口径下不请求，避免口径混用。
+  if (!security.value || isMinute.value) return Promise.resolve(null)
   const end = endDate()
   const historyStart = start.value && start.value < shiftDays(end, -730)
     ? start.value
@@ -111,10 +125,29 @@ function endDate(): string {
   return end.value || todayIso()
 }
 
+const refreshedAt = ref('')
+let refreshTimer: ReturnType<typeof setInterval> | null = null
+
 async function reload(): Promise<void> {
   await kline.run()
   await chan.run()
+  refreshedAt.value = new Date().toLocaleTimeString('zh-CN', { hour12: false })
 }
+
+// 分钟口径下盘中每 50 秒刷新一次；页面不可见时暂停，避免后台空转。
+function startAutoRefresh(): void {
+  if (refreshTimer) return
+  refreshTimer = setInterval(() => {
+    if (!isMinute.value || document.visibilityState !== 'visible') return
+    void kline.run()
+    refreshedAt.value = new Date().toLocaleTimeString('zh-CN', { hour12: false })
+  }, 50_000)
+}
+
+onUnmounted(() => {
+  if (refreshTimer) clearInterval(refreshTimer)
+  refreshTimer = null
+})
 
 const bars = computed(() => kline.data.value?.bars ?? [])
 const latest = computed(() => bars.value.at(-1) ?? null)
@@ -130,12 +163,13 @@ const recentBars = computed(() => [...bars.value].reverse().slice(0, 30))
 const coverageLabel = computed(() => {
   const data = kline.data.value
   if (!data) return '—'
-  if (data.coverage === 'raw') return '不复权'
+  if (data.coverage === 'raw') return isMinute.value ? '分钟线 · 原始价' : '不复权'
   if (data.coverage === 'full') return '完整覆盖'
   return `快照覆盖 ${data.snapshot_coverage?.start ?? '?'} → ${data.snapshot_coverage?.end ?? '?'}`
 })
 const fallbackMessage = computed(() => fallbackWarning(kline.data.value))
 const effectiveAdjustLabel = computed(() => {
+  if (isMinute.value) return `${freqLabel.value} · 原始价`
   const data = kline.data.value
   if (data?.display_fallback) return '不复权（前复权快照不足）'
   return data?.adjustment === 'raw' || adjust.value === 'raw' ? '不复权' : '前复权'
@@ -248,6 +282,7 @@ onMounted(() => {
     operationModel.value = route.query.model
   }
   void reload()
+  startAutoRefresh()
   void resolveName()
   void loadOperations()
 })
@@ -279,6 +314,15 @@ onMounted(() => {
           </div>
         </div>
         <div class="field">
+          <span class="eyebrow">周期</span>
+          <el-radio-group v-model="freq" size="small" @change="reload">
+            <el-radio-button value="day">日线</el-radio-button>
+            <el-radio-button value="60min">60 分</el-radio-button>
+            <el-radio-button value="30min">30 分</el-radio-button>
+            <el-radio-button value="15min">15 分</el-radio-button>
+          </el-radio-group>
+        </div>
+        <div class="field" v-if="!isMinute">
           <span class="eyebrow">复权</span>
           <el-radio-group v-model="adjust" size="small">
             <el-radio-button value="qfq">前复权</el-radio-button>
@@ -304,12 +348,15 @@ onMounted(() => {
               title="当前前复权快照未覆盖完整请求窗口"
               :description="`数据来自快照 ${kline.data.value?.snapshot_id?.slice(0, 8) ?? '—'}，覆盖至 ${kline.data.value?.snapshot_coverage?.end ?? '—'}；更新更近的行情请先运行采集任务。`" />
 
+    <LiveQuoteStrip :securities="[security]" />
+
     <div class="grid grid-4">
       <StatCard label="最新收盘" :value="formatPrice(latest?.close)" :loading="kline.loading.value"
                 :hint="latest?.date || '—'" tone="primary" />
-      <StatCard label="日涨跌幅" :value="formatPercent(change)" :loading="kline.loading.value"
+      <StatCard :label="isMinute ? '较前一根' : '日涨跌幅'" :value="formatPercent(change)"
+                :loading="kline.loading.value"
                 :tone="changeClass(change) === 'up' ? 'up' : changeClass(change) === 'down' ? 'down' : 'default'"
-                hint="对比前一交易日收盘" />
+                :hint="isMinute ? '对比前一根 ' + freqLabel : '对比前一交易日收盘'" />
       <StatCard label="区间最高 / 最低" :value="`${formatPrice(periodHigh)} / ${formatPrice(periodLow)}`"
                 :loading="kline.loading.value" hint="按最高价 / 最低价统计" />
       <StatCard label="区间成交额" :value="formatCompact(totalAmount)" :loading="kline.loading.value"
@@ -324,6 +371,7 @@ onMounted(() => {
         <span class="muted mono" v-if="kline.data.value">
           {{ kline.data.value.first_date }} → {{ kline.data.value.last_date }}
           <span v-if="kline.data.value.truncated"> · 已截断至 {{ kline.data.value.limit }} 根</span>
+          <span v-if="isMinute"> · 数据截至 {{ latest?.date || '—' }} · 刷新于 {{ refreshedAt || '—' }}（延迟 ≤ 5 分钟）</span>
         </span>
       </template>
       <el-alert v-if="kline.error.value && bars.length" type="warning" :closable="false" show-icon
@@ -345,11 +393,14 @@ onMounted(() => {
       </div>
       <KlineChart :bars="bars" :height="480" advanced :markers="positionMarkers"
                   indicator-key="market"
-                  :chan="chanLayers"
-                  :chan-available="true"
+                  :time-mode="timeMode"
+                  :chan="isMinute ? null : chanLayers"
+                  :chan-available="!isMinute"
                   :chan-note="chanNote"
-                  :viewport-key="`${security}|${adjust}|${kline.data.value?.adjustment ?? ''}|${start}|${end}`" />
+                  :viewport-key="`${security}|${freq}|${adjust}|${kline.data.value?.adjustment ?? ''}|${start}|${end}`" />
     </PanelCard>
+
+    <SecurityBoardsPanel :security="security" />
 
     <StockEventPanels :security="security" :start="start" :end="end"
                       :chan="chan.data.value"

@@ -35,7 +35,10 @@ def parse_args():
 
 def main() -> int:
     args = parse_args()
-    from run._bootstrap import load_database_uri
+    # 必须在导入 QUANTAXIS 业务模块之前应用受校验的配置：QASetting 在无
+    # MONGODB_URI 时会读取本地 config.ini（可能指向 localhost），导入即连接并报错。
+    from run._bootstrap import configure_backend, load_database_uri
+    configure_backend('dev', args.database_config)
     from pymongo import MongoClient
     from QUANTAXIS.QASU.funnel.bar_collection import (
         FunnelBarManager, FunnelBarRepository)

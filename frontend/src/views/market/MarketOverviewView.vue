@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PanelCard from '../../shared/components/PanelCard.vue'
+import LiveQuoteStrip from '../../components/market/LiveQuoteStrip.vue'
 import { getMarketOverview, type MarketBreadth, type MarketStockRow, type TrendBoardKind } from '../../api/market'
 import TrendRankingPanel from '../../components/market/TrendRankingPanel.vue'
 import {
@@ -285,6 +286,7 @@ onMounted(() => {
         </div>
       </section>
 
+      <LiveQuoteStrip :indices="['sh', 'sz', 'cyb', 'kcb', 'bj50']" />
       <section class="index-grid">
         <div v-for="card in data?.indices ?? []" :key="card.key" class="index-card panel">
           <div class="index-head">

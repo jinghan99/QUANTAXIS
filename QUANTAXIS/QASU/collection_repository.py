@@ -170,10 +170,13 @@ class CollectionRepository:
                     item['max_date'] = last.get('date') if last else None
                     item['reference_security'] = f"{reference['market']}:{reference['code']}"
                     item['coverage_method'] = 'reference_security_60min'
-                    item['periods'] = {
-                        period: target.count_documents({'type': period}, maxTimeMS=15000)
-                        for period in ('1min', '5min', '15min', '30min', '60min')
-                    }
+                    # 逐个周期 count_documents 在 109 万行上实测可达 119 秒（索引计数
+                    # 仍要遍历全部匹配键），15 秒预算下直接抛 ExecutionTimeout，把
+                    # HTTP 工作线程拖死。这里改为按索引取“已采集的周期集合”，
+                    # 文档总量由 estimated_document_count 表达，不在请求路径做无界计数。
+                    item['period_types'] = sorted(
+                        target.distinct('type', maxTimeMS=15000) or [])
+                    item['periods_source'] = 'distinct_type'
                 elif collection == 'index_day':
                     first = target.find_one({}, {'date': 1}, sort=[('date', 1)], max_time_ms=15000)
                     last = target.find_one({}, {'date': 1}, sort=[('date', -1)], max_time_ms=15000)
@@ -196,7 +199,7 @@ class CollectionRepository:
                 'generated_at': utc_now(),
                 'notes': ['documents 为估算值；日线/前复权/周线日期取 stock_list 参考证券，分钟/小时线按参考证券 60min 计算',
                           '日线/前复权的市场分布与证券数来自 stock_list，不是逐文档去重',
-                          'stock_min 按 type 区分 1/5/15/30/60 分钟；60min 即小时线',
+                          'stock_min 只返回已采集的周期集合（period_types）；逐周期文档计数在百万级集合上会超时，不在请求路径计算',
                           '分钟/周/月/年线未采集时明确显示 not_collected，不回退日线']}
 
     def task(self, task_id):

@@ -14,7 +14,9 @@ from datetime import date, timedelta
 IDENTITY = re.compile(r'^(SH|SZ|BJ):([0-9]{6})$')
 ISO_DATE = re.compile(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
 ADJUSTMENTS = ('raw', 'qfq')
+MINUTE_FREQS = ('1min', '5min', '15min', '30min', '60min')
 MAX_BARS = 2000
+MAX_MINUTE_BARS = 500
 MAX_WINDOW_DAYS = 3660
 # TDX writes ~5.877e-39 as a zero-volume suspension placeholder. Such a bar is
 # not a trade and must not enter breadth, distribution or limit statistics.
@@ -35,6 +37,9 @@ DISTRIBUTION = (
 PROJECTION = {'_id': 0, 'date': 1, 'market': 1, 'code': 1, 'security_id': 1,
               'open': 1, 'high': 1, 'low': 1, 'close': 1,
               'vol': 1, 'amount': 1, 'adj': 1, 'anchor': 1}
+MINUTE_PROJECTION = {'_id': 0, 'datetime': 1, 'market': 1, 'code': 1,
+                     'security_id': 1, 'type': 1, 'open': 1, 'high': 1,
+                     'low': 1, 'close': 1, 'vol': 1, 'amount': 1, 'units': 1}
 
 
 def limit_ratio(market, code, name=''):
@@ -142,11 +147,14 @@ def parse_window(start, end):
 class MarketRepository:
     """Read-only queries over stock_list / stock_day / stock_day_qfq."""
 
-    def __init__(self, database, max_bars=MAX_BARS):
+    def __init__(self, database, max_bars=MAX_BARS, max_minute_bars=MAX_MINUTE_BARS):
         if not 1 <= max_bars <= 10000:
             raise ValueError('max_bars must be 1..10000.')
+        if not 1 <= max_minute_bars <= 5000:
+            raise ValueError('max_minute_bars must be 1..5000.')
         self.db = database
         self.max_bars = max_bars
+        self.max_minute_bars = max_minute_bars
         self._overview_lock = threading.Lock()
         self._overview_cache = {}
 
@@ -715,4 +723,51 @@ class MarketRepository:
             'last_date': bars[-1]['date'] if bars else None,
             'truncated': truncated, 'limit': self.max_bars, 'bars': bars,
             'units': {'price': 'CNY', 'vol': '100-share lots', 'amount': 'CNY'},
+        }
+
+    # ------------------------------------------------------------------ minute
+    def minutes(self, security, freq='60min', start=None, end=None):
+        """Intraday bars from ``stock_min`` (ascending by ``datetime``).
+
+        ``freq`` 只接受已采集的周期；没有数据时抛 ``Unavailable``，由 Handler
+        返回 503，不以空表冒充"没有交易"。分钟线不做复权：``stock_min`` 是
+        源口径原始价，前复权仅对日线快照提供。
+        """
+        market, code = parse_identity(security)
+        if freq is None:
+            freq = '60min'
+        freq = str(freq).strip().lower()
+        if freq not in MINUTE_FREQS:
+            raise QueryError('freq must be one of: ' + ', '.join(MINUTE_FREQS) + ', day')
+        start, end = parse_window(start, end)
+        criteria = {'market': market, 'code': code, 'type': freq,
+                    'date': {'$gte': start, '$lte': end}}
+        rows = list(self.db.stock_min.find(
+            criteria, MINUTE_PROJECTION, max_time_ms=20000)
+            .sort('datetime', -1).limit(self.max_minute_bars + 1))
+        truncated = len(rows) > self.max_minute_bars
+        rows = rows[:self.max_minute_bars]
+        rows.reverse()
+        bars = []
+        for row in rows:
+            bars.append({
+                'date': str(row.get('datetime') or ''),
+                'open': float(row.get('open', 0)), 'high': float(row.get('high', 0)),
+                'low': float(row.get('low', 0)), 'close': float(row.get('close', 0)),
+                'vol': float(row.get('vol', 0)), 'amount': float(row.get('amount', 0)),
+            })
+        if not bars:
+            raise Unavailable(
+                f'no {freq} bars collected for {market}:{code} in {start}~{end}')
+        units = rows[-1].get('units') or {}
+        return {
+            'security': f'{market}:{code}', 'market': market, 'code': code,
+            'freq': freq, 'adjustment': 'raw',
+            'snapshot_id': None, 'anchor': None, 'snapshot_coverage': None,
+            'coverage': 'raw', 'start': start, 'end': end, 'rows': len(bars),
+            'first_date': bars[0]['date'], 'last_date': bars[-1]['date'],
+            'truncated': truncated, 'limit': self.max_minute_bars, 'bars': bars,
+            'units': {'price': units.get('price', 'CNY'),
+                      'vol': units.get('vol', 'shares'),
+                      'amount': units.get('amount', 'CNY')},
         }

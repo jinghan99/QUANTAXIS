@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from pymongo.errors import PyMongoError
 
+from QUANTAXIS.QAFetch.quote_source import QuoteUnavailable
 from QUANTAXIS.QASU.desk.account_repository import AccountConflict
 from QUANTAXIS.QASU.desk.market_repository import (NotFound, QueryError,
                                                   Unavailable)
@@ -20,6 +21,8 @@ from QUANTAXIS.QAWebServer.basehandles import QABaseHandler
 
 EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix='qa-desk')
 TREND_EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix='qa-trend')
+#: 实时报价走网络 I/O，单独一个池，避免拖慢日线/概览查询。
+QUOTE_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix='qa-quote')
 
 
 class DeskHandler(QABaseHandler):
@@ -39,6 +42,14 @@ class DeskHandler(QABaseHandler):
         except QueryError as exc:
             self.set_status(400)
             self.finish({'status': 'failed', 'error': str(exc)})
+            return
+        except ValueError as exc:
+            self.set_status(400)
+            self.finish({'status': 'failed', 'error': str(exc)})
+            return
+        except QuoteUnavailable as exc:
+            self.set_status(503)
+            self.finish({'status': 'unavailable', 'error': str(exc)})
             return
         except TrendQueryError as exc:
             self.set_status(400)
@@ -83,6 +94,80 @@ class DeskMarketOverviewHandler(DeskHandler):
             self.get_argument('order', 'desc'),
             self.get_argument('limit', '50'),
             self.get_argument('offset', '0'),
+        )
+
+
+class DeskBoardsHandler(DeskHandler):
+    """Industry/concept board list and fund-flow ranking (read-only)."""
+
+    def initialize(self, repository, board_repository):
+        super().initialize(repository)
+        self.board_repository = board_repository
+
+    async def get(self):
+        await self.run_query(
+            self.board_repository.boards,
+            self.get_argument('board_type', 'all'),
+            self.get_argument('as_of_date', '') or None,
+            self.get_argument('query', ''),
+            self.get_argument('sort', 'net_inflow'),
+            self.get_argument('order', 'desc'),
+            self.get_argument('limit', '50'),
+            self.get_argument('offset', '0'),
+            self.get_argument('has_flow', '0'),
+            self.get_argument('has_members', '0'),
+        )
+
+
+class DeskBoardMembersHandler(DeskHandler):
+    """As-of board members with names and latest raw close (read-only)."""
+
+    def initialize(self, repository, board_repository):
+        super().initialize(repository)
+        self.board_repository = board_repository
+
+    async def get(self):
+        await self.run_query(
+            self.board_repository.members,
+            self.get_argument('board_id', ''),
+            self.get_argument('as_of_date', '') or None,
+            self.get_argument('query', ''),
+            self.get_argument('limit', '50'),
+            self.get_argument('offset', '0'),
+            self.get_argument('board_code', ''),
+            self.get_argument('sort', 'code'),
+            self.get_argument('order', 'asc'),
+        )
+
+
+class DeskBoardHistoryHandler(DeskHandler):
+    """Board fund-flow history with explicit repeated/unavailable status."""
+
+    def initialize(self, repository, board_repository):
+        super().initialize(repository)
+        self.board_repository = board_repository
+
+    async def get(self):
+        await self.run_query(
+            self.board_repository.flow_history,
+            self.get_argument('board_id', ''),
+            self.get_argument('board_code', ''),
+            self.get_argument('days', '30'),
+        )
+
+
+class DeskSecurityBoardsHandler(DeskHandler):
+    """Industry/concept memberships of one security (read-only)."""
+
+    def initialize(self, repository, board_repository):
+        super().initialize(repository)
+        self.board_repository = board_repository
+
+    async def get(self):
+        await self.run_query(
+            self.board_repository.security_boards,
+            self.get_argument('security', ''),
+            self.get_argument('as_of_date', '') or None,
         )
 
 
@@ -213,13 +298,32 @@ class DeskPositionOpsHandler(DeskHandler):
 
 class DeskKlineHandler(DeskHandler):
     async def get(self):
-        await self.run_query(
-            self.repository.kline,
-            self.get_argument('security', ''),
-            self.get_argument('start', None),
-            self.get_argument('end', None),
-            self.get_argument('adjust', 'qfq'),
-        )
+        security = self.get_argument('security', '')
+        start = self.get_argument('start', None)
+        end = self.get_argument('end', None)
+        freq = (self.get_argument('freq', 'day') or 'day').strip().lower()
+        if freq == 'day':
+            await self.run_query(
+                self.repository.kline, security, start, end,
+                self.get_argument('adjust', 'qfq'))
+            return
+        # 分钟线只读 stock_min 原始价；复权仅对日线快照提供。
+        await self.run_query(self.repository.minutes, security, freq, start, end)
+
+
+class DeskQuoteHandler(DeskHandler):
+    """实时报价：股票与大盘指数共用；只读、短 TTL 缓存。"""
+
+    def initialize(self, service):
+        self.service = service
+
+    async def get(self):
+        securities = [item.strip() for item in
+                      (self.get_argument('securities', '') or '').split(',') if item.strip()]
+        indices = [item.strip() for item in
+                   (self.get_argument('indices', '') or '').split(',') if item.strip()]
+        await self.run_query(self.service.get, securities, indices,
+                             executor=QUOTE_EXECUTOR)
 
 
 class DeskTrendRankingHandler(DeskHandler):
@@ -244,7 +348,10 @@ class DeskTrendRankingHandler(DeskHandler):
         )
 
 
-def desk_routes(repository, accounts, trend_service=None):
+def desk_routes(repository, accounts, trend_service=None, board_repository=None):
+    from QUANTAXIS.QASU.desk.quote_service import QuoteService
+
+    quote_service = QuoteService()
     routes = [
         (r'/desk/overview', DeskOverviewHandler, {'repository': repository}),
         (r'/desk/market-overview', DeskMarketOverviewHandler, {'repository': repository}),
@@ -254,6 +361,7 @@ def desk_routes(repository, accounts, trend_service=None):
         (r'/desk/universe', DeskUniverseHandler, {'repository': repository}),
         (r'/desk/funnel-jobs', DeskFunnelJobHandler, {'repository': repository}),
         (r'/desk/kline', DeskKlineHandler, {'repository': repository}),
+        (r'/desk/quote', DeskQuoteHandler, {'service': quote_service}),
         (r'/desk/positions/operations', DeskPositionOpsHandler,
          {'repository': repository, 'accounts': accounts}),
         (r'/desk/accounts', DeskAccountsHandler,
@@ -267,6 +375,17 @@ def desk_routes(repository, accounts, trend_service=None):
         (r'/desk/accounts/([A-Za-z0-9_-]{3,40})/positions/((?:SH|SZ|BJ)(?::|%3[Aa])[0-9]{6})',
          DeskAccountsHandler, {'repository': repository, 'accounts': accounts}),
     ]
+    if board_repository is not None:
+        routes.extend([
+            (r'/desk/boards', DeskBoardsHandler,
+             {'repository': repository, 'board_repository': board_repository}),
+            (r'/desk/board-members', DeskBoardMembersHandler,
+             {'repository': repository, 'board_repository': board_repository}),
+            (r'/desk/board-flow-history', DeskBoardHistoryHandler,
+             {'repository': repository, 'board_repository': board_repository}),
+            (r'/desk/security-boards', DeskSecurityBoardsHandler,
+             {'repository': repository, 'board_repository': board_repository}),
+        ])
     if trend_service is not None:
         routes.append((r'/desk/trend-ranking', DeskTrendRankingHandler,
                        {'service': trend_service}))

@@ -1,0 +1,17 @@
+# AI 研究助手依赖（可选）
+#
+# 与主环境隔离：先克隆现有后端环境，再安装本文件，避免 LangChain 升级
+# 影响采集 / 回测链路。
+#
+#   cp -a .venv .venv-agent
+#   .venv-agent/bin/python -m pip install -r requirements-agent.txt
+#   .venv-agent/bin/python run/start_backend.py --env dev
+#
+# 版本按 2026-12-04 实际解析结果锁定；升级需单独验证 LangGraph API。
+langgraph==1.2.25
+langgraph-checkpoint==4.3.2
+langchain-core==1.9.0
+langchain-openai==1.8.6
+pydantic==2.14.4
+# 注意：langgraph-sdk 要求 websockets>=14，会把 websockets 升到 17.x；
+# 仅影响 pyppeteer（pyecharts_snapshot 截图），与后端/Agent 链路无关。
