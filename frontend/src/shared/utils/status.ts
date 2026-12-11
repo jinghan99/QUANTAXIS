@@ -17,6 +17,11 @@ export const STATUS_LABELS: Record<string, string> = {
   unavailable: '不可用',
   passed: '校验通过',
   not_run: '未校验',
+  // 扫描阶段（phase）与终态复用同一套中文，避免页面出现 finished/scan 原文
+  scan: '扫描中',
+  persist: '保存中',
+  finished: '已完成',
+  interrupted_at_startup: '启动中断',
 }
 
 export function statusLabel(status: string | null | undefined): string {

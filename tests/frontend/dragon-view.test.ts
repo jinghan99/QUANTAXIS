@@ -140,6 +140,7 @@ describe('DragonView', () => {
     expect(wrapper.text()).not.toContain('complet')
     expect(wrapper.text()).toContain('板块成员 PIT')
     expect(wrapper.text()).not.toContain('funnel_board_memberships')
+    expect(wrapper.text()).not.toContain('finished')
     expect(wrapper.text()).toContain('1 个交易日')
     expect(wrapper.text()).toContain('已完成')
   })
