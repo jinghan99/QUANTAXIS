@@ -25,7 +25,11 @@
 import csv
 import os
 
+import logging
+
 from QUANTAXIS.QAUtil import QA_util_log_expection
+
+LOGGER = logging.getLogger(__name__)
 """适用于老代码的回测
 现在已经废弃
 """
@@ -69,8 +73,8 @@ def QA_SU_save_account_to_csv(message, path=os.getcwd()):
                 message['body']['account']['history'][i].append(
                     message['body']['account']['assets'][i])
                 csvwriter.writerow(message['body']['account']['history'][i])
-            except:
-                pass
+            except Exception as exc:  # noqa: BLE001 - 单行写 CSV 失败不中断其余记录
+                LOGGER.warning('save_backtest: csv row failed: %s: %s', type(exc).__name__, exc)
 
 
 def QA_SU_save_pnl_to_csv(detail, cookie):

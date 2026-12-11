@@ -25,9 +25,12 @@
 from QUANTAXIS.QAUtil import DATABASE
 from QUANTAXIS.QASetting.QALocalize import strategy_path
 import datetime
+import logging
 import os
 import sys
 import requests
+
+LOGGER = logging.getLogger(__name__)
 """对于策略的存储
 """
 
@@ -38,9 +41,9 @@ def QA_SU_save_strategy(name, portfolio_cookie='default', account_cookie='defaul
         data = p.read()
         if if_web_request:
             try:
-                requests.get(webreuquestsurl, {'strategy_content': data})
-            except:
-                pass
+                requests.get(webreuquestsurl, {'strategy_content': data}, timeout=10)
+            except Exception as exc:  # noqa: BLE001 - webhook 失败不阻断保存，但必须留痕
+                LOGGER.warning('save_strategy: webhook failed: %s: %s', type(exc).__name__, exc)
 
         collection = DATABASE.strategy
         collection.insert_one({'name': name, 'account_cookie': account_cookie,

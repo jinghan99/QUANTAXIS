@@ -491,7 +491,10 @@ def QA_SU_save_stock_xdxr(client=DATABASE, ui_log=None, ui_progress=None):
               pymongo.ASCENDING)],
             unique=True
         )
-    except:
+    except (pymongo.errors.DuplicateKeyError, pymongo.errors.OperationFailure) as exc:
+        # 仅在“旧索引冲突/重复键”时重建集合；连接或权限错误不能删数据。
+        if getattr(exc, 'code', None) not in (None, 11000, 85, 86):
+            raise
         client.drop_collection('stock_xdxr')
         coll = client.stock_xdxr
         coll.create_index(
@@ -514,9 +517,13 @@ def QA_SU_save_stock_xdxr(client=DATABASE, ui_log=None, ui_progress=None):
                 ordered=False
             )
 
-        except:
-
+        except Exception as exc:  # noqa: BLE001 - 单只失败要记录，不能静默
             err.append(str(code))
+            QA_util_log_info(
+                '##JOB02 XDXR saving failed for {}: {}: {}'.format(
+                    str(code), type(exc).__name__, exc),
+                ui_log=ui_log
+            )
 
     for i_ in range(len(stock_list)):
         QA_util_log_info(

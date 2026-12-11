@@ -10,6 +10,19 @@ from pymongo.errors import PyMongoError
 from tornado.web import RequestHandler
 
 
+def chart_http_status(result: dict) -> int:
+    """K 线接口的 HTTP 状态。
+
+    有 K 线但分析不可用属于“请求成功、分析降级”：返回 200 + 业务状态
+    `unavailable`，避免浏览器把可用数据记成网络错误；完全没有 K 线才返回 422。
+    """
+    if not isinstance(result, dict):
+        return 200
+    if result.get("status") != "unavailable":
+        return 200
+    return 200 if result.get("bars") else 422
+
+
 class VPAHandler(RequestHandler):
     def initialize(self, service: Any, discovery: Any = None,
                    scanner: Any = None) -> None:
@@ -115,8 +128,9 @@ class VPAHandler(RequestHandler):
                     else:
                         function = self.service.preflight
                     result = await self.call(function, payload)
-                    if result.get("status") == "unavailable":
-                        self.set_status(422)
+                    status = chart_http_status(result)
+                    if status != 200:
+                        self.set_status(status)
             elif action == "runs" and run_id is None:
                 result = await self.call(self.service.submit, self.body())
                 self.set_status(202 if result["status"] in ("queued", "running") else 200)

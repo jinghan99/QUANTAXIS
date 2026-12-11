@@ -68,7 +68,11 @@ const vpaUnavailable = computed(() => {
   return Boolean(chart && (chart.status === 'unavailable' || chart.analysis?.status === 'unavailable'))
 })
 const vpaErrorText = computed(() => {
-  const reason = 'VPA 量价分析不可用：当前快照不足以完成至少 120 根已完成 K 线的分析。请检查 VPA 快照覆盖，或先扩大上方 K 线窗口。'
+  // 优先展示服务端给出的真实原因（例如数据加载超时），不能一律归因于快照不足
+  const serverReason = String(vpa.data.value?.error || '').trim()
+  const reason = serverReason
+    ? `VPA 量价分析不可用：${serverReason}`
+    : 'VPA 量价分析不可用：当前快照不足以完成至少 120 根已完成 K 线的分析。请检查 VPA 快照覆盖，或先扩大上方 K 线窗口。'
   if (vpaUnavailable.value && !allEvents.value.length && !alerts.value.length) return reason
   const message = vpa.error.value
   if (!message) return ''

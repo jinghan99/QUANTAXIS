@@ -23,6 +23,7 @@
 # SOFTWARE.
 
 import concurrent
+import logging
 import datetime
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import json
@@ -85,6 +86,16 @@ from QUANTAXIS.QAUtil import (
 from QUANTAXIS.QAData.data_fq import _QA_data_stock_to_fq
 from QUANTAXIS.QAFetch.QAQuery import QA_fetch_stock_day
 from QUANTAXIS.QAUtil import Parallelism
+
+LOGGER = logging.getLogger(__name__)
+
+
+def _is_duplicate_write(exc: Exception) -> bool:
+    """insert_many(ordered=False) 的重复键属于幂等写入，不应刷警告。"""
+    if getattr(exc, 'code', None) == 11000:
+        return True
+    text = str(exc).lower()
+    return 'duplicate key' in text or 'e11000' in text
 from QUANTAXIS.QAFetch.QATdx import ping, get_ip_list_by_multi_process_ping, stock_ip_list
 from multiprocessing import cpu_count
 
@@ -676,8 +687,10 @@ def QA_SU_save_stock_xdxr(client=DATABASE, ui_log=None, ui_progress=None):
                     QA_util_to_json_from_pandas(xdxr),
                     ordered=False
                 )
-            except:
-                pass
+            except Exception as exc:  # noqa: BLE001 - 重复键属幂等，其它失败需留痕
+                if not _is_duplicate_write(exc):
+                    LOGGER.warning('save_tdx: insert xdxr failed for %s: %s: %s',
+                                   code, type(exc).__name__, exc)
             try:
                 data = QA_fetch_stock_day(str(code), '1990-01-01',str(datetime.date.today()), 'pd')
                 qfq = _QA_data_stock_to_fq(data, xdxr, 'qfq')
@@ -5803,8 +5816,10 @@ def QA_SU_save_future_list(client=DATABASE, ui_log=None, ui_progress=None):
             QA_util_to_json_from_pandas(future_list),
             ordered=False
         )
-    except:
-        pass
+    except Exception as exc:  # noqa: BLE001 - 重复键属幂等，其它失败需留痕
+        if not _is_duplicate_write(exc):
+            LOGGER.warning('save_tdx: insert future list failed: %s: %s',
+                           type(exc).__name__, exc)
 
 
 def QA_SU_save_index_list(client=DATABASE, ui_log=None, ui_progress=None):
@@ -5817,8 +5832,10 @@ def QA_SU_save_index_list(client=DATABASE, ui_log=None, ui_progress=None):
             QA_util_to_json_from_pandas(index_list),
             ordered=False
         )
-    except:
-        pass
+    except Exception as exc:  # noqa: BLE001 - 重复键属幂等，其它失败需留痕
+        if not _is_duplicate_write(exc):
+            LOGGER.warning('save_tdx: insert index list failed: %s: %s',
+                           type(exc).__name__, exc)
 
 def QA_SU_save_single_future_day(code : str, client=DATABASE, ui_log=None, ui_progress=None):
     '''
