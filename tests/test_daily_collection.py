@@ -418,12 +418,17 @@ class OrphanRecoveryTests(unittest.TestCase):
         self.repository = CollectionRepository(self.database)
         self.folder = tempfile.mkdtemp(prefix='qa-recovery-')
 
-    def _task(self, task_id, pid, started, status='running'):
+    def _task(self, task_id, pid, started, status='running', created_at=None):
+        # 孤儿回收只处理 48 小时内的任务；fixture 必须相对当前时间，
+        # 固定日期会让该用例随时间推移必然失败（2026-12-11 已发生）。
+        if created_at is None:
+            from datetime import datetime, timedelta, timezone
+            created_at = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
         self.database.market_data_tasks.insert_one({
             '_id': task_id, 'task_id': task_id, 'environment': 'dev',
             'status': status, 'phase': 'download', 'owner_host': socket.gethostname(),
             'owner_pid': pid, 'owner_process_started': started,
-            'active_key': 'stock_collection_day', 'created_at': '2026-11-09T08:10:00+00:00',
+            'active_key': 'stock_collection_day', 'created_at': created_at,
             'parameters': {'period': 'day', 'start_date': '2026-11-09',
                            'end_date': '2026-11-09', 'securities': [SECURITY['security_id']],
                            'mode': 'incremental'},
@@ -471,6 +476,19 @@ class OrphanRecoveryTests(unittest.TestCase):
             manager.close()
         repair.assert_called_once_with(task_id)
         self.assertEqual(result['repairs'], [{'parent': task_id, 'child': child['task_id']}])
+
+    def test_stale_orphan_is_not_auto_repaired(self):
+        task_id = 'f' * 32
+        self._task(task_id, 999999, 1.0,
+                   created_at='2026-01-01T00:00:00+00:00')
+        manager = DailyCollectionManager(self.repository, Path(self.folder), 'dev')
+        try:
+            with patch.object(manager, 'repair', return_value={'task_id': 'g' * 32}) as repair:
+                result = manager.recover_orphans(auto_repair=True)
+        finally:
+            manager.close()
+        repair.assert_not_called()
+        self.assertEqual(result['repairs'], [])
 
     def test_repair_uses_full_overwrite_for_incomplete_securities(self):
         task_id = 'e' * 32

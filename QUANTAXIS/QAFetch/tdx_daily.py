@@ -6,6 +6,8 @@ import hashlib
 import io
 import struct
 import sys
+import threading
+import time as _time
 import zipfile
 from contextlib import contextmanager
 from datetime import datetime, time
@@ -216,7 +218,13 @@ def normalize_actions(rows: list[dict], security: dict) -> list[dict]:
 class TdxDailySource:
     """Each response and failed attempt is recorded before interpretation."""
 
-    def __init__(self, record: Callable, cancelled: Callable, endpoints=None):
+    # 瞬时失败重试：批量下载时 TDX 服务器会对高频建连限流，
+    # 复用连接后仍可能偶发失败，用短退避重试代替整只证券失败。
+    RETRY_ATTEMPTS = 2
+    RETRY_BACKOFF_SECONDS = 0.25
+
+    def __init__(self, record: Callable, cancelled: Callable, endpoints=None,
+                 api_factory=None):
         if endpoints is None:
             from QUANTAXIS.QAUtil import stock_ip_list
             preferred = [('shtdx.gtjas.com', 7709), ('jstdx.gtjas.com', 7709), ('sztdx.gtjas.com', 7709)]
@@ -225,29 +233,61 @@ class TdxDailySource:
         self.endpoints = list(endpoints)
         self.record, self.cancelled = record, cancelled
         self.endpoint = None
+        self._api_factory = api_factory  # None → 连接时解析模块级 EvidenceTdxAPI（便于打补丁）
+        # 连接复用：每个线程每个端点保留一个连接，避免 5000+ 次建连触发限流。
+        self._local = threading.local()
+        self._apis = []
+        self._lock = threading.Lock()
 
     def check_cancelled(self):
         if self.cancelled():
             raise CollectionCancelled('Cancellation requested.')
 
+    def _thread_connections(self):
+        cache = getattr(self._local, 'apis', None)
+        if cache is None:
+            cache = {}
+            self._local.apis = cache
+        return cache
+
+    def _drop(self, endpoint):
+        key = (endpoint[0], endpoint[1])
+        api = self._thread_connections().pop(key, None)
+        if api is None:
+            return
+        with self._lock:
+            if api in self._apis:
+                self._apis.remove(api)
+        try:
+            api.disconnect()
+        except Exception as cleanup_error:
+            self.record('disconnect_failure', {'endpoint': list(endpoint)},
+                        error=error_details(cleanup_error))
+            if getattr(api, 'client', None):
+                api.client.close()
+                api.client = None
+
     @contextmanager
     def connection(self, endpoint):
+        """复用线程内连接；失败时丢弃该连接，下次重连。"""
         self.check_cancelled()
-        api = EvidenceTdxAPI(self.record)
+        key = (endpoint[0], endpoint[1])
+        cache = self._thread_connections()
+        api = cache.get(key)
+        created = api is None
+        if created:
+            factory = self._api_factory or EvidenceTdxAPI
+            api = factory(self.record)
+            cache[key] = api
+            with self._lock:
+                self._apis.append(api)
         try:
-            api.connect(endpoint[0], endpoint[1], time_out=3)
+            if created:
+                api.connect(endpoint[0], endpoint[1], time_out=3)
             yield api
-        finally:
-            primary_error = sys.exc_info()[1]
-            try:
-                api.disconnect()
-            except Exception as cleanup_error:
-                self.record('disconnect_failure', {'endpoint': list(endpoint)}, error=error_details(cleanup_error))
-                if api.client:
-                    api.client.close()
-                    api.client = None
-                if primary_error is None:
-                    raise
+        except BaseException:
+            self._drop(endpoint)
+            raise
 
     def call(self, api, operation, *args):
         self.check_cancelled()
@@ -428,35 +468,59 @@ class TdxDailySource:
         data_errors = []
         endpoints = list(dict.fromkeys(([self.endpoint] if self.endpoint else []) + self.endpoints))[:3]
         for endpoint in endpoints:
-            try:
-                with self.connection(endpoint) as api:
-                    rows, complete = self._download_rows(
-                        api, spec['category'], security, start, max_pages)
-                    if period == 'day' and not complete:
-                        raise SourceError('Daily page limit reached before requested start.')
-                    bars = normalize_period_bars(rows, security, start, end, period, now=now)
-                    actions = []
-                    if period == 'day':
-                        response = self.call(api, 'get_xdxr_info',
-                                             security['protocol_market'], security['code'])
-                        if not isinstance(response, list):
-                            raise SourceError('Corporate-action response is not a list.')
-                        actions = normalize_actions(response, security)
-                    return bars, actions, list(endpoint), (
-                        'full' if complete else 'partial')
-            except CollectionCancelled:
-                raise
-            except Exception as exc:
-                if isinstance(exc, NoDataInWindow):
-                    data_errors.append(exc)
-                errors.append({'endpoint': list(endpoint), 'type': type(exc).__name__, 'message': str(exc)})
-                self.record('security_attempt', {'security_id': security['security_id']}, error=errors[-1])
+            attempt = 0
+            while True:
+                attempt += 1
+                try:
+                    with self.connection(endpoint) as api:
+                        rows, complete = self._download_rows(
+                            api, spec['category'], security, start, max_pages)
+                        if period == 'day' and not complete:
+                            raise SourceError('Daily page limit reached before requested start.')
+                        bars = normalize_period_bars(rows, security, start, end, period, now=now)
+                        actions = []
+                        if period == 'day':
+                            response = self.call(api, 'get_xdxr_info',
+                                                 security['protocol_market'], security['code'])
+                            if not isinstance(response, list):
+                                raise SourceError('Corporate-action response is not a list.')
+                            actions = normalize_actions(response, security)
+                    # 连接被复用，记住可用端点以减少后续切换
+                    self.endpoint = endpoint
+                    return bars, actions, list(endpoint), ('full' if complete else 'partial')
+                except CollectionCancelled:
+                    raise
+                except Exception as exc:
+                    if isinstance(exc, NoDataInWindow):
+                        data_errors.append(exc)
+                    else:
+                        errors.append({'endpoint': list(endpoint), 'type': type(exc).__name__,
+                                       'message': str(exc), 'attempt': attempt})
+                        self.record('security_attempt',
+                                    {'security_id': security['security_id']},
+                                    error=errors[-1])
+                    # 确定性缺口不重试；瞬时错误短退避重试，避免整只证券失败
+                    if isinstance(exc, NoDataInWindow) or attempt > self.RETRY_ATTEMPTS:
+                        break
+                    _time.sleep(self.RETRY_BACKOFF_SECONDS * attempt)
         if data_errors:
             # A successful source response with no traded bar in the window is a
             # deterministic gap (suspension/halt/new listing), not a fetch fault.
             # Preserve the full per-endpoint errors for diagnosis.
             raise NoDataInWindow('TDX security has no traded bars in window: ' + repr(errors))
         raise SourceError('TDX security download failed: ' + repr(errors))
+
+    def close(self) -> None:
+        """关闭本线程与已登记的所有复用连接（每个连接只断一次）。"""
+        for endpoint in list(self._thread_connections()):
+            self._drop(endpoint)
+        with self._lock:
+            apis, self._apis = list(self._apis), []
+        for api in apis:
+            try:
+                api.disconnect()
+            except Exception as cleanup_error:
+                self.record('disconnect_failure', {}, error=error_details(cleanup_error))
 
     def fetch(self, security: dict, start: str, end: str):
         """Backward-compatible daily fetch returning ``(bars, actions, endpoint)``."""
