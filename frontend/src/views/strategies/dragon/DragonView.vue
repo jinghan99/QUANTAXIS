@@ -12,6 +12,7 @@ import {
 } from '../../../api/strategies/dragon'
 import { errorMessage } from '../../../shared/api/client'
 import { formatCompact, formatNumber, formatPercent, formatPrice } from '../../../shared/utils/format'
+import { boardBasisLabel, statusLabel } from '../../../shared/utils/status'
 
 const defaults = ref<DragonDefaults | null>(null)
 const run = ref<DragonRun | null>(null)
@@ -240,9 +241,10 @@ onBeforeUnmount(stopPolling)
       <StatCard label="候选数" :value="formatNumber(run?.candidate_count ?? 0, 0)" />
       <StatCard label="事件数" :value="formatNumber(run?.event_count ?? 0, 0)" />
       <StatCard label="过滤数" :value="formatNumber(run?.filtered_count ?? filtered.length, 0)" />
-      <StatCard label="板块口径" :value="run?.board_pit ? 'PIT' : (run?.board_basis ? '快照' : '—')"
-                :hint="run?.board_basis || ''" />
-      <StatCard label="运行状态" :value="run?.status || '未运行'" :hint="run?.phase || ''" />
+      <StatCard label="板块口径" :value="boardBasisLabel(run?.board_basis)"
+                :hint="run ? (run.board_pit ? 'PIT 历史成员' : '快照口径') : '未扫描'" />
+      <StatCard label="运行状态" :value="run ? statusLabel(run.status) : '未运行'"
+                :hint="run?.phase ? statusLabel(run.phase) : ''" />
     </div>
 
     <PanelCard title="龙头候选" :subtitle="`${candidates.length} 只 · 点击行查看四区块`"

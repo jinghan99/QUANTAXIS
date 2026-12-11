@@ -14,7 +14,7 @@ import SecurityBoardsPanel from '../../components/market/SecurityBoardsPanel.vue
 import type { ChartMarker, ChanLayers } from '../../shared/components/chartTypes'
 import { useAsync } from '../../shared/composables/useAsync'
 import { changeClass, formatCompact, formatDate, formatDateTime, formatNumber, formatPercent, formatPrice } from '../../shared/utils/format'
-import { rangeFor, rangePresets, shiftDays, todayIso, type RangePreset } from '../../shared/utils/dates'
+import { DEFAULT_RANGE_PRESET, rangeFor, rangePresets, shiftDays, todayIso, type RangePreset } from '../../shared/utils/dates'
 import { fallbackWarning, loadKlineWithFallback, type KlineDisplayResponse } from '../../shared/utils/klineFallback'
 import { getChanChart, type ChanChart } from '../../api/strategies/chan'
 
@@ -24,7 +24,7 @@ const requestedSecurity = String(route.query.security ?? '')
 const security = ref(/^(SH|SZ|BJ):[0-9]{6}$/.test(requestedSecurity) ? requestedSecurity : 'SZ:000001')
 const securityName = ref('')
 const adjust = ref<'raw' | 'qfq'>('qfq')
-const preset = ref<RangePreset>('3M')
+const preset = ref<RangePreset>(DEFAULT_RANGE_PRESET)
 const initial = rangeFor(preset.value)
 const start = ref(initial.start)
 const end = ref(initial.end)

@@ -49,6 +49,9 @@ export const rangePresets: Array<{ id: RangePreset; label: string }> = [
   { id: 'YTD', label: '年初至今' },
 ]
 
+/** 行情详情默认区间：1 年（约 250 根日线），便于直接看中期趋势。 */
+export const DEFAULT_RANGE_PRESET: RangePreset = '1Y'
+
 export function rangeFor(preset: RangePreset, end = todayIso()): { start: string; end: string } {
   if (preset === 'YTD') return { start: `${end.slice(0, 4)}-01-01`, end }
   const days = preset === '1M' ? 30 : preset === '3M' ? 90 : preset === '6M' ? 180 : 365

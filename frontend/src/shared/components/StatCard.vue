@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import type { IconId } from '../../app/navigation'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   label: string
   value: string
   hint?: string
@@ -10,6 +11,14 @@ withDefaults(defineProps<{
   icon?: IconId
   loading?: boolean
 }>(), { tone: 'default', loading: false })
+
+// 长文本（日期、状态、口径）自动降一档字号并允许换行，避免省略号吃掉关键信息。
+const sizeClass = computed(() => {
+  const length = (props.value ?? '').length
+  if (length > 10) return 'is-long'
+  if (length > 7) return 'is-medium'
+  return ''
+})
 </script>
 
 <template>
@@ -21,8 +30,9 @@ withDefaults(defineProps<{
     <el-skeleton v-if="loading" :rows="0" animated class="stat-skeleton">
       <template #template><el-skeleton-item variant="h1" style="width: 70%; height: 26px" /></template>
     </el-skeleton>
-    <div v-else class="metric metric-xl stat-value">{{ value }}</div>
-    <p v-if="hint" class="stat-hint">{{ hint }}</p>
+    <div v-else class="metric metric-xl stat-value" :class="sizeClass"
+         :title="value">{{ value }}</div>
+    <p v-if="hint" class="stat-hint" :title="hint">{{ hint }}</p>
   </div>
 </template>
 
@@ -73,10 +83,14 @@ withDefaults(defineProps<{
 .stat-value {
   margin-top: 8px;
   color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 26px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
+
+/* 日期 10 字符、状态与口径名称较长时降字号，保证整串可见 */
+.stat-value.is-medium { font-size: 20px; }
+.stat-value.is-long { font-size: 16px; }
 
 .stat-skeleton {
   margin-top: 10px;

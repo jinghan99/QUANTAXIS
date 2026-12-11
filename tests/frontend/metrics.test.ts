@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { equityMetrics, periodChange, progressRatio } from '../../frontend/src/shared/utils/metrics'
-import { rangeFor, shiftDays, todayIso, isValidIsoDate } from '../../frontend/src/shared/utils/dates'
+import { DEFAULT_RANGE_PRESET, rangeFor, shiftDays, todayIso, isValidIsoDate } from '../../frontend/src/shared/utils/dates'
 
 describe('equity metrics', () => {
   it('computes return, drawdown and endpoints', () => {
@@ -53,6 +53,10 @@ describe('date ranges', () => {
   it('builds presets and validates dates', () => {
     expect(rangeFor('YTD', '2026-11-04')).toEqual({ start: '2026-01-01', end: '2026-11-04' })
     expect(rangeFor('1M', '2026-11-04').start).toBe('2026-10-05')
+    // 行情详情默认展示 1 年，避免只看到 3 个月的短窗口
+    expect(DEFAULT_RANGE_PRESET).toBe('1Y')
+    expect(rangeFor(DEFAULT_RANGE_PRESET, '2026-12-11')).toEqual(
+      { start: '2025-12-11', end: '2026-12-11' })
     expect(isValidIsoDate('2026-11-04')).toBe(true)
     expect(isValidIsoDate('2026-13-04')).toBe(false)
     expect(isValidIsoDate('04/11/2026')).toBe(false)

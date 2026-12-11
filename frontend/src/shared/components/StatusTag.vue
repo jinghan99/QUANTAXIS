@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { statusLabel } from '../utils/status'
 
 const props = defineProps<{ status: string; label?: string }>()
 
@@ -23,7 +24,10 @@ const palette: Record<string, { label: string; type: 'primary' | 'success' | 'in
   not_run: { label: '未校验', type: 'info' },
 }
 
-const meta = computed(() => palette[props.status] ?? { label: props.status || '未知', type: 'info' as const })
+const meta = computed(() => ({
+  label: palette[props.status]?.label ?? statusLabel(props.status),
+  type: palette[props.status]?.type ?? ('info' as const),
+}))
 </script>
 
 <template>

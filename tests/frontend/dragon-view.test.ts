@@ -135,6 +135,11 @@ describe('DragonView', () => {
     await flushPromises()
     expect(api.getHistory).toHaveBeenCalled()
     expect(wrapper.text()).toContain('历史推荐')
+    // 状态与口径必须中文展示，不能出现英文枚举或被截断的原文
+    expect(wrapper.text()).toContain('已完成')
+    expect(wrapper.text()).not.toContain('complet')
+    expect(wrapper.text()).toContain('板块成员 PIT')
+    expect(wrapper.text()).not.toContain('funnel_board_memberships')
     expect(wrapper.text()).toContain('1 个交易日')
     expect(wrapper.text()).toContain('已完成')
   })
