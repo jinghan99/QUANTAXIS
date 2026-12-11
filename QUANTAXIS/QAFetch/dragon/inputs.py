@@ -147,10 +147,17 @@ class DragonInputSource:
         wanted = sorted({str(value)[:10] for value in dates if value})
         if not wanted:
             return {}
-        rows = self._find(
-            "stock_day", {"date": {"$in": wanted}},
-            {"_id": 0, "market": 1, "code": 1, "security_id": 1, "date": 1,
-             "open": 1, "high": 1, "low": 1, "close": 1, "vol": 1, "amount": 1})
+        # 20 个交易日约 11 万条：逐日查询是 N 次随机读（实测 121 docs/s），
+        # 按日期区间排序流式读可顺序预取（实测 1641 docs/s，13.5x）。
+        # 按 5 个交易日分块：冷块实测约 500 docs/s，5 天约 2.7 万条，单块可控。
+        rows: list[dict[str, Any]] = []
+        for index in range(0, len(wanted), 5):
+            window = wanted[index:index + 5]
+            rows.extend(self._find(
+                "stock_day", {"date": {"$gte": window[0], "$lte": window[-1]}},
+                {"_id": 0, "market": 1, "code": 1, "security_id": 1, "date": 1,
+                 "open": 1, "high": 1, "low": 1, "close": 1, "vol": 1, "amount": 1},
+                sort=[("date", 1)]))
         grouped: dict[str, list[dict[str, Any]]] = {date: [] for date in wanted}
         for row in rows:
             date = str(row.get("date") or "")[:10]
@@ -192,9 +199,11 @@ class DragonInputSource:
                 groups.setdefault(snapshot_of[security_id], []).append(security_id)
             else:
                 groups.setdefault(None, []).append(security_id)
+        # 按 50 只一批用 $or 索引并集读取；不在数据库侧排序（$or 全局排序代价高，
+        # 下方会按证券再排序）。逐证券单查询会退化成上万次往返，反而更慢。
         for snapshot_id, group_ids in groups.items():
-            for index in range(0, len(group_ids), 200):
-                chunk = group_ids[index:index + 200]
+            for index in range(0, len(group_ids), 50):
+                chunk = group_ids[index:index + 50]
                 clauses = []
                 for security_id in chunk:
                     market, code = split_security_id(security_id)
@@ -206,19 +215,19 @@ class DragonInputSource:
                 rows = self._find(
                     collection, query,
                     {"_id": 0, "market": 1, "code": 1, "security_id": 1, "date": 1,
-                     "open": 1, "high": 1, "low": 1, "close": 1, "vol": 1, "amount": 1},
-                    sort=[("date", 1)])
+                     "open": 1, "high": 1, "low": 1, "close": 1, "vol": 1, "amount": 1})
                 for row in rows:
-                    market = str(row.get("market") or "")
-                    code = str(row.get("code") or "")
-                    security_id = str(row.get("security_id") or f"{market}:{code}")
+                    market_value = str(row.get("market") or "")
+                    code_value = str(row.get("code") or "")
+                    security_value = str(row.get("security_id") or f"{market_value}:{code_value}")
                     bar = Bar.from_doc(row)
-                    if bar is not None:
-                        try:
-                            security_id = normalize_security_id(security_id)
-                        except ValueError:
-                            continue
-                        bars_by_sid.setdefault(security_id, []).append(bar)
+                    if bar is None:
+                        continue
+                    try:
+                        security_value = normalize_security_id(security_value)
+                    except ValueError:
+                        continue
+                    bars_by_sid.setdefault(security_value, []).append(bar)
         for values in bars_by_sid.values():
             values.sort(key=lambda item: item.date)
         all_dates = [bar.date for values in bars_by_sid.values() for bar in values]

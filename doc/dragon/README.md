@@ -13,6 +13,7 @@
 | [01-spec-v1.md](01-spec-v1.md) | 因子口径、参数、PIT 与状态 |
 | [02-implementation.md](02-implementation.md) | 模块、接口、集合与执行流程 |
 | [03-acceptance.md](03-acceptance.md) | 测试矩阵、验收命令、浏览器与回退 |
+| [05-backtest.md](05-backtest.md) | 策略级回测：命令、成交假设、指标与已知偏差 |
 
 ## 快速口径
 
