@@ -51,10 +51,12 @@ def _severity_filter(minimum: str) -> List[str]:
 
 
 class SignalRepository:
-    def __init__(self, database: Any, *, environment: str = "dev",
+    def __init__(self, database: Any, *, environment: str | None = None,
                  timeout_ms: int = 15000) -> None:
         self.db = database
-        self.environment = environment
+        from QUANTAXIS.QAUtil.runtime_env import resolve_environment
+
+        self.environment = resolve_environment(environment)
         self.timeout_ms = int(timeout_ms)
         self.messages = database[MESSAGES]
         self.settings_collection = database[SETTINGS]

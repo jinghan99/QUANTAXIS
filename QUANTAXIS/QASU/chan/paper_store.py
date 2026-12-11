@@ -58,9 +58,13 @@ class PaperLedgerStore:
     """三张台账集合的写入/读取入口。"""
 
     database: object
-    environment: str = "dev"
+    environment: str | None = None
 
     def __post_init__(self) -> None:
+        if self.environment is None:
+            from QUANTAXIS.QAUtil.runtime_env import current_environment
+
+            self.environment = current_environment()
         if self.environment not in ENVIRONMENTS:
             raise PaperLedgerError(f"environment 必须是 {ENVIRONMENTS}")
         self._ensured = False

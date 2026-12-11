@@ -37,11 +37,13 @@ def _limit(value: Any, default: int = 50) -> int:
 
 
 class AgentRepository:
-    def __init__(self, database: Any, environment: str = "dev"):
+    def __init__(self, database: Any, environment: str | None = None):
         if getattr(database, "name", None) != DEFAULT_DATABASE:
             raise ValueError("configured quantaxis database required")
         self.db = database
-        self.environment = environment
+        from QUANTAXIS.QAUtil.runtime_env import resolve_environment
+
+        self.environment = resolve_environment(environment)
         self.settings_collection = database[SETTINGS]
         self.runs = database[RUNS]
         self.messages_collection = database[MESSAGES]

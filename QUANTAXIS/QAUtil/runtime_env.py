@@ -25,3 +25,10 @@ def current_environment() -> str:
     if value not in ENVIRONMENTS:
         raise RuntimeError(f'{ENV_VAR} 未设置或无效（{value!r}）；须由启动入口设置为 {ENVIRONMENTS}')
     return value
+
+
+def resolve_environment(value: str | None) -> str:
+    """显式传入优先；未传入时读 QUANTAXIS_ENV，绝不回落硬编码 dev。"""
+    if value is not None and str(value).strip():
+        return str(value).strip()
+    return current_environment()

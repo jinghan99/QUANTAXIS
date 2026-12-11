@@ -27,6 +27,17 @@ class RuntimeEnvTests(unittest.TestCase):
             self.assertEqual(runtime_env.set_environment(' prod '), 'prod')
             self.assertEqual(runtime_env.current_environment(), 'prod')
 
+    def test_resolve_prefers_explicit_value(self):
+        with mock.patch.dict(os.environ, {runtime_env.ENV_VAR: 'dev'}, clear=True):
+            self.assertEqual(runtime_env.resolve_environment('prod'), 'prod')
+
+    def test_resolve_falls_back_to_runtime_env_not_dev(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(RuntimeError):
+                runtime_env.resolve_environment(None)
+        with mock.patch.dict(os.environ, {runtime_env.ENV_VAR: 'prod'}, clear=True):
+            self.assertEqual(runtime_env.resolve_environment(None), 'prod')
+
     def test_set_rejects_unknown_environment(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(ValueError):

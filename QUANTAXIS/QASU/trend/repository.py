@@ -20,9 +20,11 @@ def now_iso() -> str:
 
 
 class TrendScoreRepository:
-    def __init__(self, database, environment: str = "dev"):
+    def __init__(self, database, environment: str | None = None):
         self.db = database
-        self.environment = environment
+        from QUANTAXIS.QAUtil.runtime_env import resolve_environment
+
+        self.environment = resolve_environment(environment)
         self.scores = database.trend_daily_scores
         self.runs = database.trend_daily_runs
 
