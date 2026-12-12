@@ -27,7 +27,7 @@
 1. `as_of` 默认取 `stock_day` 最近完整交易日；指定时不得晚于今天。
 2. 股票池来自 `stock_list`，默认剔除北交所与名称前缀 ST；上限 `max_scan_universe`。
 3. 板块成员优先 `funnel_board_memberships` 的 `as_of_date <= as_of` 最新 PIT 快照；缺失时退回 `stock_block` 当前快照，并标 `pit=false`、`basis=stock_block`。
-4. 用最近 6 个交易日横截面计算行情开关；按板块涨停数、涨幅中位数、成交额排序选最题材。
+4. 用最近 6 个交易日横截面计算行情开关；只保留概念板块（`board_kinds`），按板块涨停数、涨幅中位数、成交额排序选最题材。
 5. 对选中板块的成员加载原始日线（涨跌停/成交额）与前复权日线（收益/形态），计算 D/T/S 因子。
 6. 输出候选、事件、诊断；落库 `dragon_scan_runs/candidates/events`（环境隔离）。
 7. 四区块按单证券按需计算，不依赖扫描结果。
@@ -36,6 +36,8 @@
 
 - run：`queued/running/completed/partial/failed/cancelled`
 - 候选阶段：`candidate/leader/top_risk/second_wave_watch/second_wave_triggered`
+- 候选角色（不改变 stage）：`龙一/龙二/涨停跟风/跟风`，按板块内评分顺序分配。
+- 可交易标记：`tradable` + `gate_reason`；防守行情（`regime_gate=True`）、顶部风险、可选率先门槛会标为不可交易，候选仍保留用于展示。
 - 数据状态：`available/degraded/unavailable`，缺失字段显式列出。
 
 ## 已知近似与未实现
@@ -45,7 +47,8 @@
 - 换手率/流通市值未采集；用成交额分位与量能放大代理。
 - T10/T11 分时顶部信号、T12 停牌/监管、D14 龙虎榜、D15 基金持仓、S13 资讯刺激未实现。
 - 第二春 A 浪为启发式识别（窗口最高/最低收盘），不是波浪计数。
-- 第二春 `breakout`/`triggered` 需要 `gain_ok`（A 浪涨幅 >= 阈值）且 `retrace_in_zone`（回撤 0.382–0.5）；弱 A 浪只保留 `none/washing`。
+- 第二春 `breakout`/`triggered` 需要 `gain_ok`（A 浪涨幅 >= 阈值）且 `retrace_in_zone`（v2 回撤 0.5–0.618）；弱 A 浪只保留 `none/washing`。
+- 顶部硬信号只有 `T1&T2`、`T5`（`top_hard_signals` 可配置）；T9 跌破 MA10 自 v2 起是普通风险项。
 - S7 突破还要求放量（成交额 > 1.5×20 日均额）；未放量只标记 `S7_price_breakout`，不进入 breakout。
 - 同一证券可属于多个板块：候选按 `(environment, run_id, board_id, security_id)` 唯一保留，事件 ID 也包含 `board_id`，不会互相覆盖。
 - 板块成员超过 `max_membership_age_days=7` 天会降级；`stock_xdxr` 除权日跳过涨跌停/收益；qfq 快照锚点晚于 `as_of` 时写入 `pit_warnings`。
@@ -74,6 +77,7 @@ python3 -m unittest \
   tests.QAWebServer.dragon.test_mount -v
 ```
 
-结果：59 项通过（2026-12-09）。
+结果：81 项通过（策略包，2026-12-12，含 v2 参数/板块口径/角色/交易门槛/书规则回测用例）；
+`tests/QASU/dragon` 14 项、`tests/QAWebServer/dragon` 14 项通过。
 
 真实数据扫描需要 MongoDB 配置与 `stock_day`/`stock_list`/板块成员覆盖；运行前按 AGENTS 0.1 报告副作用并获授权。前端见 `frontend/src/views/strategies/dragon/README.md`。

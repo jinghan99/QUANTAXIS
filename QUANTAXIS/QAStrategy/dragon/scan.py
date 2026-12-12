@@ -76,10 +76,26 @@ class DragonScanner:
                 previous_limit_up[security_id] = limit_up
         return latest_by_sid, {"dates": ordered, "rows_by_date": rows_by_date}
 
+    def _tradability(self, item: dict[str, Any], *, regime_state: str,
+                     params: DragonParameters) -> tuple[bool, Optional[str]]:
+        """行情门槛与交易约束：不可交易的候选仍列出，但标注原因，回测据此排除。"""
+        if params.regime_gate and regime_state == "defense":
+            return False, "防守行情：书中不做龙头（防守行情不接龙头）"
+        if item.get("stage") == "top_risk":
+            return False, "顶部风险信号触发"
+        metrics = item.get("metrics") or {}
+        if params.require_first_limit and metrics.get("first_limit_rank") != 1:
+            return False, "非板块内率先涨停（率先门槛）"
+        return True, None
+
     def _rank_boards(self, boards: Any, metrics: dict[str, dict[str, Any]],
                      *, min_members: int = 3) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
+        allowed_kinds = set(self.parameters.board_kinds)
         for board_id, info in boards.boards.items():
+            # 题材口径：只保留概念板块（书：锁定最题材），行业板块不参与选股
+            if info.get("board_type") not in allowed_kinds:
+                continue
             members = [sid for sid in info["members"] if sid in metrics]
             if len(members) < min_members:
                 continue
@@ -219,7 +235,8 @@ class DragonScanner:
                     })
                     continue
                 bars = qfq_bars.get(sid) or raw_bars.get(sid) or []
-                tops = top_signals(bars, lookback=params.top_lookback)
+                tops = top_signals(bars, lookback=params.top_lookback,
+                                   hard_signals=params.top_hard_signals)
                 waves = second_wave(
                     bars, sid, name=names.get(sid), lookback=params.wave_lookback,
                     min_gain=params.second_wave_min_gain,
@@ -239,9 +256,12 @@ class DragonScanner:
                     item["stage"] = "second_wave_watch"
                 else:
                     item["stage"] = base
+                item["tradable"], item["gate_reason"] = self._tradability(
+                    item, regime_state=regime["state"], params=params)
                 candidates.append(item)
 
         candidates.sort(key=lambda item: (-item["score"], item["security_id"]))
+        _assign_roles(candidates)
         for rank, item in enumerate(candidates, 1):
             item["rank"] = rank
         candidates = candidates[:request.max_candidates]
@@ -376,3 +396,20 @@ class DragonScanner:
             progress({"phase": "finished", "status": status,
                       "candidates": len(candidates), "events": len(events)})
         return result
+
+
+def _assign_roles(candidates: list[dict[str, Any]]) -> None:
+    """按板块分配角色：板块内涨停且评分最高为龙一，其次为龙二，其余涨停为涨停跟风，未涨停为跟风。
+
+    输入须已按评分降序排列；角色不改变 stage，只补充书中的“龙大/龙二/跟风”口径。
+    """
+    seen: dict[str, int] = {}
+    for item in candidates:
+        evidence = item.get("evidence") or {}
+        if not evidence.get("D1_limit_up"):
+            item["role"] = "跟风"
+            continue
+        board_id = str(item.get("board_id") or "")
+        seen[board_id] = seen.get(board_id, 0) + 1
+        order = seen[board_id]
+        item["role"] = "龙一" if order == 1 else ("龙二" if order == 2 else "涨停跟风")

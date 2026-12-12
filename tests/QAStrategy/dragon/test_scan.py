@@ -150,13 +150,81 @@ class ScannerTests(unittest.TestCase):
     def test_same_security_in_two_boards_keeps_both_candidates_and_events(self):
         source = FakeSource()
         source.boards.boards["b2"]["members"].add("SH:600000")
-        scanner = DragonScanner(source, None, DragonParameters(min_amount_ma20=0.0))
+        scanner = DragonScanner(source, None, DragonParameters(
+            min_amount_ma20=0.0, board_kinds=("concept", "industry")))
         result = scanner.scan(ScanRequest(scope="all", as_of=_dates()[-1]))
         rows = [item for item in result["candidates"] if item["security_id"] == "SH:600000"]
         self.assertEqual({item["board_id"] for item in rows}, {"b1", "b2"})
         events = [item for item in result["events"] if item["security_id"] == "SH:600000"]
         self.assertEqual(len(events), 2)
         self.assertEqual(len({item["event_id"] for item in events}), 2)
+
+    def test_default_excludes_industry_boards(self):
+        source = FakeSource()
+        source.boards.boards["b2"]["members"].add("SH:600000")
+        scanner = DragonScanner(source, None, DragonParameters(min_amount_ma20=0.0))
+        result = scanner.scan(ScanRequest(scope="all", as_of=_dates()[-1]))
+        boards = {item["board_id"] for item in result["candidates"]}
+        self.assertNotIn("b2", boards, "行业板块不得参与题材选股")
+
+
+class RoleAndGateTests(unittest.TestCase):
+    def test_roles_follow_score_order_within_board(self):
+        from QUANTAXIS.QAStrategy.dragon.scan import _assign_roles
+
+        rows = [
+            {"security_id": "SH:600001", "board_id": "b1", "evidence": {"D1_limit_up": 1}},
+            {"security_id": "SH:600002", "board_id": "b1", "evidence": {"D1_limit_up": 1}},
+            {"security_id": "SH:600003", "board_id": "b1", "evidence": {"D1_limit_up": 1}},
+            {"security_id": "SH:600004", "board_id": "b1", "evidence": {"D1_limit_up": 0}},
+            {"security_id": "SH:600005", "board_id": "b2", "evidence": {"D1_limit_up": 1}},
+        ]
+        _assign_roles(rows)
+        self.assertEqual([row["role"] for row in rows],
+                         ["龙一", "龙二", "涨停跟风", "跟风", "龙一"])
+
+    def test_defense_regime_marks_candidates_not_tradable(self):
+        from QUANTAXIS.QAStrategy.dragon.scan import DragonScanner
+
+        scanner = DragonScanner(None, None, DragonParameters())
+        ok, reason = scanner._tradability({"stage": "leader", "metrics": {}},
+                                          regime_state="defense", params=DragonParameters())
+        self.assertFalse(ok)
+        self.assertIn("防守", reason)
+        ok, reason = scanner._tradability({"stage": "leader", "metrics": {}},
+                                          regime_state="offense", params=DragonParameters())
+        self.assertTrue(ok)
+        self.assertIsNone(reason)
+
+    def test_regime_gate_can_be_disabled(self):
+        from QUANTAXIS.QAStrategy.dragon.scan import DragonScanner
+
+        scanner = DragonScanner(None, None, DragonParameters(regime_gate=False))
+        ok, _ = scanner._tradability({"stage": "leader", "metrics": {}},
+                                     regime_state="defense",
+                                     params=DragonParameters(regime_gate=False))
+        self.assertTrue(ok)
+
+    def test_top_risk_stage_is_not_tradable(self):
+        from QUANTAXIS.QAStrategy.dragon.scan import DragonScanner
+
+        scanner = DragonScanner(None, None, DragonParameters())
+        ok, reason = scanner._tradability({"stage": "top_risk", "metrics": {}},
+                                          regime_state="offense", params=DragonParameters())
+        self.assertFalse(ok)
+        self.assertIn("顶部", reason)
+
+    def test_first_limit_gate_is_optional(self):
+        from QUANTAXIS.QAStrategy.dragon.scan import DragonScanner
+
+        scanner = DragonScanner(None, None, DragonParameters())
+        item = {"stage": "candidate", "metrics": {"first_limit_rank": 3}}
+        self.assertTrue(scanner._tradability(item, regime_state="offense",
+                                             params=DragonParameters())[0])
+        strict = DragonParameters(require_first_limit=True)
+        ok, reason = scanner._tradability(item, regime_state="offense", params=strict)
+        self.assertFalse(ok)
+        self.assertIn("率先", reason)
 
 
 if __name__ == "__main__":

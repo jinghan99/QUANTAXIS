@@ -70,13 +70,14 @@ class CheckpointTests(unittest.TestCase):
     def test_missing_file_returns_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             loaded = module.load_checkpoint(pathlib.Path(tmp) / 'none.json')
-            self.assertEqual(loaded, {'book': {}, 'skipped': []})
+            self.assertEqual(loaded, {'book': {}, 'skipped': [], 'regimes': {}})
 
     def test_corrupt_file_returns_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / 'ckpt.json'
             path.write_text('{not json', encoding='utf-8')
-            self.assertEqual(module.load_checkpoint(path), {'book': {}, 'skipped': []})
+            self.assertEqual(module.load_checkpoint(path),
+                             {'book': {}, 'skipped': [], 'regimes': {}})
 
     def test_resume_skips_completed_dates(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -90,13 +91,14 @@ class CheckpointTests(unittest.TestCase):
                     calls.append(request.as_of)
                     return {'candidates': [{'security_id': 'SZ:000001', 'rank': 1}]}
 
-            book, skipped = module.build_candidate_book(
+            book, skipped, regimes = module.build_candidate_book(
                 object(), ['2026-12-10', '2026-12-09'], 'dev',
                 scanner=FakeScanner(), checkpoint=path, resume=True,
                 request_factory=lambda as_of: types.SimpleNamespace(as_of=as_of))
             self.assertEqual(calls, ['2026-12-09'])
             self.assertEqual(sorted(book), ['2026-12-09', '2026-12-10'])
             self.assertEqual(skipped, [])
+            self.assertEqual(regimes, {})
 
 
 class PreflightTests(unittest.TestCase):
@@ -151,6 +153,143 @@ class PreflightTests(unittest.TestCase):
         gate = module.preflight(db, load_getter=lambda: 0.0)
         self.assertTrue(gate['ok'])
         self.assertEqual(gate['reasons'], [])
+
+
+class BookRuleSimulationTests(unittest.TestCase):
+    """书规则逐日模拟：止损、顶部硬信号、涨停开盘不买、跌停顺延、不可交易跳过。"""
+
+    DAYS = [f'2026-01-{d:02d}' for d in range(1, 21)]
+
+    def _bar(self, date, open_, close, prev_close=None):
+        return types.SimpleNamespace(date=date, open=open_, high=max(open_, close) * 1.01,
+                                     low=min(open_, close) * 0.99, close=close, amount=1e8)
+
+    def _series(self, closes, opens=None):
+        opens = opens or closes
+        return [self._bar(day, opens[i], closes[i]) for i, day in enumerate(self.DAYS[:len(closes)])]
+
+    def _run(self, qfq, raw=None, *, tradable=True, tops_fn=None, horizon=5, stop=0.08):
+        sid = 'SH:600000'
+        book = {self.DAYS[0]: [{'security_id': sid, 'rank': 1, 'role': '龙一',
+                                'tradable': tradable}]}
+        raw = raw if raw is not None else qfq
+        return module.simulate_book_rules(
+            book, {sid: qfq}, {sid: raw}, self.DAYS, [horizon], module.Fees(),
+            ratios={sid: 0.10}, stop_loss_pct=stop,
+            tops_fn=tops_fn or (lambda bars, **kw: {'hard_signals': []}))
+
+    def test_holds_to_horizon_when_nothing_triggers(self):
+        flat = self._series([10.0] * 20)
+        trades = self._run(flat, horizon=5)
+        self.assertEqual(len(trades), 1)
+        self.assertEqual(trades[0]['status'], 'filled')
+        self.assertEqual(trades[0]['reason'], '持有期满')
+        self.assertEqual(trades[0]['hold_days'], 5)
+
+    def test_stop_loss_exits_next_open(self):
+        closes = [10.0, 10.0, 8.9] + [8.9] * 17   # 信号次日买入后第 2 天收盘 -11%
+        trades = self._run(self._series(closes), horizon=5)
+        self.assertEqual(trades[0]['reason'], '止损')
+        self.assertLess(trades[0]['hold_days'], 5)
+
+    def test_top_hard_signal_exits_next_open(self):
+        calls = {'n': 0}
+
+        def tops(bars, **kwargs):
+            calls['n'] += 1
+            return {'hard_signals': ['T5_bearish_engulf'] if len(bars) >= 3 else []}
+
+        trades = self._run(self._series([10.0] * 20), tops_fn=tops, horizon=5)
+        self.assertEqual(trades[0]['reason'], '顶部硬信号')
+        self.assertGreater(calls['n'], 0)
+
+    def test_limit_up_open_cannot_be_bought(self):
+        qfq = self._series([10.0] * 20)
+        raw = self._series([10.0] * 20)
+        # 信号日收盘 10.0；次日原始开盘 11.0 = 涨停价，买不进
+        raw[1] = self._bar(self.DAYS[1], 11.0, 11.0)
+        trades = self._run(qfq, raw, horizon=5)
+        self.assertEqual(trades[0]['status'], 'skipped')
+        self.assertIn('涨停', trades[0]['reason'])
+
+    def test_limit_down_open_delays_exit(self):
+        qfq = self._series([10.0] * 20)
+        raw = self._series([10.0] * 20)
+        # 持有期满那天（entry+5 的开盘）跌停：顺延一天卖出
+        exit_day_index = 1 + 5
+        prev = raw[exit_day_index - 1]
+        raw[exit_day_index] = self._bar(self.DAYS[exit_day_index], 9.0, 9.0)
+        trades = self._run(qfq, raw, horizon=5)
+        self.assertEqual(trades[0]['status'], 'filled')
+        self.assertEqual(trades[0]['hold_days'], 6)
+
+    def test_non_tradable_candidate_is_not_traded(self):
+        trades = self._run(self._series([10.0] * 20), tradable=False, horizon=5)
+        self.assertEqual(trades, [])
+
+    def test_summary_counts_exit_reasons(self):
+        trades = [
+            {'status': 'filled', 'ret': 0.02, 'horizon_max': 5, 'reason': '止损', 'hold_days': 2},
+            {'status': 'filled', 'ret': -0.01, 'horizon_max': 5, 'reason': '持有期满', 'hold_days': 5},
+            {'status': 'skipped', 'reason': '涨停开盘买不进'},
+        ]
+        summary = module.summarize_book_trades(trades, 5)
+        self.assertEqual(summary['filled']['n'], 2)
+        self.assertEqual(summary['skipped'], 1)
+        self.assertEqual(summary['exit_reasons'], {'止损': 1, '持有期满': 1})
+        self.assertEqual(summary['skipped_reasons'], {'涨停开盘买不进': 1})
+
+
+class CachedSourceTests(unittest.TestCase):
+    def test_amount_history_aggregates_once_and_slices_by_as_of(self):
+        calls = {'n': 0}
+
+        class Col:
+            def aggregate(self, pipeline, maxTimeMS=None):
+                calls['n'] += 1
+                return [{'_id': f'2026-01-{d:02d}', 'amount': float(d)} for d in range(1, 31)]
+
+        class DB:
+            stock_day = Col()
+
+        class Src:
+            db = DB()
+
+            def amount_history(self, as_of, days=250):
+                raise AssertionError('不应逐日聚合')
+
+        cached = module.CachingDragonSource(Src(), bar_start='2026-01-01',
+                                            bar_end='2026-01-31', timeout_ms=1000)
+        # 至少取 20 日：as_of 之前的日期参与分位，之后的日期不得泄漏
+        self.assertEqual(cached.amount_history('2026-01-10', days=20),
+                         [float(d) for d in range(1, 11)])
+        self.assertEqual(cached.amount_history('2026-01-25', days=20),
+                         [float(d) for d in range(6, 26)])
+        self.assertEqual(calls['n'], 1)
+
+    def test_amount_history_failure_returns_empty_without_fake_values(self):
+        class Col:
+            def aggregate(self, pipeline, maxTimeMS=None):
+                raise RuntimeError('MaxTimeMSExpired')
+
+        class DB:
+            stock_day = Col()
+
+        class Src:
+            db = DB()
+
+        cached = module.CachingDragonSource(Src(), bar_start='2026-01-01',
+                                            bar_end='2026-01-31', timeout_ms=1000)
+        self.assertEqual(cached.amount_history('2026-01-05'), [])
+
+    def test_summarize_regimes_counts_states(self):
+        regimes = {f'2026-01-{d:02d}': {'state': 'defense' if d < 4 else 'offense'}
+                   for d in range(1, 7)}
+        out = module.summarize_regimes(regimes)
+        self.assertEqual(out['states'], {'defense': 3, 'offense': 3})
+        self.assertEqual(out['days'], 6)
+        self.assertEqual(out['first_days']['offense'],
+                         ['2026-01-04', '2026-01-05', '2026-01-06'])
 
 
 if __name__ == '__main__':

@@ -29,7 +29,7 @@ class MountTests(unittest.TestCase):
         mounted = mount(FakeDB())
         self.assertTrue(mounted["routes"])
         self.assertTrue(any("/dragon/api/" in route[0] for route in mounted["routes"]))
-        self.assertEqual(mounted["parameters"].version, "dragon_v1")
+        self.assertEqual(mounted["parameters"].version, "dragon_v2")
         mounted["close"]()
 
 

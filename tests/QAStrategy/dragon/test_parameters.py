@@ -11,7 +11,7 @@ from QUANTAXIS.QAStrategy.dragon.parameters import DragonParameters
 class ParameterTests(unittest.TestCase):
     def test_default_json_loads(self):
         params = DragonParameters.load()
-        self.assertEqual(params.version, "dragon_v1")
+        self.assertEqual(params.version, "dragon_v2")
         self.assertEqual(params.horizons, (1, 3, 5, 10, 20))
         self.assertTrue(params.exclude_bj)
         self.assertTrue(params.exclude_st)
@@ -34,6 +34,21 @@ class ParameterTests(unittest.TestCase):
             path.write_text(json.dumps({"unknown": 1}), encoding="utf-8")
             with self.assertRaises(ValueError):
                 DragonParameters.load(path)
+
+
+class V2ContractTests(unittest.TestCase):
+    def test_board_kinds_must_be_known(self):
+        from QUANTAXIS.QAStrategy.dragon.parameters import DragonParameters as P
+        with self.assertRaises(ValueError):
+            P(board_kinds=("bogus",)).validate()
+        with self.assertRaises(ValueError):
+            P(board_kinds=()).validate()
+
+    def test_t9_is_not_a_default_hard_signal(self):
+        from QUANTAXIS.QAStrategy.dragon.parameters import DragonParameters as P
+        self.assertNotIn("T9_below_ma10", P().top_hard_signals)
+        self.assertEqual(P().second_wave_retrace_low, 0.5)
+        self.assertEqual(P().second_wave_retrace_high, 0.618)
 
 
 if __name__ == "__main__":

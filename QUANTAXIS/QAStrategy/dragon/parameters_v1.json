@@ -1,5 +1,5 @@
 {
-  "version": "dragon_v1",
+  "version": "dragon_v2",
   "min_history_bars": 5,
   "leader_lookback": 20,
   "top_lookback": 60,
@@ -16,16 +16,31 @@
   "regime_amount_days": 250,
   "second_wave_require_volume": true,
   "second_wave_min_gain": 0.5,
-  "second_wave_retrace_low": 0.382,
-  "second_wave_retrace_high": 0.5,
+  "second_wave_retrace_low": 0.5,
+  "second_wave_retrace_high": 0.618,
   "top_risk_threshold": 0.5,
-  "horizons": [1, 3, 5, 10, 20],
+  "horizons": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
   "min_condition_samples": 20,
   "initial_cash": 100000.0,
   "fee_rate": 0.00025,
   "stamp_rate": 0.0005,
-  "transfer_rate": 0.00001,
+  "transfer_rate": 1e-05,
   "slippage": 0.0005,
   "max_holding_sessions": 20,
-  "stop_loss_pct": 0.08
+  "stop_loss_pct": 0.08,
+  "board_kinds": [
+    "concept"
+  ],
+  "regime_gate": true,
+  "top_hard_signals": [
+    "T1_T2_unrecovered",
+    "T5_bearish_engulf"
+  ],
+  "require_first_limit": false
 }

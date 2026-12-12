@@ -12,7 +12,7 @@ from .series import atr, rolling_min, sma, stdev
 
 __all__ = ["top_signals"]
 
-HARD_SIGNALS = ("T1_T2_unrecovered", "T5_bearish_engulf", "T9_below_ma10")
+HARD_SIGNALS = ("T1_T2_unrecovered", "T5_bearish_engulf")  # v2：T9 不再是硬信号
 
 
 def _ret(bars: Sequence[Bar]) -> list[Optional[float]]:
@@ -22,7 +22,8 @@ def _ret(bars: Sequence[Bar]) -> list[Optional[float]]:
     return result
 
 
-def top_signals(bars: Sequence[Bar], *, lookback: int = 60) -> dict[str, Any]:
+def top_signals(bars: Sequence[Bar], *, lookback: int = 60,
+                hard_signals: Sequence[str] | None = None) -> dict[str, Any]:
     usable = list(bars[-max(3, lookback):])
     if len(usable) < 3:
         return {"status": "unavailable", "reason": "日线不足 3 根", "signals": {},
@@ -76,14 +77,17 @@ def top_signals(bars: Sequence[Bar], *, lookback: int = 60) -> dict[str, Any]:
         "T8_runup_exhaustion": t8,
         "T9_below_ma10": t9,
     }
+    # 权重合计 1.0；T9 作为普通风险项计入（v2 起不再是硬信号）
     risk = (0.20 * float(t1) + 0.15 * t2 + 0.15 * t3 + 0.10 * t4
-            + 0.10 * t5 + 0.10 * t6 + 0.10 * t7 + 0.10 * t8)
+            + 0.10 * t5 + 0.05 * t6 + 0.05 * t7 + 0.10 * t8
+            + 0.10 * float(t9 and prior_up))
+    enabled = set(hard_signals) if hard_signals is not None else set(HARD_SIGNALS)
     hard = []
-    if t1 and t2:
+    if "T1_T2_unrecovered" in enabled and t1 and t2:
         hard.append("T1_T2_unrecovered")
-    if t5:
+    if "T5_bearish_engulf" in enabled and t5:
         hard.append("T5_bearish_engulf")
-    if t9 and prior_up:
+    if "T9_below_ma10" in enabled and t9 and prior_up:
         hard.append("T9_below_ma10")
     return {
         "status": "available",

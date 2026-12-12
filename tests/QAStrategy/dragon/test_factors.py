@@ -82,10 +82,19 @@ class SecondWaveTests(unittest.TestCase):
 
     def test_washing_state(self):
         closes = [10.0] * 5 + [10.0 + index for index in range(1, 11)]
-        closes += [18.0, 17.0, 16.5, 16.0, 15.8]
+        # 洗盘低点 14.6 → 回撤 (20-14.6)/10=0.54，落在 v2 的 0.5–0.618 区间；
+        # 收盘 15.5 回到下轨 (A 低 + 一半幅度 = 15.0) 之上，避免被判为长下影潜伏
+        closes += [18.0, 17.0, 16.5, 14.6, 15.5]
         result = second_wave(bars_from(closes), "SH:600000")
         self.assertTrue(result["eligible"])
         self.assertEqual(result["state"], "washing")
+
+    def test_v2_retrace_zone_is_half_to_golden(self):
+        closes = [10.0] * 5 + [10.0 + index for index in range(1, 11)]
+        closes += [18.0, 17.0, 16.5, 16.0, 15.8]  # 回撤 0.42：v1 区间内、v2 区间外
+        result = second_wave(bars_from(closes), "SH:600000")
+        self.assertFalse(result["conditions"]["retrace_in_zone"])
+        self.assertNotEqual(result["state"], "washing")
 
     def test_weak_a_wave_is_not_breakout(self):
         closes = [10.0] * 20 + [10.2, 10.4, 10.6, 10.8, 11.0,

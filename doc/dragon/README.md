@@ -1,6 +1,6 @@
 # 龙头战法（Dragon）文档索引
 
-- 状态：**已实现；dragon 测试 12（持久化）+46（策略）+14（接口）通过；真实数据扫描已验证（2026-12-10，55 候选、PIT 板块口径）；历史推荐接口与页面区块已实现；浏览器验收未执行（本会话无 Playwright）**
+- 状态：**v2 对齐已实现；dragon 测试 14（持久化）+81（策略）+14（接口）通过；真实数据扫描已验证（2026-12-10，55 候选、PIT 板块口径）；v2 回测实验进行中；浏览器验收未执行（本会话无 Playwright）**
 - 策略 id：`dragon`
 - 定位：只读研究/选股，不接交易
 - 页面：`#/strategies/dragon`
@@ -14,9 +14,11 @@
 | [02-implementation.md](02-implementation.md) | 模块、接口、集合与执行流程 |
 | [03-acceptance.md](03-acceptance.md) | 测试矩阵、验收命令、浏览器与回退 |
 | [05-backtest.md](05-backtest.md) | 策略级回测：命令、成交假设、指标与已知偏差 |
+| [06-book-alignment.md](06-book-alignment.md) | 与原书规则的对齐清单、v2 变更、回测口径与证据 |
 
 ## 快速口径
 
+- 参数版本 `dragon_v2`：只做概念板块、防守行情不交易、顶部硬信号 `T1&T2`/`T5`、第二春回撤 0.5–0.618。
 - 行情开关 M1–M9；龙头 D1–D13；顶部 T1–T9；第二春 S1–S10。
 - 板块成员优先 `funnel_board_memberships`（PIT），缺失退回 `stock_block` 并标 `pit=false`。
 - 涨跌停：主板 10%、创业/科创 20%、北交所 30%、ST 5%（名称代理）。

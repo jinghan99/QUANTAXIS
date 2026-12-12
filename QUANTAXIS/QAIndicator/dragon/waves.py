@@ -26,8 +26,8 @@ def second_wave(
     name: Optional[str] = None,
     lookback: int = 120,
     min_gain: float = 0.50,
-    retrace_low: float = 0.382,
-    retrace_high: float = 0.50,
+    retrace_low: float = 0.50,
+    retrace_high: float = 0.618,
     require_volume: bool = True,
 ) -> dict[str, Any]:
     usable = list(bars[-max(20, lookback):])

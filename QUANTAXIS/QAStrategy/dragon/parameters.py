@@ -14,7 +14,7 @@ DEFAULT_PATH = Path(__file__).with_name("parameters_v1.json")
 
 @dataclass(frozen=True)
 class DragonParameters:
-    version: str = "dragon_v1"
+    version: str = "dragon_v2"
     min_history_bars: int = 5
     leader_lookback: int = 20
     top_lookback: int = 60
@@ -31,9 +31,18 @@ class DragonParameters:
     regime_amount_days: int = 250
     second_wave_require_volume: bool = True
     second_wave_min_gain: float = 0.50
-    second_wave_retrace_low: float = 0.382
-    second_wave_retrace_high: float = 0.50
+    # v2：洗盘回撤对齐书中 0.5–0.618 的潜伏区（v1 为 0.382–0.50）
+    second_wave_retrace_low: float = 0.50
+    second_wave_retrace_high: float = 0.618
     top_risk_threshold: float = 0.50
+    # 题材口径：只用概念板块选题材（书：锁定最题材）；行业板块不参与龙头选股
+    board_kinds: tuple[str, ...] = ("concept",)
+    # 行情门槛：防守行情下候选标记为不可交易（书：防守行情不做）
+    regime_gate: bool = True
+    # 硬退出信号：T9 跌破 MA10 不在书的八种信号中，v2 起不再作为硬信号
+    top_hard_signals: tuple[str, ...] = ("T1_T2_unrecovered", "T5_bearish_engulf")
+    # 率先门槛（书的第一性“率先”）：默认关闭，作为对照实验开关
+    require_first_limit: bool = False
     horizons: tuple[int, ...] = (1, 3, 5, 10, 20)
     min_condition_samples: int = 20
     initial_cash: float = 100_000.0
@@ -71,6 +80,11 @@ class DragonParameters:
             raise ValueError("max_scan_universe 必须在 1..8000")
         if not 0 <= float(self.second_wave_retrace_low) < float(self.second_wave_retrace_high) <= 1:
             raise ValueError("第二春回撤区间必须满足 0 <= low < high <= 1")
+        allowed_kinds = {"concept", "industry"}
+        if not self.board_kinds or not set(self.board_kinds) <= allowed_kinds:
+            raise ValueError("board_kinds 必须是 concept/industry 的非空子集")
+        if not set(self.top_hard_signals) <= {"T1_T2_unrecovered", "T5_bearish_engulf", "T9_below_ma10"}:
+            raise ValueError("top_hard_signals 含未知信号")
         if tuple(self.horizons) != (1, 3, 5, 10, 20):
             raise ValueError("horizons 固定为 (1,3,5,10,20)，与四区块契约一致")
         if self.initial_cash <= 0:
@@ -94,6 +108,9 @@ class DragonParameters:
                 raise ValueError(f"未知参数: {sorted(unknown)}")
             if "horizons" in payload:
                 payload["horizons"] = tuple(payload["horizons"])
+            for key in ("board_kinds", "top_hard_signals"):
+                if key in payload:
+                    payload[key] = tuple(payload[key])
             params = cls(**payload)
         params.validate()
         return params
@@ -106,6 +123,8 @@ class DragonParameters:
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
         payload["horizons"] = list(self.horizons)
+        payload["board_kinds"] = list(self.board_kinds)
+        payload["top_hard_signals"] = list(self.top_hard_signals)
         return payload
 
     def params_hash(self) -> str:
