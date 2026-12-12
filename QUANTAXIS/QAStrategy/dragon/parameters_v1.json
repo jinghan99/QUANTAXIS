@@ -38,6 +38,7 @@
     "concept"
   ],
   "regime_gate": true,
+  "defense_position_scale": 0.3,
   "top_hard_signals": [
     "T1_T2_unrecovered",
     "T5_bearish_engulf"

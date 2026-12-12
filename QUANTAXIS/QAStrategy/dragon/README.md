@@ -37,7 +37,7 @@
 - run：`queued/running/completed/partial/failed/cancelled`
 - 候选阶段：`candidate/leader/top_risk/second_wave_watch/second_wave_triggered`
 - 候选角色（不改变 stage）：`龙一/龙二/涨停跟风/跟风`，按板块内评分顺序分配。
-- 可交易标记：`tradable` + `gate_reason`；防守行情（`regime_gate=True`）、顶部风险、可选率先门槛会标为不可交易，候选仍保留用于展示。
+- 可交易标记：`tradable` + `gate_reason` + `position_scale`；防守行情（`regime_gate=True`）只保留龙一/龙二并折算 30% 仓位，其余角色不可交易；顶部风险与可选率先门槛始终不可交易。候选仍保留用于展示。
 - 数据状态：`available/degraded/unavailable`，缺失字段显式列出。
 
 ## 已知近似与未实现

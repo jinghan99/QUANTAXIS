@@ -77,16 +77,22 @@ class DragonScanner:
         return latest_by_sid, {"dates": ordered, "rows_by_date": rows_by_date}
 
     def _tradability(self, item: dict[str, Any], *, regime_state: str,
-                     params: DragonParameters) -> tuple[bool, Optional[str]]:
-        """行情门槛与交易约束：不可交易的候选仍列出，但标注原因，回测据此排除。"""
-        if params.regime_gate and regime_state == "defense":
-            return False, "防守行情：书中不做龙头（防守行情不接龙头）"
+                     params: DragonParameters) -> tuple[bool, Optional[str], float]:
+        """行情门槛与交易约束：不可交易的候选仍列出，但标注原因，回测据此排除。
+
+        防守行情按书中“轻仓”处理：只允许龙一/龙二，仓位折算 ``defense_position_scale``；
+        其余角色不可交易。顶部风险与率先门槛优先于行情门槛。
+        """
         if item.get("stage") == "top_risk":
-            return False, "顶部风险信号触发"
+            return False, "顶部风险信号触发", 0.0
         metrics = item.get("metrics") or {}
         if params.require_first_limit and metrics.get("first_limit_rank") != 1:
-            return False, "非板块内率先涨停（率先门槛）"
-        return True, None
+            return False, "非板块内率先涨停（率先门槛）", 0.0
+        if params.regime_gate and regime_state == "defense":
+            if item.get("role") in ("龙一", "龙二"):
+                return True, None, float(params.defense_position_scale)
+            return False, "防守行情：只做龙一/龙二", 0.0
+        return True, None, 1.0
 
     def _rank_boards(self, boards: Any, metrics: dict[str, dict[str, Any]],
                      *, min_members: int = 3) -> list[dict[str, Any]]:
@@ -256,12 +262,13 @@ class DragonScanner:
                     item["stage"] = "second_wave_watch"
                 else:
                     item["stage"] = base
-                item["tradable"], item["gate_reason"] = self._tradability(
-                    item, regime_state=regime["state"], params=params)
                 candidates.append(item)
 
         candidates.sort(key=lambda item: (-item["score"], item["security_id"]))
         _assign_roles(candidates)
+        for item in candidates:
+            item["tradable"], item["gate_reason"], item["position_scale"] = self._tradability(
+                item, regime_state=regime["state"], params=params)
         for rank, item in enumerate(candidates, 1):
             item["rank"] = rank
         candidates = candidates[:request.max_candidates]

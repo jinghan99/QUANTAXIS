@@ -654,7 +654,8 @@ def main() -> int:
             "book_rules": {"stop_loss_pct": DRAGON_STOP_LOSS,
                            "hard_signals": list(DRAGON_HARD_SIGNALS),
                            "entry": "次日开盘，原始开盘涨停放弃",
-                           "exit": "止损 / 顶部硬信号次日开盘 / 持有期满；跌停顺延最多 3 天"},
+                           "exit": "止损 / 顶部硬信号次日开盘 / 持有期满；跌停顺延最多 3 天",
+                           "position": "每笔收益按候选 position_scale 折算；防守行情龙一/龙二 30%，其余 100%"},
             "adjust": "canonical QFQ（复权收益）",
             "fees": vars(fees),
             "biases": ["股票池/ST 过滤使用当前 stock_list，存在幸存者偏差",
@@ -746,7 +747,8 @@ def simulate_book_rules(
 ) -> list[dict]:
     """按书的操作规则逐日模拟（与固定持有基线并列）。
 
-    - 只买 tradable 候选（防守行情、顶部风险、非率先等已在扫描阶段标注）；
+    - 只买 tradable 候选（防守行情只保留龙一/龙二、顶部风险与率先门槛已在扫描阶段标注）；
+    - 逐笔收益按候选的 ``position_scale`` 折算（防守行情默认 0.3），同时保留未折算收益；
     - 次日开盘买入：原始开盘涨停则放弃该笔（涨停买不进），记为 skipped；
     - 持有期内逐日检查：收盘相对买入价跌破 -stop_loss_pct → 次日开盘卖出；
       或顶部硬信号触发 → 次日开盘卖出；否则持有到第 H 个交易日开盘；
@@ -775,6 +777,7 @@ def simulate_book_rules(
         for item in candidates:
             if item.get("tradable") is False:
                 continue
+            scale = float(item.get("position_scale") or 1.0)
             security_id = item["security_id"]
             s = series(security_id)
             entry_day = trading_days[base + 1]
@@ -782,13 +785,15 @@ def simulate_book_rules(
             raw_entry = s["raw"].get(entry_day)
             if entry_i is None or raw_entry is None:
                 trades.append({"as_of": as_of, "security_id": security_id, "rank": item.get("rank"),
-                               "role": item.get("role"), "status": "skipped", "reason": "无次日行情"})
+                               "role": item.get("role"), "position_scale": scale,
+                               "status": "skipped", "reason": "无次日行情"})
                 continue
             prev_raw = s["raw"].get(trading_days[base])
             ratio = ratios.get(security_id, 0.10)
             if prev_raw is not None and raw_entry.open >= _limit_up_price(prev_raw.close, ratio) - 0.005:
                 trades.append({"as_of": as_of, "security_id": security_id, "rank": item.get("rank"),
-                               "role": item.get("role"), "status": "skipped", "reason": "涨停开盘买不进"})
+                               "role": item.get("role"), "position_scale": scale,
+                               "status": "skipped", "reason": "涨停开盘买不进"})
                 continue
             entry_open = s["qfq"][entry_i].open
             exit_i, reason = None, "持有期满"
@@ -809,7 +814,8 @@ def simulate_book_rules(
                 reason = "持有期满"
             if exit_i >= len(s["qfq"]):
                 trades.append({"as_of": as_of, "security_id": security_id, "rank": item.get("rank"),
-                               "role": item.get("role"), "status": "skipped", "reason": "无卖出行情"})
+                               "role": item.get("role"), "position_scale": scale,
+                               "status": "skipped", "reason": "无卖出行情"})
                 continue
             # 卖出日跌停则顺延（最多 3 天）
             delay = 0
@@ -826,12 +832,14 @@ def simulate_book_rules(
                 break
             exit_i += delay
             exit_bar = s["qfq"][exit_i]
+            ret = round_trip_return(entry_open, exit_bar.open, fees)
             trades.append({
                 "as_of": as_of, "security_id": security_id, "rank": item.get("rank"),
-                "role": item.get("role"), "status": "filled", "reason": reason,
+                "role": item.get("role"), "position_scale": scale,
+                "status": "filled", "reason": reason,
                 "horizon_max": max_h, "entry_day": entry_day, "exit_day": exit_bar.date,
                 "hold_days": exit_i - entry_i,
-                "ret": round_trip_return(entry_open, exit_bar.open, fees),
+                "ret": ret, "ret_weighted": ret * scale,
             })
     return trades
 
@@ -845,8 +853,13 @@ def summarize_book_trades(trades: list[dict], horizon: int) -> dict:
     exit_reasons: dict[str, int] = {}
     for t in filled:
         exit_reasons[t["reason"]] = exit_reasons.get(t["reason"], 0) + 1
+    scales = [t["position_scale"] for t in filled
+              if t.get("position_scale") is not None]
     return {
         "filled": summarize([t["ret"] for t in filled]),
+        "weighted": summarize([t["ret_weighted"] for t in filled
+                               if t.get("ret_weighted") is not None]),
+        "mean_position_scale": mean(scales) if scales else None,
         "skipped": len(skipped),
         "skipped_reasons": reasons,
         "exit_reasons": exit_reasons,

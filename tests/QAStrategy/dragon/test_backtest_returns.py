@@ -168,10 +168,11 @@ class BookRuleSimulationTests(unittest.TestCase):
         opens = opens or closes
         return [self._bar(day, opens[i], closes[i]) for i, day in enumerate(self.DAYS[:len(closes)])]
 
-    def _run(self, qfq, raw=None, *, tradable=True, tops_fn=None, horizon=5, stop=0.08):
+    def _run(self, qfq, raw=None, *, tradable=True, tops_fn=None, horizon=5, stop=0.08,
+             scale=1.0):
         sid = 'SH:600000'
         book = {self.DAYS[0]: [{'security_id': sid, 'rank': 1, 'role': '龙一',
-                                'tradable': tradable}]}
+                                'tradable': tradable, 'position_scale': scale}]}
         raw = raw if raw is not None else qfq
         return module.simulate_book_rules(
             book, {sid: qfq}, {sid: raw}, self.DAYS, [horizon], module.Fees(),
@@ -238,6 +239,17 @@ class BookRuleSimulationTests(unittest.TestCase):
         self.assertEqual(summary['skipped'], 1)
         self.assertEqual(summary['exit_reasons'], {'止损': 1, '持有期满': 1})
         self.assertEqual(summary['skipped_reasons'], {'涨停开盘买不进': 1})
+
+
+    def test_position_scale_applies_to_weighted_return(self):
+        flat = self._series([10.0] * 20)
+        trades = self._run(flat, horizon=5, scale=0.3)
+        self.assertAlmostEqual(trades[0]['position_scale'], 0.3)
+        self.assertAlmostEqual(trades[0]['ret_weighted'], trades[0]['ret'] * 0.3)
+        summary = module.summarize_book_trades(trades, 5)
+        self.assertAlmostEqual(summary['mean_position_scale'], 0.3)
+        self.assertAlmostEqual(summary['weighted']['mean'],
+                               summary['filled']['mean'] * 0.3)
 
 
 class CachedSourceTests(unittest.TestCase):

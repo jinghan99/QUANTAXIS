@@ -15,8 +15,8 @@
 .venv/bin/python run/backtest_dragon.py \
   --horizons 1,3,5,10,20 \
   --timeout-ms 300000 \
-  --checkpoint .local/evidence/dragon-backtest-checkpoint.json \
-  --json-out .local/evidence/dragon-backtest-27d.json
+  --checkpoint .local/evidence/dragon-backtest-checkpoint-v2.json \
+  --json-out .local/evidence/dragon-backtest-27d-v2.json
 
 # 2) 中断后重跑同一命令即可续跑（--no-resume 强制重算）
 ```
@@ -29,20 +29,26 @@
 | 可回测日期 | `stock_day` 交易日 ∩ `funnel_board_memberships.as_of_date`（PIT 板块成员） |
 | 当前覆盖 | 2026-11-03 起共 27 个交易日；`stock_block` 缺失，无更早兜底 |
 | 行情 | canonical QFQ（`stock_day_qfq` + `stock_day_qfq_canonical`），消除除权跳空 |
-| 基准 | 同一持有期全市场等权收益 |
+| 基准 | 上证指数（`index_day` 000001）同持有期收盘对收盘 |
 
 ## 成交与费用假设
 
-- 信号日（`as_of`）收盘后选出，**次日开盘买入**，持有 H 个交易日后**开盘卖出**。
+- 固定持有基线（`top1/top3/top5/top10/all`）：信号日（`as_of`）收盘后选出，**次日开盘买入**，持有 H 个交易日后**开盘卖出**。
+- `tradable_only`：同一固定持有口径，只统计 `tradable=true` 的候选（v2 行情门槛/顶部风险过滤后）。
+- `book_rules`：逐日模拟书中规则——8% 止损、顶部硬信号（`T1&T2`/`T5`）次日开盘退出、原始开盘涨停不买、卖出日跌停顺延（最多 3 日）。收益用 QFQ 开盘价，可交易性用原始价。
+- 仓位：`book_rules` 每笔按 `position_scale` 折算（防守行情龙一/龙二 30%，其余 100%），`filled` 为未折算逐笔统计，`weighted` 为折算后统计。
 - 费用：佣金 0.025%（最低 5 元/笔）、印花税 0.05%（卖出）、过户费 0.001%、滑点 0.05%（双边）。
 - 收益按 1 万元名义金额换算股数，最低佣金按"每笔委托"生效。
-- 未建模：涨跌停无法成交（本工具未逐笔判定）、停牌、T+1 限制（持有期 ≥1 日已满足）、资金容量与冲击成本。
+- 未建模：停牌、T+1 限制（持有期 ≥1 日已满足）、资金容量与冲击成本；`book_rules` 已按原始价判定涨跌停，固定持有基线仍未判定。
 
 ## 指标定义
 
 | 字段 | 含义 |
 | --- | --- |
-| `by_horizon.<H>.topN` | 当日排名前 N 的候选在持有 H 日后的净收益分布 |
+| `by_horizon.<H>.topN` | 当日排名前 N 的候选在持有 H 日后的净收益分布（全部候选） |
+| `by_horizon.<H>.tradable_only` | 同上，只统计可交易候选 |
+| `by_horizon.<H>.book_rules` | 书规则逐日模拟：成交数、跳过原因、退出原因、平均持有天数 |
+| `regime` | 回放窗口的行情状态分布（`states`/`first_days`/`last_days`） |
 | `mean/median/win_rate/p10/p90` | 均值、中位数、胜率、10%/90% 分位 |
 | `portfolio_top5_daily` | 每日对 top5 等权组合、按日复合的累计收益与最大回撤 |
 | `benchmark_equal_weight` | 同期全市场等权基准 |
@@ -58,6 +64,10 @@
 5. **样本重叠**：相邻交易日的信号共享持有期，收益不独立，不能用普通 t 检验下结论。
 
 ## 性能与并发
+
+- v2 起 `amount_history`（M8）改为**按回放窗口一次性聚合**（`stock_day` 按日期分组求总额），
+  再按 `as_of` 切片；旧实现 `date <= as_of` 会扫描 830 万行并 `MaxTimeMSExpired`，M8 永远为空。
+  一次性聚合在本机实测约 12 分钟（窗口约 265 天），之后每日重放约 20–30 秒。
 
 - 2026-12-11 实测：单日横截面冷读 70.11s、热读 0.24s；逐日随机读 121 docs/s，
   按日期区间排序流式读 1641 docs/s（13.5 倍）。

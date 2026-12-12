@@ -183,34 +183,51 @@ class RoleAndGateTests(unittest.TestCase):
         self.assertEqual([row["role"] for row in rows],
                          ["龙一", "龙二", "涨停跟风", "跟风", "龙一"])
 
-    def test_defense_regime_marks_candidates_not_tradable(self):
+    def test_defense_regime_only_allows_leaders_with_reduced_position(self):
         from QUANTAXIS.QAStrategy.dragon.scan import DragonScanner
 
         scanner = DragonScanner(None, None, DragonParameters())
-        ok, reason = scanner._tradability({"stage": "leader", "metrics": {}},
-                                          regime_state="defense", params=DragonParameters())
+        params = DragonParameters()
+        # 防守：龙一/龙二可交易，但仓位折算 30%
+        for role in ("龙一", "龙二"):
+            ok, reason, scale = scanner._tradability(
+                {"stage": "candidate", "role": role, "metrics": {}},
+                regime_state="defense", params=params)
+            self.assertTrue(ok)
+            self.assertIsNone(reason)
+            self.assertAlmostEqual(scale, 0.30)
+        # 防守：跟风不可交易
+        ok, reason, scale = scanner._tradability(
+            {"stage": "candidate", "role": "跟风", "metrics": {}},
+            regime_state="defense", params=params)
         self.assertFalse(ok)
-        self.assertIn("防守", reason)
-        ok, reason = scanner._tradability({"stage": "leader", "metrics": {}},
-                                          regime_state="offense", params=DragonParameters())
+        self.assertIn("龙一", reason)
+        self.assertEqual(scale, 0.0)
+        # 进攻：可交易且不折算
+        ok, reason, scale = scanner._tradability(
+            {"stage": "leader", "role": "龙一", "metrics": {}},
+            regime_state="offense", params=params)
         self.assertTrue(ok)
         self.assertIsNone(reason)
+        self.assertEqual(scale, 1.0)
 
     def test_regime_gate_can_be_disabled(self):
         from QUANTAXIS.QAStrategy.dragon.scan import DragonScanner
 
         scanner = DragonScanner(None, None, DragonParameters(regime_gate=False))
-        ok, _ = scanner._tradability({"stage": "leader", "metrics": {}},
-                                     regime_state="defense",
-                                     params=DragonParameters(regime_gate=False))
+        ok, _, scale = scanner._tradability({"stage": "leader", "role": "跟风", "metrics": {}},
+                                            regime_state="defense",
+                                            params=DragonParameters(regime_gate=False))
         self.assertTrue(ok)
+        self.assertEqual(scale, 1.0)
 
     def test_top_risk_stage_is_not_tradable(self):
         from QUANTAXIS.QAStrategy.dragon.scan import DragonScanner
 
         scanner = DragonScanner(None, None, DragonParameters())
-        ok, reason = scanner._tradability({"stage": "top_risk", "metrics": {}},
-                                          regime_state="offense", params=DragonParameters())
+        ok, reason, scale = scanner._tradability({"stage": "top_risk", "metrics": {}},
+                                                 regime_state="offense",
+                                                 params=DragonParameters())
         self.assertFalse(ok)
         self.assertIn("顶部", reason)
 
@@ -222,7 +239,7 @@ class RoleAndGateTests(unittest.TestCase):
         self.assertTrue(scanner._tradability(item, regime_state="offense",
                                              params=DragonParameters())[0])
         strict = DragonParameters(require_first_limit=True)
-        ok, reason = scanner._tradability(item, regime_state="offense", params=strict)
+        ok, reason, scale = scanner._tradability(item, regime_state="offense", params=strict)
         self.assertFalse(ok)
         self.assertIn("率先", reason)
 

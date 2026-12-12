@@ -50,6 +50,14 @@ class V2ContractTests(unittest.TestCase):
         self.assertEqual(P().second_wave_retrace_low, 0.5)
         self.assertEqual(P().second_wave_retrace_high, 0.618)
 
+    def test_defense_position_scale_bounds(self):
+        from QUANTAXIS.QAStrategy.dragon.parameters import DragonParameters as P
+        self.assertAlmostEqual(P().defense_position_scale, 0.30)
+        for bad in (0.0, -0.1, 1.01):
+            with self.assertRaises(ValueError):
+                P(defense_position_scale=bad).validate()
+        self.assertEqual(P(defense_position_scale=1.0).validate(), None)
+
 
 if __name__ == "__main__":
     unittest.main()

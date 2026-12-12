@@ -32,7 +32,8 @@
 - M1 上涨家数占比；M2 涨跌幅中位数；M3/M4 涨停/跌停家数；M5 连板高度（近 20 个交易日窗口）。
 - M6 昨日涨停今日表现；M7 炸板率（日线近似）；M8 成交额分位（`stock_day` 近 250 日总成交额）；M9 指数均线结构（`index_day` 000001/000300/399001，MA20/MA60）。
 - 状态：进攻 / 中性 / 防守；M8/M9 缺数据时为 `null`，不参与状态判定。
-- `regime_gate=True` 时，防守行情下的候选仍列出，但标 `tradable=false`、`gate_reason` 写明原因；回测与执行据此跳过。
+- `regime_gate=True` 时，防守行情按书中“轻仓”处理：只允许 `role=龙一/龙二`，标 `position_scale=0.30`；其余候选保留展示但 `tradable=false`，`gate_reason` 写明原因。
+- 进攻/中性行情 `position_scale=1.0`；顶部风险与可选的率先门槛始终不可交易。
 
 ### 龙头 D1–D13
 - D1 涨停；D2 板块内涨幅分位；D3 板块涨幅第一；D4 连板高度。
@@ -82,4 +83,4 @@
 ## 8. 参数
 
 见 `QUANTAXIS/QAStrategy/dragon/parameters_v1.json`（`version=dragon_v2`）；`params_hash` 写入 run，便于复现。
-参数校验：`board_kinds` 只能是 `concept/industry/region`，且不能为空；`top_hard_signals` 只能取已实现的硬信号名。
+参数校验：`board_kinds` 只能是 `concept/industry`，且不能为空；`top_hard_signals` 只能取已实现的硬信号名；`defense_position_scale` 必须在 (0,1]。

@@ -37,8 +37,9 @@ class DragonParameters:
     top_risk_threshold: float = 0.50
     # 题材口径：只用概念板块选题材（书：锁定最题材）；行业板块不参与龙头选股
     board_kinds: tuple[str, ...] = ("concept",)
-    # 行情门槛：防守行情下候选标记为不可交易（书：防守行情不做）
+    # 行情门槛：防守行情只做龙一/龙二，并按 defense_position_scale 折算仓位（书：防守轻仓）
     regime_gate: bool = True
+    defense_position_scale: float = 0.30
     # 硬退出信号：T9 跌破 MA10 不在书的八种信号中，v2 起不再作为硬信号
     top_hard_signals: tuple[str, ...] = ("T1_T2_unrecovered", "T5_bearish_engulf")
     # 率先门槛（书的第一性“率先”）：默认关闭，作为对照实验开关
@@ -85,6 +86,8 @@ class DragonParameters:
             raise ValueError("board_kinds 必须是 concept/industry 的非空子集")
         if not set(self.top_hard_signals) <= {"T1_T2_unrecovered", "T5_bearish_engulf", "T9_below_ma10"}:
             raise ValueError("top_hard_signals 含未知信号")
+        if not 0 < float(self.defense_position_scale) <= 1:
+            raise ValueError("defense_position_scale 必须在 (0, 1] 内")
         if tuple(self.horizons) != (1, 3, 5, 10, 20):
             raise ValueError("horizons 固定为 (1,3,5,10,20)，与四区块契约一致")
         if self.initial_cash <= 0:

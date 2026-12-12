@@ -7,7 +7,7 @@
 
 | # | 书规则 | v1 行为 | v2 行为 | 落点 |
 | --- | --- | --- | --- | --- |
-| 1 | 防守行情不做龙头 | 只展示行情状态，不限制候选 | `regime_gate=True` 时防守行情候选标 `tradable=false`、`gate_reason`，仍列出供查看 | `QAStrategy/dragon/scan.py` `_tradability` |
+| 1 | 防守行情轻仓（不空仓） | 只展示行情状态，不限制候选 | 防守行情只保留龙一/龙二，`position_scale=0.30`；其余候选 `tradable=false` 仍列出 | `QAStrategy/dragon/scan.py` `_tradability` |
 | 2 | 锁定最题材（概念） | 概念、行业板块都可以入选 | `board_kinds=("concept",)`，只从概念板块选题材 | `scan.py` `_rank_boards` |
 | 3 | 龙一 / 龙二 / 跟风 | 只有 `stage` | 新增 `role`：板块内首个涨停且评分最高=龙一，次高涨停=龙二，其余涨停=涨停跟风，未涨停=跟风 | `scan.py` `_assign_roles` |
 | 4 | 第二春潜伏区 | 回撤 0.382–0.50 | 回撤 0.50–0.618 | `QAIndicator/dragon/waves.py`、`parameters.py` |
@@ -30,6 +30,8 @@
    - 顶部硬信号（`T1&T2` / `T5`）：次日开盘卖出。
    - 到期：持有 H 个交易日后开盘卖出；卖出日原始开盘跌停则顺延，最多 3 个交易日。
    - 收益用前复权开盘价计算，可交易性判定用原始价。
+   - 仓位：每笔按候选 `position_scale` 折算（防守龙一/龙二 30%，其余 100%），
+     同时输出未折算 `filled` 与折算后 `weighted` 两组统计。
 
 费用：佣金 0.025%（最低 5 元/笔）、印花税 0.05%（卖出）、过户费 0.001%、滑点 0.05%（双边），与 `doc/dragon/05-backtest.md` 一致。
 
