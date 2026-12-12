@@ -241,6 +241,17 @@ class BookRuleSimulationTests(unittest.TestCase):
         self.assertEqual(summary['skipped_reasons'], {'涨停开盘买不进': 1})
 
 
+    def test_limit_down_delay_past_data_end_is_skipped(self):
+        qfq = self._series([10.0] * 8)
+        raw = self._series([10.0] * 8)
+        # 到期日 6 与次日 7 均跌停：顺延后仍无卖出行情，应记 skipped，不能越界
+        raw[6] = self._bar(self.DAYS[6], 9.0, 9.0)
+        raw[7] = self._bar(self.DAYS[7], 8.1, 8.1)
+        trades = self._run(qfq, raw, horizon=5)
+        self.assertEqual(trades[0]['status'], 'skipped')
+        self.assertEqual(trades[0]['reason'], '无卖出行情')
+
+
     def test_position_scale_applies_to_weighted_return(self):
         flat = self._series([10.0] * 20)
         trades = self._run(flat, horizon=5, scale=0.3)

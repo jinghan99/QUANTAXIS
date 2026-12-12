@@ -831,6 +831,13 @@ def simulate_book_rules(
                     continue
                 break
             exit_i += delay
+            if exit_i >= len(s["qfq"]):
+                # 顺延到数据末尾仍跌停/无行情：不能假装已成交
+                trades.append({"as_of": as_of, "security_id": security_id,
+                               "rank": item.get("rank"), "role": item.get("role"),
+                               "position_scale": scale, "status": "skipped",
+                               "reason": "无卖出行情"})
+                continue
             exit_bar = s["qfq"][exit_i]
             ret = round_trip_return(entry_open, exit_bar.open, fees)
             trades.append({
